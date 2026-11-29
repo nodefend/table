@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Staff API: GET danh sách, PATCH trạng thái. Không tạo đơn từ Staff.
+// GET danh sách, PATCH trạng thái
 $backend = dirname(__DIR__, 3) . '/backend';
 require_once $backend . '/config/database.php';
 require_once $backend . '/middleware/staff_auth.php';
