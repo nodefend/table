@@ -3,14 +3,22 @@
 
     const loginForm = document.querySelector('[data-staff-login]');
     const dashboard = document.querySelector('[data-staff-dashboard]');
+    const management = document.querySelector('[data-staff-management]');
     const logoutButton = document.querySelector('[data-staff-logout]');
-    if (!loginForm && !dashboard && !logoutButton) return;
+    if (!loginForm && !dashboard && !management && !logoutButton) return;
 
     const errorBox = document.querySelector('[data-staff-error]');
     function showError(message = '') {
         if (!errorBox) return;
         errorBox.textContent = message;
         errorBox.hidden = message === '';
+    }
+
+    const successBox = document.querySelector('[data-staff-success]');
+    function showSuccess(message = '') {
+        if (!successBox) return;
+        successBox.textContent = message;
+        successBox.hidden = message === '';
     }
 
     const api = window.TableFlowAPI;
@@ -54,22 +62,40 @@
         });
     }
 
-    const dashboardEvents = new Set([
-        'table.status_changed',
-        'reservation.created',
-        'reservation.updated',
-        'order.created',
-        'order.updated',
-    ]);
+    function dashboardView(panel) {
+        const startDashboardPolling = window.startStaffDashboardPolling;
+        if (typeof startDashboardPolling !== 'function') {
+            showError('Không tải được chức năng cập nhật trực tiếp. Vui lòng tải lại trang.');
+            return null;
+        }
 
-    function setupDashboard(panel) {
-        const branchSelect = panel.querySelector('select[name="branch_id"]');
         const dateInput = panel.querySelector('input[name="date"]');
-        const status = panel.querySelector('[data-staff-connection]');
+        if (!dateInput) return null;
         const counters = panel.querySelectorAll('[data-count]');
+        function renderDashboard(data) {
+            for (const counter of counters) {
+                const [group, key] = counter.dataset.count.split('.');
+                const value = key ? data?.[group]?.[key] : data?.[group];
+                counter.textContent = Number.isSafeInteger(value) ? String(value) : '—';
+            }
+        }
+
+        return {
+            content: panel.querySelector('[data-staff-metrics]') ?? panel,
+            filters: [dateInput],
+            clear: renderDashboard,
+            render: renderDashboard,
+            subscribe: options => startDashboardPolling({ ...options, date: dateInput.value || undefined }),
+        };
+    }
+
+    function setupLiveView(panel, view) {
+        if (!view) return null;
+        const branchSelect = panel.querySelector('select[name="branch_id"]');
+        const status = panel.querySelector('[data-staff-connection]');
         const role = panel.dataset.role;
-        if (!branchSelect || !dateInput || !['staff', 'admin'].includes(role)) {
-            showError('Dashboard thiếu bộ lọc hoặc thông tin vai trò Staff.');
+        if (!branchSelect || !['staff', 'admin'].includes(role)) {
+            showError('Trang quản lý thiếu bộ lọc hoặc thông tin vai trò Staff.');
             return null;
         }
 
@@ -79,73 +105,61 @@
         let version = 0;
         let paused = false;
 
-        function showStatus(text) {
-            if (status) status.textContent = text;
+        function showStatus(text, state = 'idle') {
+            if (!status) return;
+            status.dataset.state = state;
+            if (status.textContent !== text) status.textContent = text;
         }
 
-        function renderDashboard(data) {
-            for (const counter of counters) {
-                const [group, key] = counter.dataset.count.split('.');
-                const value = key ? data?.[group]?.[key] : data?.[group];
-                counter.textContent = Number.isSafeInteger(value) ? String(value) : '—';
-            }
-        }
+        const selectedBranch = () => role === 'staff' ? assignedBranchId : branchSelect.value;
 
         function stopPolling() {
             version++;
             polling?.stop();
             polling = null;
-            panel.setAttribute('aria-busy', 'false');
+            view.content.setAttribute('aria-busy', 'false');
         }
 
-        function startPolling() {
+        function startPolling(clear = true) {
             stopPolling();
             if (paused || !branchesReady) return;
-            const branchId = role === 'staff' ? assignedBranchId : branchSelect.value;
-            const date = dateInput.value || undefined;
-            renderDashboard();
+            const branchId = selectedBranch();
+            if (clear) {
+                view.clear();
+            }
             if (!branchId) {
-                showStatus('Chọn chi nhánh để xem số liệu.');
+                showStatus('Chọn chi nhánh để xem dữ liệu.');
                 return;
             }
 
             const current = version;
-            panel.setAttribute('aria-busy', 'true');
-            showStatus('Đang tải số liệu…');
+            view.content.setAttribute('aria-busy', 'true');
+            showStatus('Đang tải dữ liệu…', 'loading');
 
-            async function refresh({ signal }) {
-                try {
-                    const data = await api.get('staff/dashboard.php', { branch_id: branchId, date }, { signal });
-                    if (!signal.aborted && current === version) {
-                        renderDashboard(data);
-                        panel.setAttribute('aria-busy', 'false');
-                    }
-                } catch (error) {
-                    if (current === version && error.status === 401) window.location.replace('login.php');
-                    throw error;
-                }
-            }
-
-            polling = api.startPolling({
+            polling = view.subscribe({
                 branchId,
-                onSnapshot: refresh,
-                async onEvents(events, context) {
-                    if (events.some(event => dashboardEvents.has(event.event_type))) {
-                        await refresh(context);
-                    }
+                onData(data) {
+                    if (current !== version) return;
+                    view.render(data);
+                    view.content.setAttribute('aria-busy', 'false');
                 },
                 onState(state) {
                     if (current !== version) return;
-                    if (state === 'connected') showStatus('Đang cập nhật trực tiếp');
-                    if (state === 'reconnecting') showStatus('Đang kết nối lại…');
+                    if (state === 'connected') showStatus('Đang cập nhật trực tiếp', state);
+                    if (state === 'reconnecting') showStatus('Đang kết nối lại…', state);
                     if (state === 'stopped') {
-                        panel.setAttribute('aria-busy', 'false');
-                        showStatus('Đã dừng cập nhật trực tiếp. Tải lại trang để kết nối.');
+                        view.content.setAttribute('aria-busy', 'false');
+                        showStatus('Đã dừng cập nhật trực tiếp. Tải lại trang để kết nối.', state);
                     }
                 },
                 onError(error) {
-                    if (current === version && error.status === 403) {
+                    if (current !== version) return;
+                    if (error.status === 401) {
+                        window.location.replace('login.php');
+                    } else if (error.status === 403) {
                         showError('Bạn không còn quyền truy cập chi nhánh này.');
+                    } else if (error.status === 422) {
+                        showError(error.message || 'Bộ lọc hiện tại không hợp lệ.');
                     }
                 },
             });
@@ -153,7 +167,7 @@
 
         async function loadBranches() {
             branchSelect.disabled = true;
-            showStatus('Đang tải chi nhánh…');
+            showStatus('Đang tải chi nhánh…', 'loading');
             try {
                 const branches = await api.get('staff/branches.php');
                 const active = branches.filter(branch => branch.is_active);
@@ -177,18 +191,40 @@
                     window.location.replace('login.php');
                     return;
                 }
-                showStatus('Không tải được chi nhánh.');
+                showStatus('Không tải được chi nhánh.', 'error');
                 showError(error.message || 'Vui lòng tải lại trang.');
             }
         }
 
         function onFilterChange() {
             showError();
+            showSuccess();
             startPolling();
         }
 
         branchSelect.addEventListener('change', onFilterChange);
-        dateInput.addEventListener('change', onFilterChange);
+        for (const input of view.filters) input.addEventListener('change', onFilterChange);
+        view.bindActions?.(async (id, changes, message) => {
+            const branchId = selectedBranch();
+            if (paused || !branchId) return;
+            const current = version;
+            showError();
+            showSuccess();
+            try {
+                await api.patch(view.endpoint, changes, { query: { branch_id: branchId, id } });
+                if (current !== version) return;
+                showSuccess(message);
+                startPolling(false);
+            } catch (error) {
+                if (current !== version) return;
+                if (error.status === 401) {
+                    window.location.replace('login.php');
+                    return;
+                }
+                showError(error.message || 'Không thể cập nhật. Vui lòng thử lại.');
+                if (error.status === 409) startPolling(false);
+            }
+        });
         loadBranches();
 
         return {
@@ -203,10 +239,19 @@
         };
     }
 
-    const liveDashboard = dashboard ? setupDashboard(dashboard) : null;
-    window.addEventListener('pagehide', () => liveDashboard?.pause());
+    let liveView = null;
+    if (dashboard) {
+        liveView = setupLiveView(dashboard, dashboardView(dashboard));
+    } else if (management) {
+        if (typeof window.createStaffManagementView === 'function') {
+            liveView = setupLiveView(management, window.createStaffManagementView(management, api));
+        } else {
+            showError('Không tải được trang quản lý. Vui lòng tải lại trang.');
+        }
+    }
+    window.addEventListener('pagehide', () => liveView?.pause());
     window.addEventListener('pageshow', event => {
-        if (event.persisted) liveDashboard?.resume();
+        if (event.persisted) liveView?.resume();
     });
 
     if (logoutButton) {
@@ -215,7 +260,7 @@
             if (logoutButton.disabled) return;
 
             logoutButton.disabled = true;
-            liveDashboard?.pause();
+            liveView?.pause();
             showError();
             try {
                 await api.logout();
@@ -227,8 +272,11 @@
                 }
                 showError(error.message || 'Đăng xuất chưa hoàn tất. Vui lòng thử lại.');
                 logoutButton.disabled = false;
-                liveDashboard?.resume();
+                liveView?.resume();
             }
         });
     }
 })();
+
+
+

@@ -45,20 +45,21 @@ $metrics = [
     <meta name="staff-csrf" content="<?= $csrfToken ?>">
     <title>Tổng quan Staff | TableFlow</title>
     <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/staff.css">
     <script defer src="../assets/js/api.js"></script>
     <script defer src="../assets/js/long-polling.js"></script>
     <script defer src="../assets/js/staff.js"></script>
 </head>
 <body>
-    <main class="tf-container" data-staff-dashboard data-role="<?= $role ?>">
-        <header>
+    <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= $role ?>">
+        <header class="staff-dashboard__header">
             <h1>Tổng quan TableFlow</h1>
             <button type="button" class="tf-btn tf-btn--outline" data-staff-logout>Đăng xuất</button>
         </header>
 
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
 
-        <div class="tf-grid">
+        <div class="tf-card staff-dashboard__filters">
             <label class="tf-label">
                 Chi nhánh
                 <select class="tf-input" name="branch_id" disabled>
@@ -71,16 +72,20 @@ $metrics = [
             </label>
         </div>
 
-        <p class="tf-muted" data-staff-connection role="status"></p>
+        <p class="staff-dashboard__connection" data-staff-connection role="status"></p>
 
-        <div class="tf-grid">
+        <div class="staff-dashboard__metrics" data-staff-metrics>
             <?php foreach ($metrics as $heading => $counts): ?>
-                <section class="tf-card">
+                <?php $isOrders = array_key_exists('open_order_count', $counts); ?>
+                <section class="tf-card staff-dashboard__metric<?= $isOrders ? ' staff-dashboard__metric--orders' : '' ?>">
                     <h2><?= $heading ?></h2>
                     <dl>
                         <?php foreach ($counts as $key => $label): ?>
-                            <dt><?= $label ?></dt>
-                            <dd data-count="<?= $key ?>">—</dd>
+                            <?php $state = explode('.', $key, 2)[1] ?? 'open'; ?>
+                            <div class="staff-dashboard__metric-row">
+                                <dt><span class="tf-status tf-status--<?= $state ?>"><?= $label ?></span></dt>
+                                <dd data-count="<?= $key ?>">—</dd>
+                            </div>
                         <?php endforeach; ?>
                     </dl>
                 </section>
@@ -89,3 +94,4 @@ $metrics = [
     </main>
 </body>
 </html>
+

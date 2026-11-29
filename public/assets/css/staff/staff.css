@@ -136,6 +136,160 @@
     color: var(--tf-heading);
 }
 
+.staff-login {
+    display: grid;
+    place-items: center;
+    min-block-size: 100svh;
+    padding-block: 1.5rem;
+}
+
+.staff-login__card {
+    width: min(100%, 27rem);
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border-block-start: .25rem solid var(--tf-primary);
+}
+
+.staff-login__card h1 {
+    margin-block: 0 .375rem;
+    line-height: 1.2;
+}
+
+.staff-login__card > p {
+    margin-block: 0 1.5rem;
+}
+
+.staff-login__form {
+    display: grid;
+    gap: .625rem;
+}
+
+.staff-login__form .tf-label {
+    margin: 0;
+}
+
+.staff-login__form .tf-btn {
+    margin-block-start: .5rem;
+}
+
+.staff-nav,
+.staff-status-list,
+.staff-management__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.staff-nav {
+    margin-block-end: 1rem;
+}
+
+.staff-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: .4rem .75rem;
+    border: 1px solid var(--tf-border);
+    border-radius: .5rem;
+    background: var(--tf-surface);
+    color: var(--tf-heading);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.staff-nav a:hover,
+.staff-nav [aria-current="page"] {
+    border-color: var(--tf-primary);
+    background: var(--tf-selected);
+}
+
+.staff-management__filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.staff-status-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.staff-table-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.staff-floor-maps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+}
+
+.staff-floor-map h2,
+.staff-table-details h2,
+.staff-reservation h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.staff-floor-map__surface {
+    position: relative;
+    min-block-size: 17rem;
+    margin-block-start: .75rem;
+    border: 1px solid var(--tf-border);
+    border-radius: .5rem;
+    background-color: var(--tf-bg);
+}
+
+.staff-floor-map__pin {
+    position: absolute;
+    inset-inline-start: clamp(2.25rem, var(--table-x), calc(100% - 2.25rem));
+    inset-block-start: clamp(1.75rem, var(--table-y), calc(100% - 1.75rem));
+    transform: translate(-50%, -50%);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: .125rem;
+    width: 4.375rem;
+    min-block-size: 3rem;
+    padding: .25rem;
+    border-radius: .5rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.staff-floor-map__pin[aria-pressed="true"] {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 2px;
+}
+
+.staff-floor-map__label {
+    font-size: .6875rem;
+}
+
+.staff-table-details p,
+.staff-reservation p {
+    margin-block: .35rem;
+    overflow-wrap: anywhere;
+}
+
+.staff-management__actions {
+    margin-block-start: .75rem;
+}
+
+.staff-reservation + .staff-reservation {
+    margin-block-start: 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--tf-border);
+}
+
+.staff-reservation__header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
 @media (max-width: 900px) {
     .staff-dashboard__metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -143,6 +297,14 @@
 
     .staff-dashboard__metric--orders {
         grid-column: 1 / -1;
+    }
+
+    .staff-table-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-table-details {
+        order: -1;
     }
 }
 
@@ -157,3 +319,4 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
