@@ -92,11 +92,11 @@ function update_staff_reservation(PDO $pdo, int $branchId, int $id, string $targ
         if ((int)$table['branch_id'] !== $branchId) throw new ApiException(403, 'FORBIDDEN', 'Bàn không thuộc chi nhánh được phép.');
 
         // Giữ thứ tự khóa tương thích Customer API: bàn -> chi nhánh -> khu vực -> reservation.
-        $stmt = $pdo->prepare('SELECT is_active, opening_time, closing_time FROM branches WHERE id = ? FOR SHARE');
+        $stmt = $pdo->prepare('SELECT is_active, opening_time, closing_time FROM branches WHERE id = ? LOCK IN SHARE MODE');
         $stmt->execute([$branchId]);
         $branch = $stmt->fetch();
         if (!$branch || !(bool)$branch['is_active']) throw new ApiException(403, 'FORBIDDEN', 'Chi nhánh không khả dụng.');
-        $stmt = $pdo->prepare('SELECT is_active FROM restaurant_areas WHERE id = ? AND branch_id = ? FOR SHARE');
+        $stmt = $pdo->prepare('SELECT is_active FROM restaurant_areas WHERE id = ? AND branch_id = ? LOCK IN SHARE MODE');
         $stmt->execute([(int)$table['area_id'], $branchId]);
         $area = $stmt->fetch();
 
@@ -144,9 +144,7 @@ function update_staff_reservation(PDO $pdo, int $branchId, int $id, string $targ
             if ($end <= $now || $start < $opening || $end > $closing) {
                 throw new ApiException(409, 'INVALID_STATE_TRANSITION', 'Khung giờ đặt đã hết hoặc ngoài giờ hoạt động.');
             }
-            $near = filter_var(tf_config('TABLE_NEAR_WINDOW_MINUTES', '15'), FILTER_VALIDATE_INT,
-                ['options' => ['min_range' => 0, 'max_range' => 1440]]);
-            if ($near === false) throw new RuntimeException('Invalid TABLE_NEAR_WINDOW_MINUTES');
+            $near = staff_config_int('IMMEDIATE_BOOKING_WINDOW_MINUTES', 15, 0, 1440);
             if ($start <= $now->modify("+{$near} minutes") && $table['physical_status'] !== 'available') {
                 throw new ApiException(409, 'TABLE_UNAVAILABLE', 'Bàn chưa sẵn sàng cho khung giờ này.');
             }

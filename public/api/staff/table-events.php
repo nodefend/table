@@ -30,7 +30,9 @@ api_run(function (): void {
         $result = event_bootstrap($pdo);
         $assertScope($branchId);
     } else {
-        $result = wait_for_events($pdo, $branchId, $sinceId, $assertScope);
+        // Contract giới hạn tối đa 20 giây; .env chỉ được giảm, không được tăng.
+        $timeout = staff_config_int('LONG_POLL_TIMEOUT_SECONDS', 20, 1, 20);
+        $result = wait_for_events($pdo, $branchId, $sinceId, $assertScope, $timeout);
     }
     if (!session_start(['read_and_close' => true, 'use_cookies' => false, 'cache_limiter' => ''])) {
         throw new RuntimeException('Could not recheck staff session');

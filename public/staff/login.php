@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../backend/views/staff_page.php';
-header('Cache-Control: no-store');
+staff_page_bootstrap();
 ?>
 <!doctype html>
 <html lang="vi">

@@ -139,7 +139,7 @@ function staff_create_order(PDO $pdo, int $branchId, int $userId, array $input):
             JOIN menu_categories AS c ON c.id = m.category_id
             JOIN cuisines AS cu ON cu.id = m.cuisine_id
             WHERE m.id = ? AND m.is_available = 1 AND c.is_active = 1 AND cu.is_active = 1
-            FOR SHARE');
+            LOCK IN SHARE MODE');
         $prices = [];
         $subtotal = 0;
         foreach ($quantities as $menuId => $quantity) {

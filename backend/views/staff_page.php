@@ -3,11 +3,35 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../middleware/staff_auth.php';
 
-function staff_page_session(): array
+// Gọi đầu mọi trang HTML Staff, trước khi in bất kỳ nội dung nào.
+function staff_page_bootstrap(): void
 {
+    // XAMPP bật display_errors mặc định; trang không được lộ đường dẫn file hay SQL.
+    ini_set('display_errors', '0');
+    set_exception_handler(static function (Throwable $error): void {
+        error_log(sprintf('TableFlow page failure: %s at %s:%d',
+            get_class($error), $error->getFile(), $error->getLine()));
+        if (!headers_sent()) {
+            http_response_code(503);
+            header('Content-Type: text/html; charset=utf-8');
+        }
+        echo '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>TableFlow</title></head>'
+            . '<body><p>Hệ thống tạm thời không khả dụng. Vui lòng thử lại sau.</p></body></html>';
+    });
     header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    // Không cho trang khác nhúng trang Staff vào iframe (chống clickjacking).
+    header('X-Frame-Options: DENY');
+    header("Content-Security-Policy: frame-ancestors 'none'");
+}
+
+// Trang cần đăng nhập: trả user, hoặc chuyển về login.php khi chưa có phiên.
+function staff_page_user(): array
+{
+    staff_page_bootstrap();
     try {
-        $user = staff_require_user();
+        return staff_require_user();
     } catch (ApiException $error) {
         if ($error->status !== 401) {
             throw $error;
@@ -15,7 +39,11 @@ function staff_page_session(): array
         header('Location: login.php');
         exit;
     }
+}
 
+function staff_page_session(): array
+{
+    $user = staff_page_user();
     $token = $_SESSION['staff_csrf_token'];
     session_write_close();
     return ['role' => $user['role'], 'csrf_token' => $token];
@@ -86,6 +114,3 @@ function staff_menu_options(array $rows): void
         <?php
     }
 }
-
-
-

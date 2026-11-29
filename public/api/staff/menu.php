@@ -109,7 +109,7 @@ api_run(function (): void {
 
         foreach (['category_id' => 'menu_categories', 'cuisine_id' => 'cuisines'] as $field => $table) {
             if (isset($changes[$field])) {
-                $reference = $pdo->prepare("SELECT id FROM $table WHERE id = ? FOR SHARE");
+                $reference = $pdo->prepare("SELECT id FROM $table WHERE id = ? LOCK IN SHARE MODE");
                 $reference->execute([$changes[$field]]);
                 if ($reference->fetchColumn() === false) {
                     invalid_field($field, 'Không tìm thấy giá trị tham chiếu.');

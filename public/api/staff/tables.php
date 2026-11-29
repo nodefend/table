@@ -11,11 +11,8 @@ require_once $backend . '/helpers/events.php';
 function staff_table_snapshot(PDO $pdo, int $branchId, ?int $areaId, DateTimeImmutable $start,
     DateTimeImmutable $now, ?int $tableId = null): array
 {
-    $duration = filter_var(tf_config('RESERVATION_DURATION_MINUTES', '90'), FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1, 'max_range' => 1440]]);
-    $nearMinutes = filter_var(tf_config('TABLE_NEAR_WINDOW_MINUTES', '15'), FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 0, 'max_range' => 1440]]);
-    if ($duration === false || $nearMinutes === false) throw new RuntimeException('Invalid table time configuration');
+    $duration = staff_config_int('RESERVATION_DURATION_MINUTES', 90, 1, 1440);
+    $nearMinutes = staff_config_int('IMMEDIATE_BOOKING_WINDOW_MINUTES', 15, 0, 1440);
     $end = $start->modify("+{$duration} minutes");
     $near = $start <= $now->modify("+{$nearMinutes} minutes");
     $sql = "SELECT t.id, t.branch_id, t.area_id, a.name AS area_name, t.area_type,
@@ -78,7 +75,7 @@ function update_staff_table(PDO $pdo, int $branchId, int $id, string $target): a
         $table = $stmt->fetch();
         if (!$table) throw new ApiException(404, 'NOT_FOUND', 'Không tìm thấy bàn.');
         if ((int)$table['branch_id'] !== $branchId) throw new ApiException(403, 'FORBIDDEN', 'Bàn không thuộc chi nhánh được phép.');
-        $stmt = $pdo->prepare('SELECT is_active FROM branches WHERE id = ? FOR SHARE');
+        $stmt = $pdo->prepare('SELECT is_active FROM branches WHERE id = ? LOCK IN SHARE MODE');
         $stmt->execute([$branchId]);
         $branch = $stmt->fetch();
         if (!$branch || !(bool)$branch['is_active']) throw new ApiException(403, 'FORBIDDEN', 'Chi nhánh không khả dụng.');

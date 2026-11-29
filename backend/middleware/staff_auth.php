@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../helpers/validation.php';
+require_once __DIR__ . '/../config/database.php';
 
 function staff_request_is_https(): bool
 {
@@ -47,10 +48,21 @@ function staff_start_session(): void
     }
 }
 
-// Dùng giới hạn theo địa chỉ kết nối thực, không đọc header chuyển tiếp do client gửi.
-function staff_limit_login_attempts(): void
+// Đọc cấu hình số nguyên từ .env; thiếu thì dùng mặc định, sai miền thì dừng an toàn.
+function staff_config_int(string $key, int $default, int $min, int $max): int
 {
-    $limit = 10;
+    $value = filter_var(tf_config($key, (string)$default), FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => $min, 'max_range' => $max]]);
+    if ($value === false) {
+        throw new RuntimeException('Invalid configuration: ' . $key);
+    }
+    return $value;
+}
+
+// Số lần thử đăng nhập lưu theo IP trong cache/, khóa file để các request đồng thời không ghi đè nhau.
+// $change nhận số lần hiện tại và trả số lần mới.
+function staff_update_login_counter(callable $change): void
+{
     $windowSeconds = 300;
     $directory = dirname(__DIR__, 2) . '/cache/staff-login';
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -83,18 +95,35 @@ function staff_limit_login_attempts(): void
             $expires = $now + $windowSeconds;
             $attempts = 0;
         }
-        if ($attempts >= $limit) {
-            header('Retry-After: ' . ($expires - $now));
-            throw new ApiException(429, 'RATE_LIMITED', 'Quá nhiều lần đăng nhập. Vui lòng thử lại sau.');
-        }
+        $attempts = $change($attempts, $expires - $now);
 
-        $value = json_encode(['expires' => $expires, 'attempts' => $attempts + 1], JSON_THROW_ON_ERROR);
+        $value = json_encode(['expires' => $expires, 'attempts' => $attempts], JSON_THROW_ON_ERROR);
         if (!rewind($file) || !ftruncate($file, 0) || fwrite($file, $value) !== strlen($value) || !fflush($file)) {
             throw new RuntimeException('Could not update staff login counter');
         }
     } finally {
         fclose($file);
     }
+}
+
+// Dùng giới hạn theo địa chỉ kết nối thực, không đọc header chuyển tiếp do client gửi.
+// Đếm trước khi kiểm tra mật khẩu để nhiều request song song không vượt giới hạn.
+function staff_limit_login_attempts(): void
+{
+    staff_update_login_counter(function (int $attempts, int $retryAfter): int {
+        if ($attempts >= 10) {
+            header('Retry-After: ' . $retryAfter);
+            throw new ApiException(429, 'RATE_LIMITED', 'Quá nhiều lần đăng nhập. Vui lòng thử lại sau.');
+        }
+        return $attempts + 1;
+    });
+}
+
+// Đăng nhập đúng thì hoàn lại đúng một lượt vừa đếm, chỉ lần sai mới bị tính.
+// Không xóa cả bộ đếm, để người biết một mật khẩu đúng không thể xóa các lần đoán sai trước đó.
+function staff_forgive_login_attempt(): void
+{
+    staff_update_login_counter(static fn(int $attempts): int => max(0, $attempts - 1));
 }
 
 function staff_find_active_account(int|string $identity): ?array

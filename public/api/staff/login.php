@@ -20,6 +20,7 @@ api_require_method('POST');
     if (!password_verify($password, $hash) || $account === null) {
         throw new ApiException(401, 'INVALID_CREDENTIALS', 'Tên đăng nhập hoặc mật khẩu không hợp lệ.');
     }
+    staff_forgive_login_attempt();
     staff_start_session();
     if (!session_regenerate_id(true)) {
         throw new RuntimeException('Could not regenerate staff session');
