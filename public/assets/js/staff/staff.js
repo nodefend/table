@@ -4,8 +4,9 @@
     const loginForm = document.querySelector('[data-staff-login]');
     const dashboard = document.querySelector('[data-staff-dashboard]');
     const management = document.querySelector('[data-staff-management]');
+    const catalog = document.querySelector('[data-staff-catalog]');
     const logoutButton = document.querySelector('[data-staff-logout]');
-    if (!loginForm && !dashboard && !management && !logoutButton) return;
+    if (!loginForm && !dashboard && !management && !catalog && !logoutButton) return;
 
     const errorBox = document.querySelector('[data-staff-error]');
     function showError(message = '') {
@@ -83,7 +84,7 @@
         return {
             content: panel.querySelector('[data-staff-metrics]') ?? panel,
             filters: [dateInput],
-            clear: renderDashboard,
+            clear: () => renderDashboard(),
             render: renderDashboard,
             subscribe: options => startDashboardPolling({ ...options, date: dateInput.value || undefined }),
         };
@@ -94,7 +95,7 @@
         const branchSelect = panel.querySelector('select[name="branch_id"]');
         const status = panel.querySelector('[data-staff-connection]');
         const role = panel.dataset.role;
-        if (!branchSelect || !['staff', 'admin'].includes(role)) {
+        if ((!view.shared && !branchSelect) || !['staff', 'admin'].includes(role)) {
             showError('Trang quản lý thiếu bộ lọc hoặc thông tin vai trò Staff.');
             return null;
         }
@@ -111,7 +112,7 @@
             if (status.textContent !== text) status.textContent = text;
         }
 
-        const selectedBranch = () => role === 'staff' ? assignedBranchId : branchSelect.value;
+        const selectedBranch = () => view.shared || role === 'staff' ? assignedBranchId : branchSelect.value;
 
         function stopPolling() {
             version++;
@@ -125,9 +126,9 @@
             if (paused || !branchesReady) return;
             const branchId = selectedBranch();
             if (clear) {
-                view.clear();
+                view.clear(branchId);
             }
-            if (!branchId) {
+            if (!branchId && !view.shared) {
                 showStatus('Chọn chi nhánh để xem dữ liệu.');
                 return;
             }
@@ -146,6 +147,7 @@
                 onState(state) {
                     if (current !== version) return;
                     if (state === 'connected') showStatus('Đang cập nhật trực tiếp', state);
+                    if (state === 'static') showStatus('Đã tải thực đơn.');
                     if (state === 'reconnecting') showStatus('Đang kết nối lại…', state);
                     if (state === 'stopped') {
                         view.content.setAttribute('aria-busy', 'false');
@@ -166,11 +168,18 @@
         }
 
         async function loadBranches() {
-            branchSelect.disabled = true;
-            showStatus('Đang tải chi nhánh…', 'loading');
+            if (branchSelect) branchSelect.disabled = true;
+            showStatus(view.shared ? 'Đang tải thực đơn…' : 'Đang tải chi nhánh…', 'loading');
             try {
                 const branches = await api.get('staff/branches.php');
                 const active = branches.filter(branch => branch.is_active);
+                if (view.shared) {
+                    // Thực đơn chung. Chi nhánh hoạt động chỉ dùng để đăng ký sự kiện.
+                    assignedBranchId = active.length ? String(active[0].id) : '';
+                    branchesReady = true;
+                    startPolling();
+                    return;
+                }
                 branchSelect.replaceChildren(
                     new Option('Chọn chi nhánh', ''),
                     ...active.map(branch => new Option(branch.name, String(branch.id))),
@@ -202,27 +211,35 @@
             startPolling();
         }
 
-        branchSelect.addEventListener('change', onFilterChange);
+        branchSelect?.addEventListener('change', onFilterChange);
         for (const input of view.filters) input.addEventListener('change', onFilterChange);
-        view.bindActions?.(async (id, changes, message) => {
+        view.bindActions?.(async (id, changes, message, method = 'PATCH') => {
             const branchId = selectedBranch();
-            if (paused || !branchId) return;
-            const current = version;
+            if (paused || !branchesReady || (!branchId && !view.shared)) return false;
+            const stillInScope = () => !paused && branchId === selectedBranch();
+            const query = view.shared ? { id } : { branch_id: branchId, id };
             showError();
             showSuccess();
             try {
-                await api.patch(view.endpoint, changes, { query: { branch_id: branchId, id } });
-                if (current !== version) return;
-                showSuccess(message);
-                startPolling(false);
+                if (method === 'POST') {
+                    await api.post(view.endpoint, changes, { query });
+                } else {
+                    await api.patch(view.endpoint, changes, { query });
+                }
+                if (stillInScope()) {
+                    showSuccess(message);
+                    startPolling(false);
+                }
+                return stillInScope();
             } catch (error) {
-                if (current !== version) return;
+                if (!stillInScope()) return false;
                 if (error.status === 401) {
                     window.location.replace('login.php');
-                    return;
+                    return false;
                 }
                 showError(error.message || 'Không thể cập nhật. Vui lòng thử lại.');
                 if (error.status === 409) startPolling(false);
+                return false;
             }
         });
         loadBranches();
@@ -245,6 +262,12 @@
     } else if (management) {
         if (typeof window.createStaffManagementView === 'function') {
             liveView = setupLiveView(management, window.createStaffManagementView(management, api));
+        } else {
+            showError('Không tải được trang quản lý. Vui lòng tải lại trang.');
+        }
+    } else if (catalog) {
+        if (typeof window.createStaffCatalogView === 'function') {
+            liveView = setupLiveView(catalog, window.createStaffCatalogView(catalog, api, showError));
         } else {
             showError('Không tải được trang quản lý. Vui lòng tải lại trang.');
         }
@@ -277,6 +300,7 @@
         });
     }
 })();
+
 
 
 

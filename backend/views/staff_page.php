@@ -42,6 +42,8 @@ function staff_page_head(string $title, string $page, ?array $session = null): v
         <script defer src="../assets/js/long-polling.js"></script>
     <?php elseif ($page === 'tables' || $page === 'reservations'): ?>
         <script defer src="../assets/js/staff-management.js"></script>
+    <?php elseif ($page === 'menu' || $page === 'orders'): ?>
+        <script defer src="../assets/js/staff-catalog.js"></script>
     <?php endif; ?>
     <script defer src="../assets/js/staff.js"></script>
     <?php
@@ -49,7 +51,10 @@ function staff_page_head(string $title, string $page, ?array $session = null): v
 
 function staff_page_header(string $title, string $current): void
 {
-    $pages = ['dashboard' => 'Tổng quan', 'tables' => 'Sơ đồ bàn', 'reservations' => 'Lượt đặt bàn'];
+    $pages = [
+        'dashboard' => 'Tổng quan', 'tables' => 'Sơ đồ bàn', 'reservations' => 'Lượt đặt bàn',
+        'menu' => 'Thực đơn', 'orders' => 'Đơn gọi món',
+    ];
     ?>
     <header class="staff-dashboard__header">
         <h1><?= staff_page_escape($title) ?></h1>
@@ -64,3 +69,21 @@ function staff_page_header(string $title, string $current): void
     </nav>
     <?php
 }
+
+function staff_menu_taxonomy(): array
+{
+    return [
+        'categories' => db()->query('SELECT id, name, is_active FROM menu_categories ORDER BY name')->fetchAll(),
+        'cuisines' => db()->query('SELECT id, name, is_active FROM cuisines ORDER BY name')->fetchAll(),
+    ];
+}
+
+function staff_menu_options(array $rows): void
+{
+    foreach ($rows as $row) {
+        ?>
+        <option value="<?= (int)$row['id'] ?>"><?= staff_page_escape($row['name']) ?></option>
+        <?php
+    }
+}
+

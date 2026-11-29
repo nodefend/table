@@ -290,6 +290,105 @@
     gap: .5rem;
 }
 
+[data-menu-filters] {
+    align-items: end;
+}
+
+.staff-catalog-form {
+    margin-block-end: 1rem;
+}
+
+.staff-catalog-form h2,
+.staff-catalog-entry h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.staff-catalog-form h2 {
+    margin-block-end: .75rem;
+}
+
+.staff-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-block-start: 1rem;
+}
+
+.staff-catalog-form fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.staff-catalog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.staff-catalog-entry {
+    overflow-wrap: anywhere;
+}
+
+.staff-catalog-entry p {
+    margin-block: .5rem;
+}
+
+.staff-menu-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: .5rem;
+    margin-block-end: .75rem;
+}
+
+.staff-order-lines {
+    display: grid;
+    gap: .75rem;
+}
+
+.staff-order-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, 7rem) auto;
+    align-items: end;
+    gap: .75rem;
+}
+
+.staff-order-line .tf-label {
+    display: grid;
+    gap: .375rem;
+    margin: 0;
+}
+
+.staff-order-items {
+    padding-inline-start: 1.25rem;
+}
+
+.staff-order-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .375rem .5rem;
+    padding-block-start: .625rem;
+    border-block-start: 1px solid var(--tf-border);
+}
+
+.staff-order-totals dd {
+    margin: 0;
+    text-align: end;
+}
+
+.staff-order-totals :nth-last-child(-n+2) {
+    font-weight: 700;
+}
+
+.staff-catalog-entry .tf-status--open {
+    color: var(--tf-heading);
+    background: var(--tf-selected);
+}
+
 @media (max-width: 900px) {
     .staff-dashboard__metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -318,5 +417,14 @@
     .staff-dashboard__metrics {
         grid-template-columns: minmax(0, 1fr);
     }
+
+    .staff-order-line {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .staff-order-line .tf-label:first-child {
+        grid-column: 1 / -1;
+    }
 }
+
 
