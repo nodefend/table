@@ -204,7 +204,7 @@
             filters: view.filters,
             clear: view.clear,
             render: data => view.render(data, writing),
-            subscribe({ branchId, onData, onState, onError }) {
+            subscribe({ branchId, onData, onState, onError, onEvents: notify }) {
                 if (branch !== branchId) {
                     branch = branchId;
                     loadedTableList = false;
@@ -232,6 +232,7 @@
                     branchId,
                     onSnapshot: refresh,
                     async onEvents(events, context) {
+                        notify?.(events);
                         if (events.some(event => event.event_type.startsWith('reservation.')
                             || (tables && event.event_type === 'table.status_changed'))) {
                             await refresh(context);

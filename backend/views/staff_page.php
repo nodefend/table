@@ -46,7 +46,13 @@ function staff_page_session(): array
     $user = staff_page_user();
     $token = $_SESSION['staff_csrf_token'];
     session_write_close();
-    return ['role' => $user['role'], 'csrf_token' => $token];
+    // user_id chỉ dùng làm khóa lưu thông báo trong sessionStorage; quyền vẫn kiểm tra ở server.
+    return [
+        'user_id' => $user['id'],
+        'display_name' => $user['display_name'],
+        'role' => $user['role'],
+        'csrf_token' => $token,
+    ];
 }
 
 function staff_page_escape(string $value): string
@@ -73,11 +79,16 @@ function staff_page_head(string $title, string $page, ?array $session = null): v
     <?php elseif ($page === 'menu' || $page === 'orders'): ?>
         <script defer src="../assets/js/staff/staff-catalog.js"></script>
     <?php endif; ?>
+    <?php if ($session !== null): ?>
+        <script defer src="../assets/js/staff/staff-notifications.js"></script>
+    <?php endif; ?>
     <script defer src="../assets/js/staff/staff.js"></script>
     <?php
 }
 
-function staff_page_header(string $title, string $current): void
+// Header chung cho mọi trang đã đăng nhập: tiêu đề, thông báo, đăng xuất và thanh điều hướng.
+// Các data-* khớp với selector trong staff-notifications.js.
+function staff_page_header(string $title, string $current, array $session): void
 {
     $pages = [
         'dashboard' => 'Tổng quan', 'tables' => 'Sơ đồ bàn', 'reservations' => 'Lượt đặt bàn',
@@ -86,7 +97,22 @@ function staff_page_header(string $title, string $current): void
     ?>
     <header class="staff-dashboard__header">
         <h1><?= staff_page_escape($title) ?></h1>
-        <button type="button" class="tf-btn tf-btn--outline" data-staff-logout>Đăng xuất</button>
+        <div class="staff-header__actions">
+            <span class="tf-muted"><?= staff_page_escape($session['display_name']) ?></span>
+            <details class="staff-notifications" data-staff-notifications data-user-id="<?= (int)$session['user_id'] ?>">
+                <summary class="tf-btn tf-btn--outline">
+                    Thông báo
+                    <span class="staff-notifications__count" data-notification-count hidden>0</span>
+                </summary>
+                <div class="tf-card staff-notifications__panel">
+                    <button type="button" class="tf-btn tf-btn--outline" data-notifications-read disabled>Đánh dấu tất cả đã đọc</button>
+                    <p class="tf-empty" data-notifications-empty>Chọn chi nhánh để xem thông báo.</p>
+                    <ul class="staff-notifications__list" data-notifications-list aria-label="Danh sách thông báo"></ul>
+                </div>
+            </details>
+            <p class="tf-sr-only" data-notifications-status role="status" aria-live="polite"></p>
+            <button type="button" class="tf-btn tf-btn--outline" data-staff-logout>Đăng xuất</button>
+        </div>
     </header>
     <nav class="staff-nav" aria-label="Quản lý nhà hàng">
         <?php foreach ($pages as $page => $label): ?>

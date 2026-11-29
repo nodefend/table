@@ -18,7 +18,7 @@ $activeIds = static fn(array $rows): string => implode(',', array_column(
     <main class="tf-container staff-dashboard" data-staff-catalog="orders" data-role="<?= staff_page_escape($session['role']) ?>"
           data-active-categories="<?= staff_page_escape($activeIds($taxonomy['categories'])) ?>"
           data-active-cuisines="<?= staff_page_escape($activeIds($taxonomy['cuisines'])) ?>">
-        <?php staff_page_header('Đơn gọi món', 'orders'); ?>
+        <?php staff_page_header('Đơn gọi món', 'orders', $session); ?>
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
         <p class="tf-alert tf-alert--success" data-staff-success role="status" hidden></p>
         <div class="tf-card staff-dashboard__filters staff-management__filters" data-order-filters>

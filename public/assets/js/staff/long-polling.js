@@ -10,7 +10,7 @@
     ]);
 
     window.startStaffDashboardPolling = function ({
-        branchId, date, onData, onState, onError = () => {},
+        branchId, date, onData, onState, onError = () => {}, onEvents: notify,
     }) {
         const api = window.TableFlowAPI;
 
@@ -29,6 +29,7 @@
             branchId,
             onSnapshot: refresh,
             async onEvents(events, context) {
+                notify?.(events);
                 if (events.some(event => dashboardEvents.has(event.event_type))) {
                     await refresh(context);
                 }

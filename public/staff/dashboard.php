@@ -3,11 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../backend/views/staff_page.php';
 
-$user = staff_page_user();
-
-$csrfToken = htmlspecialchars($_SESSION['staff_csrf_token'], ENT_QUOTES, 'UTF-8');
-$role = htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8');
-session_write_close();
+$session = staff_page_session();
 
 $metrics = [
     'Trạng thái bàn hiện tại' => [
@@ -33,20 +29,18 @@ $metrics = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="staff-csrf" content="<?= $csrfToken ?>">
+    <meta name="staff-csrf" content="<?= staff_page_escape($session['csrf_token']) ?>">
     <title>Tổng quan Staff | TableFlow</title>
     <link rel="stylesheet" href="../assets/css/common.css">
     <link rel="stylesheet" href="../assets/css/staff/staff.css">
     <script defer src="../assets/js/api.js"></script>
     <script defer src="../assets/js/staff/long-polling.js"></script>
+    <script defer src="../assets/js/staff/staff-notifications.js"></script>
     <script defer src="../assets/js/staff/staff.js"></script>
 </head>
 <body>
-    <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= $role ?>">
-        <header class="staff-dashboard__header">
-            <h1>Tổng quan TableFlow</h1>
-            <button type="button" class="tf-btn tf-btn--outline" data-staff-logout>Đăng xuất</button>
-        </header>
+    <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= staff_page_escape($session['role']) ?>">
+        <?php staff_page_header('Tổng quan TableFlow', 'dashboard', $session); ?>
 
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
 

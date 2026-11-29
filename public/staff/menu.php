@@ -12,7 +12,7 @@ $taxonomy = staff_menu_taxonomy();
 </head>
 <body>
     <main class="tf-container staff-dashboard" data-staff-catalog="menu" data-role="<?= staff_page_escape($session['role']) ?>">
-        <?php staff_page_header('Thực đơn', 'menu'); ?>
+        <?php staff_page_header('Thực đơn', 'menu', $session); ?>
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
         <p class="tf-alert tf-alert--success" data-staff-success role="status" hidden></p>
         <form class="tf-card staff-dashboard__filters staff-management__filters" data-menu-filters>

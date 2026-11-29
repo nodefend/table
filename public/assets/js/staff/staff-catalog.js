@@ -31,7 +31,7 @@
         if (rows.some(([id]) => String(id) === previous)) select.value = previous;
     }
 
-    function listen(api, { branchId, onState, onError }, snapshot, events) {
+    function listen(api, { branchId, onState, onError, onEvents: notify }, snapshot, events) {
         const guard = task => async (...args) => {
             try {
                 await task(...args);
@@ -42,7 +42,14 @@
         };
         if (branchId) {
             return api.startPolling({
-                branchId, onSnapshot: guard(snapshot), onEvents: guard(events), onState, onError,
+                branchId,
+                onSnapshot: guard(snapshot),
+                onEvents: guard(async (list, context) => {
+                    notify?.(list);
+                    await events(list, context);
+                }),
+                onState,
+                onError,
             });
         }
 

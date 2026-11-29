@@ -31,6 +31,12 @@
     const csrfToken = document.querySelector('meta[name="staff-csrf"]')?.content;
     if (csrfToken) api.setCsrfToken(csrfToken);
 
+    // Live Notification: dùng chung luồng Long Polling của trang, không mở request thứ hai.
+    const notificationRoot = document.querySelector('[data-staff-notifications]');
+    const notifications = notificationRoot && typeof window.createStaffNotifications === 'function'
+        ? window.createStaffNotifications(notificationRoot, notificationRoot.dataset.userId)
+        : null;
+
     if (loginForm) {
         const submit = loginForm.querySelector('[type="submit"]');
         let signingIn = false;
@@ -125,6 +131,9 @@
             stopPolling();
             if (paused || !branchesReady) return;
             const branchId = selectedBranch();
+            // Trang thực đơn của Admin đăng ký sự kiện qua một chi nhánh bất kỳ chỉ để nhận
+            // menu.updated, nên không hiển thị thông báo chi nhánh ở trang đó.
+            notifications?.selectBranch(view.shared && role !== 'staff' ? null : branchId);
             if (clear) {
                 view.clear(branchId);
             }
@@ -139,6 +148,11 @@
 
             polling = view.subscribe({
                 branchId,
+                // Gọi trước khi view tải lại snapshot; bỏ qua lô sự kiện của luồng cũ khi đã đổi chi nhánh.
+                onEvents(events) {
+                    if (current !== version) return;
+                    notifications?.receive(events);
+                },
                 onData(data) {
                     if (current !== version) return;
                     view.render(data);
@@ -287,9 +301,11 @@
             showError();
             try {
                 await api.logout();
+                notifications?.clear();
                 window.location.replace('login.php');
             } catch (error) {
                 if (error.status === 401) {
+                    notifications?.clear();
                     window.location.replace('login.php');
                     return;
                 }

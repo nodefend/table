@@ -11,7 +11,7 @@ $session = staff_page_session();
 </head>
 <body>
     <main class="tf-container staff-dashboard" data-staff-management="reservations" data-role="<?= staff_page_escape($session['role']) ?>">
-        <?php staff_page_header('Lượt đặt bàn', 'reservations'); ?>
+        <?php staff_page_header('Lượt đặt bàn', 'reservations', $session); ?>
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
         <p class="tf-alert tf-alert--success" data-staff-success role="status" hidden></p>
 
