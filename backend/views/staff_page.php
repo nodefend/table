@@ -36,16 +36,16 @@ function staff_page_head(string $title, string $page, ?array $session = null): v
     <?php endif; ?>
     <title><?= staff_page_escape($title) ?> | TableFlow</title>
     <link rel="stylesheet" href="../assets/css/common.css">
-    <link rel="stylesheet" href="../assets/css/staff.css">
+    <link rel="stylesheet" href="../assets/css/staff/staff.css">
     <script defer src="../assets/js/api.js"></script>
     <?php if ($page === 'dashboard'): ?>
-        <script defer src="../assets/js/long-polling.js"></script>
+        <script defer src="../assets/js/staff/long-polling.js"></script>
     <?php elseif ($page === 'tables' || $page === 'reservations'): ?>
-        <script defer src="../assets/js/staff-management.js"></script>
+        <script defer src="../assets/js/staff/staff-management.js"></script>
     <?php elseif ($page === 'menu' || $page === 'orders'): ?>
-        <script defer src="../assets/js/staff-catalog.js"></script>
+        <script defer src="../assets/js/staff/staff-catalog.js"></script>
     <?php endif; ?>
-    <script defer src="../assets/js/staff.js"></script>
+    <script defer src="../assets/js/staff/staff.js"></script>
     <?php
 }
 
@@ -86,4 +86,6 @@ function staff_menu_options(array $rows): void
         <?php
     }
 }
+
+
 

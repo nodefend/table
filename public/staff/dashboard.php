@@ -1,22 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../backend/middleware/staff_auth.php';
-
-header('Cache-Control: no-store');
-try {
-    $user = staff_require_user();
-} catch (ApiException $error) {
-    if ($error->status !== 401) {
-        throw $error;
-    }
-    header('Location: login.php');
-    exit;
-}
-
-$csrfToken = htmlspecialchars($_SESSION['staff_csrf_token'], ENT_QUOTES, 'UTF-8');
-$role = htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8');
-session_write_close();
+require_once __DIR__ . '/../../backend/views/staff_page.php';
+$session = staff_page_session();
 
 $metrics = [
     'Trạng thái bàn hiện tại' => [
@@ -40,22 +26,11 @@ $metrics = [
 <!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="staff-csrf" content="<?= $csrfToken ?>">
-    <title>Tổng quan Staff | TableFlow</title>
-    <link rel="stylesheet" href="../assets/css/common.css">
-    <link rel="stylesheet" href="../assets/css/staff.css">
-    <script defer src="../assets/js/api.js"></script>
-    <script defer src="../assets/js/long-polling.js"></script>
-    <script defer src="../assets/js/staff.js"></script>
+    <?php staff_page_head('Tổng quan Staff', 'dashboard', $session); ?>
 </head>
 <body>
-    <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= $role ?>">
-        <header class="staff-dashboard__header">
-            <h1>Tổng quan TableFlow</h1>
-            <button type="button" class="tf-btn tf-btn--outline" data-staff-logout>Đăng xuất</button>
-        </header>
+    <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= staff_page_escape($session['role']) ?>">
+        <?php staff_page_header('Tổng quan TableFlow', 'dashboard'); ?>
 
         <p class="tf-alert tf-alert--error" data-staff-error role="alert" hidden></p>
 
@@ -94,4 +69,5 @@ $metrics = [
     </main>
 </body>
 </html>
+
 
