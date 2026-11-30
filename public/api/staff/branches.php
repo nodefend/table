@@ -7,6 +7,7 @@ api_run(function (): void {
     api_require_method('GET');
     $user = staff_require_user();
     session_write_close();
+    validate_fields($_GET, []);
 
     $sql = 'SELECT id, branch_code, name, city, address, phone, opening_time, closing_time, is_active
             FROM branches';

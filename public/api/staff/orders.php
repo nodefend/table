@@ -106,6 +106,8 @@ function staff_create_order(PDO $pdo, int $branchId, int $userId, array $input):
     $reservationId = validate_id($input['reservation_id'], 'reservation_id');
     $quantities = staff_order_quantities($input['items']);
 
+    // Đọc dữ liệu mới nhất đã commit, giống tables.php và reservations.php.
+    $pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     return db_transaction($pdo, function (PDO $pdo) use ($branchId, $userId, $tableId, $reservationId, $quantities): array {
         // Khóa bàn trước rồi khóa lượt đặt, cùng thứ tự với quy trình hoàn thành lượt đặt.
         $table = staff_order_lock_table($pdo, $branchId, $tableId);
@@ -187,6 +189,7 @@ function staff_create_order(PDO $pdo, int $branchId, int $userId, array $input):
 
 function staff_update_order(PDO $pdo, int $branchId, int $id, string $status): array
 {
+    $pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     return db_transaction($pdo, function (PDO $pdo) use ($branchId, $id, $status): array {
         // table_id của order cố định. Tra bàn trước để lấy khóa bàn rồi mới khóa order.
         $lookup = $pdo->prepare('SELECT table_id FROM orders WHERE id = ?');
@@ -224,22 +227,34 @@ api_run(function (): void {
         staff_require_csrf();
     }
     session_write_close();
+    // Chỉ nhận tham số query có trong API Contract; tham số lạ trả 422 như tables.php.
+    $allowed = match ($method) {
+        'GET' => ['branch_id', 'table_id', 'reservation_id', 'status'],
+        'POST' => ['branch_id'],
+        'PATCH' => ['branch_id', 'id'],
+    };
+    validate_fields($_GET, $allowed, $method === 'PATCH' ? ['id'] : []);
     $branchId = staff_require_branch($user, $_GET['branch_id'] ?? null);
     $pdo = db();
 
     if ($method === 'GET') {
         $filters = [];
         $scopeQueries = [
-            'table_id' => 'SELECT branch_id FROM restaurant_tables WHERE id = ?',
-            'reservation_id' => 'SELECT t.branch_id FROM reservations AS r
-                JOIN restaurant_tables AS t ON t.id = r.table_id WHERE r.id = ?',
+            'table_id' => ['SELECT branch_id FROM restaurant_tables WHERE id = ?', 'Không tìm thấy bàn.'],
+            'reservation_id' => ['SELECT t.branch_id FROM reservations AS r
+                JOIN restaurant_tables AS t ON t.id = r.table_id WHERE r.id = ?', 'Không tìm thấy lượt đặt.'],
         ];
-        foreach ($scopeQueries as $field => $sql) {
+        foreach ($scopeQueries as $field => [$sql, $notFound]) {
             if (isset($_GET[$field])) {
                 $filters[$field] = validate_id($_GET[$field], $field);
                 $scope = $pdo->prepare($sql);
                 $scope->execute([$filters[$field]]);
-                staff_order_assert_scope($branchId, $scope->fetchColumn());
+                $owner = $scope->fetchColumn();
+                // Thực thể không tồn tại: 404, cùng cách xử lý với tables.php/reservations.php.
+                if ($owner === false) {
+                    throw new ApiException(404, 'NOT_FOUND', $notFound);
+                }
+                staff_order_assert_scope($branchId, $owner);
             }
         }
         if (isset($_GET['status'])) {
@@ -255,7 +270,7 @@ api_run(function (): void {
         return;
     }
 
-    $id = validate_id($_GET['id'] ?? null);
+    $id = validate_id($_GET['id']);
     validate_fields($input, ['status'], ['status']);
     $status = validate_enum($input['status'], 'status', STAFF_ORDER_STATUSES);
     api_success(staff_update_order($pdo, $branchId, $id, $status));

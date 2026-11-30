@@ -70,6 +70,13 @@ api_run(function (): void {
         staff_require_csrf();
     }
     session_write_close();
+    // Thực đơn dùng chung nên không nhận branch_id; tham số lạ trả 422.
+    $allowed = match ($method) {
+        'GET' => ['category_id', 'cuisine_id', 'q'],
+        'POST' => [],
+        'PATCH' => ['id'],
+    };
+    validate_fields($_GET, $allowed, $method === 'PATCH' ? ['id'] : []);
     $pdo = db();
 
     if ($method === 'GET') {
@@ -96,7 +103,7 @@ api_run(function (): void {
     }
 
     $creating = $method === 'POST';
-    $id = $creating ? null : validate_id($_GET['id'] ?? null);
+    $id = $creating ? null : validate_id($_GET['id']);
     $changes = staff_menu_changes(json_body(), $creating);
     $item = db_transaction($pdo, function (PDO $pdo) use ($id, $changes): array {
         if ($id !== null) {

@@ -8,6 +8,7 @@ api_run(function (): void {
     api_require_method('GET');
     $user = staff_require_user();
     session_write_close();
+    validate_fields($_GET, ['branch_id', 'bootstrap', 'since_id']);
     $branchId = staff_require_branch($user, $_GET['branch_id'] ?? null);
 
     $bootstrap = isset($_GET['bootstrap']);
