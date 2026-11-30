@@ -204,42 +204,34 @@
             filters: view.filters,
             clear: view.clear,
             render: data => view.render(data, writing),
-            subscribe({ branchId, onData, onState, onError, onEvents: notify }) {
+            subscribe({ branchId, begin, onData, poll }) {
                 if (branch !== branchId) {
                     branch = branchId;
                     loadedTableList = false;
                     view.resetBranch();
                 }
-                const query = { branch_id: branchId, ...view.query() };
 
                 async function refresh({ signal }) {
-                    try {
-                        if (view.setTables && !loadedTableList) {
-                            const rows = await api.get('staff/tables.php', { branch_id: branchId }, { signal });
-                            if (signal.aborted) return;
-                            view.setTables(rows);
-                            loadedTableList = true;
-                        }
-                        const data = await api.get(endpoint, query, { signal });
-                        if (!signal.aborted) onData(data);
-                    } catch (error) {
-                        if (error.status === 401) onError(error);
-                        throw error;
+                    if (view.setTables && !loadedTableList) {
+                        const rows = await api.get('staff/tables.php', { branch_id: branchId }, { signal });
+                        if (signal.aborted) return;
+                        view.setTables(rows);
+                        loadedTableList = true;
                     }
+                    const ticket = begin();
+                    // Đọc bộ lọc tại thời điểm gửi, vì luồng poll không khởi động lại khi đổi bộ lọc.
+                    const data = await api.get(endpoint, { branch_id: branchId, ...view.query() }, { signal });
+                    if (!signal.aborted) onData(data, ticket);
                 }
 
-                return api.startPolling({
-                    branchId,
-                    onSnapshot: refresh,
+                return poll({
+                    refresh,
                     async onEvents(events, context) {
-                        notify?.(events);
                         if (events.some(event => event.event_type.startsWith('reservation.')
                             || (tables && event.event_type === 'table.status_changed'))) {
                             await refresh(context);
                         }
                     },
-                    onState,
-                    onError,
                 });
             },
             bindActions(update) {

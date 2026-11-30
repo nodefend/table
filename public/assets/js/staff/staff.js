@@ -37,6 +37,47 @@
         ? window.createStaffNotifications(notificationRoot, notificationRoot.dataset.userId)
         : null;
 
+    // ---- Kết thúc phiên ở mọi tab ------------------------------------------------------
+    // Các tab cùng trình duyệt dùng chung cookie. Request chờ chỉ biết phiên đã mất khi nó kết thúc
+    // (tối đa 20 giây), nên tab đăng xuất báo ngay cho tab khác. Kênh này chỉ mang tên sự kiện, không mang dữ liệu.
+    const sessionChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('tableflow-staff-session') : null;
+    const signedIn = notificationRoot !== null;
+    let liveView = null;
+    let sessionEnded = false;
+    let loggingOut = false;
+
+    // Xóa cả vùng main: response về muộn chỉ còn ghi vào node đã tách khỏi trang, không thể hiện lại dữ liệu.
+    function wipePage() {
+        sessionEnded = true;
+        liveView?.stop();
+        api.stopAllPolling();
+        api.setCsrfToken('');
+        const link = document.createElement('a');
+        link.href = 'login.php';
+        link.textContent = 'Phiên làm việc đã kết thúc. Đăng nhập lại.';
+        document.querySelector('main').replaceChildren(link);
+    }
+
+    function endSession() {
+        if (sessionEnded) return;
+        // Chỉ tab bấm đăng xuất mới báo. Tab nhận 401 có thể đang giữ phiên cũ trong khi tab khác đã đăng nhập lại.
+        if (loggingOut) sessionChannel?.postMessage('logout');
+        wipePage();
+        notifications?.clear();
+        window.location.replace('login.php');
+    }
+
+    if (sessionChannel && signedIn) {
+        sessionChannel.onmessage = ({ data }) => {
+            if (data === 'logout') endSession();
+            // Tab khác vừa đăng nhập: tài khoản và CSRF token của trang này đã cũ.
+            if (data === 'login' && !sessionEnded) {
+                wipePage();
+                window.location.reload();
+            }
+        };
+    }
+
     if (loginForm) {
         const submit = loginForm.querySelector('[type="submit"]');
         let signingIn = false;
@@ -58,6 +99,7 @@
             showError();
             try {
                 await api.login({ username, password });
+                sessionChannel?.postMessage('login');
                 window.location.replace('dashboard.php');
             } catch (error) {
                 showError(error.message || 'Đăng nhập chưa thành công.');
@@ -92,7 +134,7 @@
             filters: [dateInput],
             clear: () => renderDashboard(),
             render: renderDashboard,
-            subscribe: options => startDashboardPolling({ ...options, date: dateInput.value || undefined }),
+            subscribe: options => startDashboardPolling({ ...options, readDate: () => dateInput.value || undefined }),
         };
     }
 
@@ -110,7 +152,12 @@
         let branchesReady = false;
         let polling = null;
         let version = 0;
-        let paused = false;
+        // Số thứ tự của mỗi lần tải lại, để response cũ không đè lên response mới hơn
+        // và response của bộ lọc cũ không hiện ra sau khi đã đổi bộ lọc.
+        let issued = 0;
+        let applied = 0;
+        let connection = null;   // trạng thái gần nhất của luồng poll
+        let retryTimer;
 
         function showStatus(text, state = 'idle') {
             if (!status) return;
@@ -122,14 +169,39 @@
 
         function stopPolling() {
             version++;
+            clearTimeout(retryTimer);
             polling?.stop();
             polling = null;
+            connection = null;
             view.content.setAttribute('aria-busy', 'false');
         }
 
+        function showConnection() {
+            const texts = {
+                connected: 'Đang cập nhật trực tiếp', reconnecting: 'Đang kết nối lại…',
+                stopped: 'Đã dừng cập nhật trực tiếp. Tải lại trang để kết nối.',
+            };
+            if (connection === 'static') showStatus('Đã tải thực đơn.');
+            else if (texts[connection]) showStatus(texts[connection], connection);
+        }
+
+        // 401: kết thúc phiên. 4xx khác: lỗi của bộ lọc, báo cho người dùng và giữ nguyên luồng sự kiện.
+        // Lỗi còn lại (mạng, 429, 5xx) trả true để nơi gọi thử lại.
+        function shouldRetry(error) {
+            if (error.status === 401) {
+                endSession();
+                return false;
+            }
+            if (error.status === 429 || error.status < 400 || error.status >= 500) return true;
+            showError(error.message || 'Bộ lọc hiện tại không hợp lệ.');
+            return false;
+        }
+
+        // Chỉ gọi khi mở trang hoặc đổi chi nhánh. Bootstrap lấy cursor mới nhất, nên khởi động lại
+        // luồng ở chỗ khác sẽ nhảy qua các sự kiện chưa đọc. Đổi bộ lọc hoặc ghi dữ liệu thì dùng refreshNow().
         function startPolling(clear = true) {
             stopPolling();
-            if (paused || !branchesReady) return;
+            if (sessionEnded || !branchesReady) return;
             const branchId = selectedBranch();
             // Trang thực đơn của Admin đăng ký sự kiện qua một chi nhánh bất kỳ chỉ để nhận
             // menu.updated, nên không hiển thị thông báo chi nhánh ở trang đó.
@@ -146,39 +218,104 @@
             view.content.setAttribute('aria-busy', 'true');
             showStatus('Đang tải dữ liệu…', 'loading');
 
+            applied = issued;   // bỏ response của chi nhánh trước
+            let failure = null;
+
+            function onState(state) {
+                if (current !== version) return;
+                connection = state;
+                if (state === 'connecting' || state === 'connected') failure = null;
+                showConnection();
+                if (state !== 'stopped') return;
+                view.content.setAttribute('aria-busy', 'false');
+                // api.js dừng mọi luồng khi nhận 401 nhưng không gọi onError, nên dừng mà không có lỗi là mất phiên.
+                if (failure === null) endSession();
+                else if (failure.status === 403) {
+                    view.clear('');
+                    showError('Bạn không còn quyền truy cập chi nhánh này.');
+                }
+            }
+
+            const guard = task => async (...args) => {
+                try {
+                    await task(...args);
+                } catch (error) {
+                    if (current !== version) return;
+                    if (shouldRetry(error)) throw error;   // api.js thử lại, chưa xác nhận cursor
+                }
+            };
+
             polling = view.subscribe({
                 branchId,
-                // Gọi trước khi view tải lại snapshot; bỏ qua lô sự kiện của luồng cũ khi đã đổi chi nhánh.
-                onEvents(events) {
-                    if (current !== version) return;
-                    notifications?.receive(events);
-                },
-                onData(data) {
-                    if (current !== version) return;
+                // Gọi ngay trước khi gửi request; trả số thứ tự cho onData.
+                begin: () => ++issued,
+                onData(data, ticket) {
+                    if (current !== version || ticket <= applied) return;
+                    applied = ticket;
                     view.render(data);
                     view.content.setAttribute('aria-busy', 'false');
                 },
-                onState(state) {
-                    if (current !== version) return;
-                    if (state === 'connected') showStatus('Đang cập nhật trực tiếp', state);
-                    if (state === 'static') showStatus('Đã tải thực đơn.');
-                    if (state === 'reconnecting') showStatus('Đang kết nối lại…', state);
-                    if (state === 'stopped') {
-                        view.content.setAttribute('aria-busy', 'false');
-                        showStatus('Đã dừng cập nhật trực tiếp. Tải lại trang để kết nối.', state);
+                // refresh: tải lại danh sách. snapshot: lần tải đầu. onEvents: phản ứng của trang với sự kiện.
+                poll({ refresh, snapshot = refresh, onEvents }) {
+                    const controller = new AbortController();
+                    const context = { signal: controller.signal, branchId };
+                    let stream = null;
+                    if (branchId) {
+                        stream = api.startPolling({
+                            branchId,
+                            maxRetries: Number.MAX_SAFE_INTEGER,   // mất mạng lâu vẫn giữ cursor, nghỉ tối đa 15 giây
+                            onSnapshot: guard(snapshot),
+                            onEvents: guard(async (events, eventContext) => {
+                                // Lô sự kiện của luồng cũ bị bỏ; lô gửi lại sau lỗi được khử trùng theo event.id.
+                                if (current !== version) return;
+                                notifications?.receive(events);
+                                await onEvents(events, eventContext);
+                            }),
+                            onState,
+                            onError(error) {
+                                failure = error;
+                            },
+                        });
+                    } else {
+                        // Admin vẫn quản lý được thực đơn chung khi không còn chi nhánh để đăng ký sự kiện.
+                        snapshot(context).then(() => onState('static')).catch(error => {
+                            failure = error;
+                            onState('stopped');
+                        });
                     }
-                },
-                onError(error) {
-                    if (current !== version) return;
-                    if (error.status === 401) {
-                        window.location.replace('login.php');
-                    } else if (error.status === 403) {
-                        showError('Bạn không còn quyền truy cập chi nhánh này.');
-                    } else if (error.status === 422) {
-                        showError(error.message || 'Bộ lọc hiện tại không hợp lệ.');
-                    }
+                    return {
+                        stop() {
+                            controller.abort();
+                            stream?.stop();
+                        },
+                        refresh: () => refresh(context),
+                    };
                 },
             });
+        }
+
+        // Tải lại danh sách mà không đụng tới luồng sự kiện. Lỗi tạm thời thì tự thử lại ở nền.
+        async function refreshNow(attempt = 0) {
+            clearTimeout(retryTimer);
+            if (!polling || connection === 'stopped') {
+                startPolling(false);
+                return;
+            }
+            const current = version;
+            view.content.setAttribute('aria-busy', 'true');
+            try {
+                await polling.refresh();
+                if (current === version) showConnection();
+            } catch (error) {
+                if (current !== version) return;
+                if (shouldRetry(error)) {
+                    showStatus('Đang kết nối lại…', 'reconnecting');
+                    retryTimer = setTimeout(() => refreshNow(attempt + 1), Math.min(1000 * 2 ** attempt, 15000));
+                } else {
+                    view.content.setAttribute('aria-busy', 'false');
+                    showConnection();
+                }
+            }
         }
 
         async function loadBranches() {
@@ -186,6 +323,7 @@
             showStatus(view.shared ? 'Đang tải thực đơn…' : 'Đang tải chi nhánh…', 'loading');
             try {
                 const branches = await api.get('staff/branches.php');
+                if (sessionEnded) return;
                 const active = branches.filter(branch => branch.is_active);
                 if (view.shared) {
                     // Thực đơn chung. Chi nhánh hoạt động chỉ dùng để đăng ký sự kiện.
@@ -211,7 +349,7 @@
                 startPolling();
             } catch (error) {
                 if (error.status === 401) {
-                    window.location.replace('login.php');
+                    endSession();
                     return;
                 }
                 showStatus('Không tải được chi nhánh.', 'error');
@@ -219,18 +357,26 @@
             }
         }
 
-        function onFilterChange() {
+        branchSelect?.addEventListener('change', () => {
             showError();
             showSuccess();
             startPolling();
+        });
+        for (const input of view.filters) {
+            input.addEventListener('change', () => {
+                showError();
+                showSuccess();
+                if (!branchesReady || (!selectedBranch() && !view.shared)) return;
+                applied = issued;   // response của bộ lọc cũ về muộn sẽ bị bỏ
+                view.clear(selectedBranch());
+                showStatus('Đang tải dữ liệu…', 'loading');
+                refreshNow();
+            });
         }
-
-        branchSelect?.addEventListener('change', onFilterChange);
-        for (const input of view.filters) input.addEventListener('change', onFilterChange);
         view.bindActions?.(async (id, changes, message, method = 'PATCH') => {
             const branchId = selectedBranch();
-            if (paused || !branchesReady || (!branchId && !view.shared)) return false;
-            const stillInScope = () => !paused && branchId === selectedBranch();
+            if (sessionEnded || !branchesReady || (!branchId && !view.shared)) return false;
+            const stillInScope = () => !sessionEnded && branchId === selectedBranch();
             const query = view.shared ? { id } : { branch_id: branchId, id };
             showError();
             showSuccess();
@@ -242,35 +388,27 @@
                 }
                 if (stillInScope()) {
                     showSuccess(message);
-                    startPolling(false);
+                    await refreshNow();
                 }
                 return stillInScope();
             } catch (error) {
-                if (!stillInScope()) return false;
                 if (error.status === 401) {
-                    window.location.replace('login.php');
+                    endSession();
                     return false;
                 }
-                showError(error.message || 'Không thể cập nhật. Vui lòng thử lại.');
-                if (error.status === 409) startPolling(false);
+                if (!stillInScope()) return false;
+                showError(error.code === 'CSRF_INVALID' || error.code === 'CSRF_TOKEN_MISSING'
+                    ? 'Phiên đăng nhập đã thay đổi. Hãy tải lại trang rồi thử lại.'
+                    : error.message || 'Không thể cập nhật. Vui lòng thử lại.');
+                if (error.status === 409) await refreshNow();
                 return false;
             }
         });
         loadBranches();
 
-        return {
-            pause() {
-                paused = true;
-                stopPolling();
-            },
-            resume() {
-                paused = false;
-                startPolling();
-            },
-        };
+        return { stop: stopPolling };
     }
 
-    let liveView = null;
     if (dashboard) {
         liveView = setupLiveView(dashboard, dashboardView(dashboard));
     } else if (management) {
@@ -286,10 +424,17 @@
             showError('Không tải được trang quản lý. Vui lòng tải lại trang.');
         }
     }
-    window.addEventListener('pagehide', () => liveView?.pause());
-    window.addEventListener('pageshow', event => {
-        if (event.persisted) liveView?.resume();
-    });
+    // Trang nằm trong bộ nhớ back/forward không nhận được tín hiệu đăng xuất, nên không để dữ liệu ở lại;
+    // khi quay về thì tải lại từ server để kiểm tra phiên.
+    if (signedIn) {
+        window.addEventListener('pagehide', event => {
+            if (event.persisted) wipePage();
+            else liveView?.stop();
+        });
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) window.location.reload();
+        });
+    }
 
     if (logoutButton) {
         logoutButton.addEventListener('click', async event => {
@@ -297,22 +442,20 @@
             if (logoutButton.disabled) return;
 
             logoutButton.disabled = true;
-            liveView?.pause();
+            loggingOut = true;
             showError();
             try {
-                await api.logout();
-                notifications?.clear();
-                window.location.replace('login.php');
+                // Không dùng api.logout(): hàm đó dừng poll trước khi biết kết quả, đăng xuất lỗi sẽ mất cursor.
+                await api.post('staff/logout.php');
             } catch (error) {
-                if (error.status === 401) {
-                    notifications?.clear();
-                    window.location.replace('login.php');
+                if (error.status !== 401) {
+                    showError(error.message || 'Đăng xuất chưa hoàn tất. Vui lòng thử lại.');
+                    logoutButton.disabled = false;
+                    loggingOut = false;
                     return;
                 }
-                showError(error.message || 'Đăng xuất chưa hoàn tất. Vui lòng thử lại.');
-                logoutButton.disabled = false;
-                liveView?.resume();
             }
+            endSession();
         });
     }
 })();

@@ -31,40 +31,6 @@
         if (rows.some(([id]) => String(id) === previous)) select.value = previous;
     }
 
-    function listen(api, { branchId, onState, onError, onEvents: notify }, snapshot, events) {
-        const guard = task => async (...args) => {
-            try {
-                await task(...args);
-            } catch (error) {
-                if (error.status === 401) onError(error);
-                throw error;
-            }
-        };
-        if (branchId) {
-            return api.startPolling({
-                branchId,
-                onSnapshot: guard(snapshot),
-                onEvents: guard(async (list, context) => {
-                    notify?.(list);
-                    await events(list, context);
-                }),
-                onState,
-                onError,
-            });
-        }
-
-        // Admin vẫn có thể quản lý thực đơn chung khi không còn chi nhánh để đăng ký sự kiện.
-        const controller = new AbortController();
-        snapshot({ signal: controller.signal }).then(() => {
-            if (!controller.signal.aborted) onState('static');
-        }).catch(error => {
-            if (controller.signal.aborted) return;
-            onError(error);
-            onState('stopped');
-        });
-        return { stop: () => controller.abort() };
-    }
-
     function menuThumbnail(path) {
         if (!path) return null;
         let url;
@@ -131,13 +97,16 @@
                 content.replaceChildren(...(cards.length ? cards : [node('p', 'Không có món phù hợp.', 'tf-empty')]));
             },
             subscribe(config) {
-                const query = Object.fromEntries(new FormData(filters));
                 async function refresh({ signal }) {
-                    const items = await api.get(endpoint, query, { signal });
-                    if (!signal.aborted) config.onData(items);
+                    const ticket = config.begin();
+                    const items = await api.get(endpoint, Object.fromEntries(new FormData(filters)), { signal });
+                    if (!signal.aborted) config.onData(items, ticket);
                 }
-                return listen(api, config, refresh, async (events, context) => {
-                    if (events.some(event => event.event_type === 'menu.updated')) await refresh(context);
+                return config.poll({
+                    refresh,
+                    async onEvents(events, context) {
+                        if (events.some(event => event.event_type === 'menu.updated')) await refresh(context);
+                    },
                 });
             },
             bindActions(update) {
@@ -344,24 +313,29 @@
                 const { branchId } = config;
                 resetBranch(branchId);
                 async function readOrders({ signal }) {
+                    const ticket = config.begin();
                     const rows = await api.get(endpoint, {
                         branch_id: branchId, table_id: tableFilter.value, reservation_id: reservationFilter.value,
                         status: filters.querySelector('[name="status"]').value,
                     }, { signal });
-                    if (!signal.aborted) config.onData(rows);
+                    if (!signal.aborted) config.onData(rows, ticket);
                 }
-                return listen(api, config, async context => {
-                    await loadLookups(branchId, context.signal, true, true);
-                    if (!context.signal.aborted) await readOrders(context);
-                }, async (events, context) => {
-                    const menuChanged = events.some(event => event.event_type === 'menu.updated');
-                    const branchChanged = events.some(event => event.event_type === 'table.status_changed'
-                        || event.event_type.startsWith('reservation.'));
-                    if (menuChanged || branchChanged) await loadLookups(branchId, context.signal, menuChanged, branchChanged);
-                    if (!context.signal.aborted && (menuChanged || branchChanged
-                        || events.some(event => event.event_type.startsWith('order.')))) {
-                        await readOrders(context);
-                    }
+                return config.poll({
+                    refresh: readOrders,
+                    async snapshot(context) {
+                        await loadLookups(branchId, context.signal, true, true);
+                        if (!context.signal.aborted) await readOrders(context);
+                    },
+                    async onEvents(events, context) {
+                        const menuChanged = events.some(event => event.event_type === 'menu.updated');
+                        const branchChanged = events.some(event => event.event_type === 'table.status_changed'
+                            || event.event_type.startsWith('reservation.'));
+                        if (menuChanged || branchChanged) await loadLookups(branchId, context.signal, menuChanged, branchChanged);
+                        if (!context.signal.aborted && (menuChanged || branchChanged
+                            || events.some(event => event.event_type.startsWith('order.')))) {
+                            await readOrders(context);
+                        }
+                    },
                 });
             },
             bindActions(update) {
