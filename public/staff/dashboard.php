@@ -27,16 +27,7 @@ $metrics = [
 <!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="staff-csrf" content="<?= staff_page_escape($session['csrf_token']) ?>">
-    <title>Tổng quan Staff | TableFlow</title>
-    <link rel="stylesheet" href="../assets/css/common.css">
-    <link rel="stylesheet" href="../assets/css/staff/staff.css">
-    <script defer src="../assets/js/api.js"></script>
-    <script defer src="../assets/js/staff/long-polling.js"></script>
-    <script defer src="../assets/js/staff/staff-notifications.js"></script>
-    <script defer src="../assets/js/staff/staff.js"></script>
+    <?php staff_page_head('Tổng quan Staff', 'dashboard', $session); ?>
 </head>
 <body>
     <main class="tf-container staff-dashboard" data-staff-dashboard data-role="<?= staff_page_escape($session['role']) ?>">
@@ -53,7 +44,7 @@ $metrics = [
             </label>
             <label class="tf-label">
                 Ngày đặt bàn
-                <input class="tf-input" type="date" name="date">
+                <input class="tf-input" type="date" name="date" value="<?= staff_page_today() ?>" autocomplete="off">
             </label>
         </div>
 

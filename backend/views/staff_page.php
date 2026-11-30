@@ -61,6 +61,12 @@ function staff_page_escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
+// Giá trị mặc định của bộ lọc ngày, theo giờ Việt Nam.
+function staff_page_today(): string
+{
+    return (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
+}
+
 function staff_page_head(string $title, string $page, ?array $session = null): void
 {
     ?>

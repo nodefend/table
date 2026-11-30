@@ -9,6 +9,7 @@ Ba phiên đăng nhập tách biệt cookie:
   C = staff_demo phiên thứ hai: check-in và tạo đơn qua giao diện thật.
 """
 import json, os, socket, subprocess, sys, time, tempfile, shutil, urllib.request
+from datetime import datetime, timedelta, timezone
 import websocket
 
 
@@ -372,10 +373,97 @@ try:
     check('Tab 1 đăng nhập tài khoản HCM02 → tab 2 tải lại theo HCM02, không còn dữ liệu HCM01',
           ready and switched and 'DEMO-T' not in ev(T2, 'document.documentElement.innerHTML'), ev(T2, 'location.pathname'))
 
+    # ---- A4: ngày mặc định, head, focus, import lại DB, tương phản -------------------------
+    clear_date = "(() => { const d = document.querySelector('[name=date]'); d.value = ''; d.dispatchEvent(new Event('change')); return true; })()"
+    today = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime('%Y-%m-%d')
+    login(A, 'staff_demo', 'StaffDemo@123')
+    check('Dashboard: ngày mặc định là hôm nay (giờ Việt Nam)', ev(A, "document.querySelector('[name=date]').value") == today)
+    check('Dashboard: head từ staff_page_head(), đủ script, không lặp',
+          ev(A, "document.title") == 'Tổng quan Staff | TableFlow' and ev(A, "document.querySelectorAll('meta[name=staff-csrf]').length") == 1
+          and ev(A, "[...document.scripts].map(s => s.src.split('/').pop()).join()") == 'api.js,long-polling.js,staff-notifications.js,staff.js')
+    wait(A, live); ev(A, clear_date)   # xóa số liệu cũ ngay, nên số hiện sau đó là của lần tải mới
+    check('Dashboard: xóa ngày được, vẫn có số liệu',
+          wait(A, f"{live} && document.querySelector('[data-count=\"table_counts.available\"]').textContent !== '—'", 15)
+          and ev(A, "document.querySelector('[name=date]').value") == '')
+    goto(A, '/staff/reservations.php'); wait(A, f"{live} && {pii}")
+    starts = "TableFlowAPI.get('staff/reservations.php').then(r => r.length)"
+    day = ev(A, "document.querySelectorAll('.staff-reservation').length")
+    check('Lượt đặt: ngày mặc định là hôm nay', ev(A, "document.querySelector('[name=date]').value") == today)
+    ev(A, clear_date); total = ev(A, starts)
+    check('Lượt đặt: xóa ngày hiện mọi ngày', wait(A, f"document.querySelectorAll('.staff-reservation').length === {total}", 10) and total > day, (day, total))
+
+    # Focus: admin ở phiên khác đổi bàn làm trang của A render lại
+    login(D, 'admin_demo', 'AdminDemo@123')
+    api_patch = "TableFlowAPI.patch('staff/%s.php', %s, {query: {branch_id: 1, id: %d}}).then(r => true)"
+    open_tables(A)
+    tid = ev(A, "Number([...document.querySelectorAll('[data-table-id]')].find(p => p.textContent.startsWith('QT-04')).dataset.tableId)")
+    other = ev(A, "Number([...document.querySelectorAll('[data-table-id]')].find(p => p.textContent.startsWith('QT-03')).dataset.tableId)")
+    pick = "document.querySelector('[data-table-id=\"%d\"]').click(); true"
+    def other_changes(status):
+        ev(D, api_patch % ('tables', json.dumps({'physical_status': status}), other))
+        wait(A, f"document.querySelector('[data-table-id=\"{other}\"]').className.includes('--{status}')", 10); time.sleep(0.3)
+    ev(A, pick % tid); ev(A, "document.querySelector('[data-action-id]').focus(); true"); other_changes('out_of_service')
+    check('Focus: nút thao tác bàn giữ focus khi người khác đổi bàn khác', ev(A, "document.activeElement.dataset.actionId") == str(tid), ev(A, 'document.activeElement.outerHTML.slice(0,80)'))
+    ev(A, pick % tid); other_changes('available')
+    check('Focus: tiêu đề chi tiết bàn giữ focus', ev(A, "document.activeElement.tagName") == 'H2', ev(A, 'document.activeElement.tagName'))
+    ev(A, f"document.querySelector('[data-table-id=\"{tid}\"]').focus(); true"); other_changes('out_of_service')
+    check('Focus: bàn trên sơ đồ giữ focus', ev(A, "document.activeElement.dataset.tableId") == str(tid))
+    ev(A, pick % tid); ev(A, "document.querySelector('[data-action-id]').focus(); document.activeElement.click(); true")
+    moved = wait(A, "document.activeElement.dataset.actionStatus === 'available'", 10)
+    check('Focus: sau thao tác của mình chuyển sang nút mới của cùng bàn', moved and ev(A, "document.activeElement.dataset.actionId") == str(tid), ev(A, 'document.activeElement.outerHTML.slice(0,80)'))
+    ev(A, "document.querySelector('[name=start_at]').focus(); true"); other_changes('available')
+    check('Focus: không giành focus khi người dùng đang ở bộ lọc', ev(A, "document.activeElement.name") == 'start_at')
+    ev(A, pick % tid); ev(A, "document.querySelector('[data-action-id]').click(); true")   # trả bàn về available
+    wait(A, "document.querySelector('[data-staff-table-details] .tf-status--available')", 10)
+
+    goto(A, '/staff/reservations.php'); wait(A, f"{live} && {pii}")
+    first = ev(A, "(() => { const b = document.querySelector('[data-action-status=checked_in]'); b.focus(); return b.dataset.actionId; })()")
+    victim = ev(A, f"[...document.querySelectorAll('[data-action-status=checked_in]')].map(b => b.dataset.actionId).find(id => id !== '{first}')")
+    ev(D, api_patch % ('reservations', json.dumps({'status': 'cancelled'}), int(victim)))
+    wait(A, f"!document.querySelector('[data-action-id=\"{victim}\"]')", 10); time.sleep(0.3)
+    check('Focus: nút của lượt đặt giữ focus khi lượt khác bị hủy',
+          ev(A, "document.activeElement.dataset.actionId") == first and ev(A, "document.activeElement.dataset.actionStatus") == 'checked_in')
+    ev(D, api_patch % ('reservations', json.dumps({'status': 'cancelled'}), int(first)))
+    wait(A, f"!document.querySelector('[data-action-id=\"{first}\"]')", 10); time.sleep(0.3)
+    check('Focus: lượt không còn nút thì focus về danh sách', ev(A, "document.activeElement.hasAttribute('data-staff-content')"))
+
+    # Import lại DB: ID event về nhỏ hơn ID đã lưu. Ghi sessionStorage giống trạng thái trước khi import.
+    key = 'tableflow.staff.notifications.1.1'
+    stale = json.dumps({'items': [{'id': 900000, 'type': 'order.created', 'createdAt': '2026-01-01T00:00:00Z'}], 'unread': 1, 'readThrough': 0})
+    open_tables(A); goto(A, '/staff/login.php')
+    ev(A, f"sessionStorage.setItem({json.dumps(key)}, {json.dumps(stale)}); true")
+    goto(A, '/staff/tables.php'); wait(A, live)
+    start = cursor(A, 1); cleared = ev(A, badge) == 0 and ev(A, items) == 0
+    other_changes('out_of_service'); other_changes('available')
+    expected, shown = settled(A, 1, start)
+    check('Import lại DB: bỏ thông báo cũ, nhận đủ event mới không lặp', cleared and len(expected) == 2 and shown == expected, (cleared, expected, shown))
+    goto(A, '/staff/tables.php'); wait(A, live); time.sleep(0.5)
+    check('Bootstrap bình thường không xóa thông báo đã có', ev(A, items) == 2, ev(A, items))
+
+    # Tương phản WCAG AA của mọi chữ đang hiện, kể cả bảng thông báo; bỏ điều khiển bị tắt theo chuẩn.
+    contrast = r"""(() => { const rgb = c => c.match(/[\d.]+/g).map(Number);
+        const lum = c => { const v = c.slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        const bad = new Set(); document.querySelectorAll('details').forEach(d => d.open = true);
+        for (const el of document.body.querySelectorAll('*')) {
+            if (![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !el.getClientRects().length || el.closest(':disabled, option, .tf-sr-only')) continue;
+            const s = getComputedStyle(el); let bg = [255, 255, 255];
+            for (let p = el; p; p = p.parentElement) { const c = rgb(getComputedStyle(p).backgroundColor); if (c.length < 4 || c[3] === 1) { bg = c; break; } }
+            const [a, b] = [lum(rgb(s.color)), lum(bg)].sort((x, y) => y - x), ratio = (a + .05) / (b + .05);
+            const size = parseFloat(s.fontSize), large = size >= 24 || (size >= 18.66 && s.fontWeight >= 700);
+            if (ratio < (large ? 3 : 4.5)) bad.add(`${el.tagName}.${el.className} ${ratio.toFixed(2)}`); }
+        return [...bad].join('; '); })()"""
+    for page in ['dashboard', 'tables', 'reservations', 'menu', 'orders']:
+        goto(A, f'/staff/{page}.php'); wait(A, live)
+        bad = ev(A, contrast)
+        check(f'Tương phản chữ ≥ 4,5:1: {page}.php', bad == '', bad)
+    goto(T1, '/staff/login.php'); bad = ev(T1, contrast)
+    check('Tương phản chữ ≥ 4,5:1: login.php', bad == '', bad)
+
     # ---- XSS: dữ liệu chứa HTML phải hiện thành chữ ----------------------------------------
     xss = '<img src=x onerror="window.xss=1">'   # run.php chèn sẵn một lượt đặt có tên và ghi chú như thế này
     for page in [T1, T2]: goto(page, '/staff/login.php')
-    login(A, 'staff_demo', 'StaffDemo@123'); goto(A, '/staff/reservations.php')
+    login(A, 'staff_demo', 'StaffDemo@123'); goto(A, '/staff/reservations.php'); wait(A, live)
+    ev(A, clear_date)   # lượt đặt này vào ngày mai, trang mặc định lọc hôm nay
     shown = wait(A, f"document.querySelector('[data-staff-content]').textContent.includes({json.dumps('Ghi chú: ' + xss)})", 15)
     time.sleep(1)
     check('XSS: tên và ghi chú của khách hiện thành chữ, không chạy mã',

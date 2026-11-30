@@ -103,6 +103,15 @@
             status.textContent = `Có ${state.unread} thông báo chưa đọc.`;
         }
 
+        // Gọi sau mỗi lần bootstrap. Cursor mới nhất mà nhỏ hơn ID đã lưu nghĩa là DB vừa được import lại:
+        // thông báo cũ thuộc DB trước, nếu giữ thì mọi ID mới sẽ bị coi là trùng.
+        function resync(cursor) {
+            if (!branch || !(cursor < (state.items[0]?.id ?? 0))) return;
+            state = emptyState();
+            saveState();
+            render();
+        }
+
         function clear() {
             states.clear();
             try {
@@ -123,6 +132,6 @@
             root.querySelector('summary').focus();
         });
 
-        return { selectBranch, receive, clear };
+        return { selectBranch, receive, resync, clear };
     };
 })();

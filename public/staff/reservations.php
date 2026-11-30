@@ -20,7 +20,7 @@ $session = staff_page_session();
                 <select class="tf-input" name="branch_id" disabled><option value="">Chọn chi nhánh</option></select>
             </label>
             <label class="tf-label">Ngày đặt bàn
-                <input class="tf-input" type="date" name="date">
+                <input class="tf-input" type="date" name="date" value="<?= staff_page_today() ?>" autocomplete="off">
             </label>
             <label class="tf-label">Trạng thái
                 <select class="tf-input" name="status">

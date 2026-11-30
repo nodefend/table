@@ -165,6 +165,28 @@
             if (status.textContent !== text) status.textContent = text;
         }
 
+        // Render thay toàn bộ node, nên focus được nhớ theo data-* rồi trả lại cho phần tử tương ứng.
+        let writing = false;
+        function focusKey() {
+            const focused = document.activeElement;
+            return view.content.contains(focused) && focused !== view.content
+                ? { tag: focused.tagName, data: { ...focused.dataset } } : null;
+        }
+
+        function restoreFocus(key) {
+            // Người dùng đã chuyển sang chỗ khác thì không giành lại focus.
+            if (!key || document.activeElement !== document.body) return;
+            const idNames = ['actionId', 'orderId', 'editMenuId', 'tableId'];
+            const id = idNames.find(name => name in key.data);
+            const candidates = [...view.content.querySelectorAll(id ? 'button:not(:disabled)' : `${key.tag}[tabindex]`)];
+            const same = candidates.find(node => Object.entries(key.data).every(([name, value]) => node.dataset[name] === value));
+            // Nút cũ không còn vì trạng thái đã đổi: chọn nút khác của cùng đối tượng, cuối cùng là cả danh sách.
+            const sibling = id && candidates.find(node => node.dataset[id] === key.data[id]);
+            const target = same ?? sibling ?? view.content;
+            if (target === view.content) target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+        }
+
         const selectedBranch = () => view.shared || role === 'staff' ? assignedBranchId : branchSelect.value;
 
         function stopPolling() {
@@ -220,10 +242,17 @@
 
             applied = issued;   // bỏ response của chi nhánh trước
             let failure = null;
+            let bootstrapped = false;
 
             function onState(state) {
                 if (current !== version) return;
                 connection = state;
+                // Chỉ so ngay sau bootstrap. Lúc gửi lại sau lỗi, cursor chưa xác nhận nên nhỏ hơn ID đã nhận là bình thường.
+                if (state === 'connecting') bootstrapped = true;
+                if (state === 'connected' && bootstrapped) {
+                    bootstrapped = false;
+                    notifications?.resync(polling.cursor());
+                }
                 if (state === 'connecting' || state === 'connected') failure = null;
                 showConnection();
                 if (state !== 'stopped') return;
@@ -252,7 +281,9 @@
                 onData(data, ticket) {
                     if (current !== version || ticket <= applied) return;
                     applied = ticket;
+                    const focused = focusKey();
                     view.render(data);
+                    if (!writing) restoreFocus(focused);
                     view.content.setAttribute('aria-busy', 'false');
                 },
                 // refresh: tải lại danh sách. snapshot: lần tải đầu. onEvents: phản ứng của trang với sự kiện.
@@ -289,6 +320,7 @@
                             stream?.stop();
                         },
                         refresh: () => refresh(context),
+                        cursor: () => stream.cursor,
                     };
                 },
             });
@@ -380,6 +412,8 @@
             const query = view.shared ? { id } : { branch_id: branchId, id };
             showError();
             showSuccess();
+            const focused = focusKey();
+            writing = true;
             try {
                 if (method === 'POST') {
                     await api.post(view.endpoint, changes, { query });
@@ -402,6 +436,9 @@
                     : error.message || 'Không thể cập nhật. Vui lòng thử lại.');
                 if (error.status === 409) await refreshNow();
                 return false;
+            } finally {
+                writing = false;
+                setTimeout(() => restoreFocus(focused));   // sau khi view bật lại các nút thao tác
             }
         });
         loadBranches();

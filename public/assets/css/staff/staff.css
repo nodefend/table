@@ -30,6 +30,11 @@
     background: var(--tf-selected);
 }
 
+/* --tf-muted trên nền hồng chỉ đạt 4,12:1. */
+.staff-dashboard__header .tf-muted {
+    color: var(--tf-heading);
+}
+
 .staff-header__actions {
     display: flex;
     flex-wrap: wrap;
