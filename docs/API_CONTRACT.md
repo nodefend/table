@@ -1,6 +1,6 @@
 # API Contract — TableFlow v2
 
-Baseline thiết kế, chưa có PHP thực thi. TV1 sở hữu `public/api/customer/`, TV2 `public/api/staff/`. Path tương đối document root `public/`; dùng relative/configured base URL qua api.js, không hardcode hostname/port/tên folder triển khai.
+Baseline thiết kế. Staff API đã triển khai (kiểm tra bằng `tests/staff`); Customer API đang phát triển. TV1 sở hữu `public/api/customer/`, TV2 `public/api/staff/`. Path tương đối document root `public/`; dùng relative/configured base URL qua api.js, không hardcode hostname/port/tên folder triển khai.
 
 ## 1. Quy ước chung
 

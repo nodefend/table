@@ -49,7 +49,7 @@ Các thư mục rỗng dùng .gitkeep. Main ban đầu chỉ có folder và file
 
 ## Phân công
 
-| Phần | TV1 — feature/customer-flow | TV2 — feature/staff-flow |
+| Phần | TV1 — customer-flow | TV2 — staff-flow |
 |---|---|---|
 | Frontend | public/customer; chọn chi nhánh, xem/tìm bàn, đặt, xác nhận, tra cứu, menu; Explore Space, Smart Table, Smart Menu, Smart Branch, Reservation Journey | public/staff; login, Live Dashboard, Live Notification, Live Table Management, hóa đơn VIP, cập nhật reservation, menu (admin ghi), orders |
 | API | public/api/customer | public/api/staff |
@@ -73,7 +73,7 @@ Cả hai: database, API contract, business rules, config, response/validation/ev
 
 ## Git workflow
 
-- main là nhánh tích hợp; chức năng riêng làm trên feature/customer-flow hoặc feature/staff-flow. Nếu đã có branch, fetch và merge origin/main khi working tree sạch. Không tạo lại repo.
+- main là nhánh tích hợp; chức năng riêng làm trên customer-flow hoặc staff-flow. Nếu đã có branch, fetch và merge origin/main khi working tree sạch. Không tạo lại repo.
 - Commit incremental, rõ bằng tiếng Việt, ví dụ `feat: Thêm chức năng tìm bàn trống`. Không fake commit, không dùng danh tính người khác, không force push hoặc xóa branch. PR có mô tả, file đổi, cách test và kết quả thực tế; người còn lại review trước merge. Cập nhật main thường xuyên.
 - AI không tự commit/push/merge, đổi branch hoặc sửa phần người khác nếu chưa được yêu cầu. Kiểm tra git status và branch trước thao tác.
 
