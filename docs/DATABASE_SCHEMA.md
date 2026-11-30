@@ -1,6 +1,6 @@
 # Database Schema — TableFlow v2
 
-Baseline thiết kế nhiều chi nhánh; đồng bộ với `database/schema.sql` và `seed.sql`. MySQL 8.0.16+ (CHECK được thực thi), InnoDB, utf8mb4. Chưa chạy import trên MySQL; không phải migration từ v1.
+Baseline thiết kế nhiều chi nhánh; đồng bộ với `database/schema.sql` và `seed.sql`. MySQL 8.0.16+ (CHECK được thực thi), InnoDB, utf8mb4. Đã import trên MariaDB 10.4 bằng `schema-xampp.sql`; chưa kiểm tra trên MySQL 8; không phải migration từ v1.
 
 ## 1. Quy ước
 
@@ -82,6 +82,6 @@ Mã bàn OUT-01…08, IN-01…09, VIP-01…06, QT-01…06; trùng giữa chi nh�
 
 ## 6. Import và migration
 
-Chọn DB rỗng mới, chạy schema.sql rồi seed.sql một lần bằng MySQL client không bật --force. Dừng khi lỗi, rollback seed nếu lỗi; DDL MySQL không rollback toàn bộ, cần kiểm tra DB nếu schema chạy dở. Không xóa hay chạy đè dữ liệu v1. Nếu đã có dữ liệu cần giữ, thiết kế migration riêng và review. Hai máy dùng chung version schema; DB test riêng. Hash 11 tài khoản được tạo/verify bằng PHP (chỉ tài khoản demo). Chưa chạy MySQL thực tế.
+Chọn DB rỗng mới, chạy schema.sql rồi seed.sql một lần bằng MySQL client không bật --force. Dừng khi lỗi, rollback seed nếu lỗi; DDL MySQL không rollback toàn bộ, cần kiểm tra DB nếu schema chạy dở. Không xóa hay chạy đè dữ liệu v1. Nếu đã có dữ liệu cần giữ, thiết kế migration riêng và review. Hai máy dùng chung version schema; DB test riêng. Hash 11 tài khoản được tạo/verify bằng PHP (chỉ tài khoản demo).
 
 Xem [Business Rules](BUSINESS_RULES.md), [API Contract](API_CONTRACT.md).
