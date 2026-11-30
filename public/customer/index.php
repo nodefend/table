@@ -8,55 +8,34 @@ declare(strict_types=1);
 
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Đặt bàn | TableFlow</title>
 
-    <link rel="stylesheet"
-          href="../assets/css/common.css">
-
-    <link rel="stylesheet"
-          href="../assets/css/customer/booking.css">
+    <link rel="stylesheet" href="../assets/css/common.css">
+    <link rel="stylesheet" href="../assets/css/customer/booking.css">
 </head>
 
 <body>
 
-    <!-- =====================================
-         HEADER AND NAVIGATION
-         ===================================== -->
+    <!-- HEADER -->
 
     <header class="customer-header">
         <div class="tf-container header-content">
-
-            <a href="./index.php" class="brand">
-                TableFlow.
-            </a>
+            <a href="./index.php" class="brand">TableFlow.</a>
 
             <nav class="customer-nav">
-                <a href="./index.php" class="active">
-                    Đặt bàn
-                </a>
+                <a href="./index.php" class="active">Đặt bàn</a>
             </nav>
-
         </div>
     </header>
 
-
-    <!-- =====================================
-         MAIN BOOKING CONTAINER
-         ===================================== -->
-
     <main class="tf-container booking-container">
 
-        <!-- Page introduction -->
+        <!-- PAGE INTRODUCTION -->
 
         <section class="booking-intro">
-
-            <p class="eyebrow">
-                TABLEFLOW RESTAURANT
-            </p>
+            <p class="eyebrow">TABLEFLOW RESTAURANT</p>
 
             <h1>Đặt bàn tại nhà hàng</h1>
 
@@ -64,11 +43,9 @@ declare(strict_types=1);
                 Lựa chọn không gian phù hợp
                 cho những khoảnh khắc đáng nhớ.
             </p>
-
         </section>
 
-
-        <!-- Booking progress -->
+        <!-- BOOKING PROGRESS -->
 
         <section class="booking-progress"
                  aria-label="Tiến trình đặt bàn">
@@ -97,19 +74,15 @@ declare(strict_types=1);
 
         </section>
 
-
         <!-- =====================================
              STEP 1: BRANCH SELECTION
              ===================================== -->
 
-        <div id="booking-step-1"
-             class="booking-panel">
+        <div id="booking-step-1" class="booking-panel">
 
             <section class="tf-card">
 
                 <h2>1. Chọn chi nhánh</h2>
-
-                <!-- City filter -->
 
                 <div class="branch-filter">
 
@@ -129,12 +102,9 @@ declare(strict_types=1);
 
                 </div>
 
-                <!-- Loading and error messages -->
-
                 <p id="branch-message"
                    role="status"
-                   aria-live="polite">
-                </p>
+                   aria-live="polite"></p>
 
                 <button id="retry-button"
                         class="tf-btn tf-btn--outline"
@@ -143,16 +113,10 @@ declare(strict_types=1);
                     Thử lại
                 </button>
 
-                <!-- Dynamic branch cards -->
-
                 <div id="branch-list"
-                     class="branch-grid">
-                </div>
+                     class="branch-grid"></div>
 
             </section>
-
-
-            <!-- Selected branch summary -->
 
             <section id="selected-branch"
                      class="tf-card selected-branch"
@@ -162,7 +126,6 @@ declare(strict_types=1);
                 <h2>Chi nhánh đã chọn</h2>
 
                 <p id="selected-branch-name"></p>
-
                 <p id="selected-branch-city"></p>
 
                 <p class="muted">
@@ -172,24 +135,18 @@ declare(strict_types=1);
 
             </section>
 
-
-            <!-- Step 1 navigation -->
-
             <div class="step-actions">
 
                 <button id="next-to-area"
                         class="tf-btn next-button"
                         type="button"
                         disabled>
-
                     Tiếp tục chọn không gian →
-
                 </button>
 
             </div>
 
         </div>
-
 
         <!-- =====================================
              STEP 2: BOOKING FORM & EXPLORE SPACE
@@ -203,8 +160,6 @@ declare(strict_types=1);
 
                 <h2>2. Khám phá không gian</h2>
 
-                <!-- Current branch information -->
-
                 <div class="branch-context">
 
                     <p class="muted">
@@ -212,15 +167,9 @@ declare(strict_types=1);
                     </p>
 
                     <h3 id="area-branch-name"></h3>
-
                     <p id="area-branch-city"></p>
 
                 </div>
-
-
-                <!-- =================================
-                     BOOKING FORM
-                     ================================= -->
 
                 <form id="booking-form"
                       class="booking-form">
@@ -228,12 +177,9 @@ declare(strict_types=1);
                     <h3>Thông tin đặt bàn</h3>
 
                     <p id="booking-hours"
-                       class="muted">
-                    </p>
+                       class="muted"></p>
 
                     <div class="booking-fields">
-
-                        <!-- Booking date -->
 
                         <div>
 
@@ -247,9 +193,6 @@ declare(strict_types=1);
                                    required>
 
                         </div>
-
-
-                        <!-- Arrival time -->
 
                         <div>
 
@@ -269,9 +212,6 @@ declare(strict_types=1);
 
                         </div>
 
-
-                        <!-- Party size -->
-
                         <div>
 
                             <label for="party-size">
@@ -286,21 +226,17 @@ declare(strict_types=1);
                                     Chọn số khách
                                 </option>
 
-                                <option value="1">1 khách</option>
-                                <option value="2">2 khách</option>
-                                <option value="3">3 khách</option>
-                                <option value="4">4 khách</option>
-                                <option value="5">5 khách</option>
-                                <option value="6">6 khách</option>
-                                <option value="7">7 khách</option>
-                                <option value="8">8 khách</option>
+                                <?php for ($i = 1; $i <= 8; $i++): ?>
+
+                                    <option value="<?= $i ?>">
+                                        <?= $i ?> khách
+                                    </option>
+
+                                <?php endfor; ?>
 
                             </select>
 
                         </div>
-
-
-                        <!-- Occasion Mode -->
 
                         <div>
 
@@ -345,54 +281,35 @@ declare(strict_types=1);
                     <button id="check-availability"
                             class="tf-btn"
                             type="submit">
-
                         Kiểm tra và khám phá không gian
-
                     </button>
 
                     <p id="booking-message"
                        role="status"
-                       aria-live="polite">
-                    </p>
+                       aria-live="polite"></p>
 
                 </form>
-
-
-                <!-- Area introduction -->
 
                 <p>
                     Chọn khu vực sau khi kiểm tra
                     ngày giờ và số khách.
                 </p>
 
-
-                <!-- Area loading and error messages -->
-
                 <p id="area-message"
                    role="status"
-                   aria-live="polite">
-                </p>
+                   aria-live="polite"></p>
 
                 <button id="area-retry-button"
                         class="tf-btn tf-btn--outline"
                         type="button"
                         hidden>
-
                     Thử lại
-
                 </button>
 
-
-                <!-- Dynamic area cards -->
-
                 <div id="area-list"
-                     class="area-grid">
-                </div>
+                     class="area-grid"></div>
 
             </section>
-
-
-            <!-- Selected area summary -->
 
             <section id="selected-area"
                      class="tf-card selected-branch"
@@ -402,8 +319,7 @@ declare(strict_types=1);
                 <h2>Khu vực đã chọn</h2>
 
                 <p id="selected-area-name"
-                   class="selected-area-name">
-                </p>
+                   class="selected-area-name"></p>
 
                 <p id="selected-area-description"></p>
 
@@ -411,37 +327,28 @@ declare(strict_types=1);
 
                 <p id="selected-area-vip"
                    class="vip-notice"
-                   hidden>
-                </p>
+                   hidden></p>
 
             </section>
-
-
-            <!-- Step 2 navigation -->
 
             <div class="step-actions">
 
                 <button id="back-to-branch"
                         class="tf-btn tf-btn--outline"
                         type="button">
-
                     ← Quay lại
-
                 </button>
 
                 <button id="next-to-table"
                         class="tf-btn next-button"
                         type="button"
                         disabled>
-
                     Tiếp tục chọn bàn →
-
                 </button>
 
             </div>
 
         </div>
-
 
         <!-- =====================================
              STEP 3: SMART TABLE AND TABLE MAP
@@ -455,9 +362,6 @@ declare(strict_types=1);
 
                 <h2>3. Chọn bàn</h2>
 
-
-                <!-- Current booking information -->
-
                 <div class="branch-context">
 
                     <p class="muted">
@@ -465,93 +369,60 @@ declare(strict_types=1);
                     </p>
 
                     <h3 id="table-branch-name"></h3>
-
                     <p id="table-area-name"></p>
-
                     <p id="table-booking-context"></p>
 
                 </div>
-
-
-                <!-- Table map introduction -->
 
                 <div class="table-map-intro">
 
                     <h3>Sơ đồ bàn nhà hàng</h3>
 
                     <p class="muted">
-
                         Khám phá vị trí, sức chứa và
                         trạng thái theo khung giờ đã chọn
                         của từng bàn.
-
                     </p>
 
                 </div>
 
-
-                <!-- =================================
-                     TABLE STATUS LEGEND
-                     ================================= -->
+                <!-- TABLE STATUS LEGEND -->
 
                 <div class="table-legend">
 
                     <div class="legend-item">
-
                         <span class="legend-dot available"
-                              aria-hidden="true">
-                        </span>
-
+                              aria-hidden="true"></span>
                         Bàn trống
-
                     </div>
 
                     <div class="legend-item">
-
                         <span class="legend-dot reserved"
-                              aria-hidden="true">
-                        </span>
-
+                              aria-hidden="true"></span>
                         Đã đặt
-
                     </div>
 
                     <div class="legend-item">
-
                         <span class="legend-dot occupied"
-                              aria-hidden="true">
-                        </span>
-
+                              aria-hidden="true"></span>
                         Đang sử dụng
-
                     </div>
 
                     <div class="legend-item">
-
                         <span class="legend-dot cleaning"
-                              aria-hidden="true">
-                        </span>
-
+                              aria-hidden="true"></span>
                         Đang dọn dẹp
-
                     </div>
 
                     <div class="legend-item">
-
                         <span class="legend-dot out-of-service"
-                              aria-hidden="true">
-                        </span>
-
+                              aria-hidden="true"></span>
                         Ngừng phục vụ
-
                     </div>
 
                 </div>
 
-
-                <!-- =================================
-                     SMART TABLE RECOMMENDATION
-                     ================================= -->
+                <!-- SMART TABLE -->
 
                 <div id="recommendation"
                      class="recommendation"
@@ -562,105 +433,58 @@ declare(strict_types=1);
                     <p id="recommendation-text"></p>
 
                     <button id="choose-recommended"
-                            type="button"
-                            class="tf-btn tf-btn--outline">
-
+                            class="tf-btn tf-btn--outline"
+                            type="button">
                         Chọn bàn gợi ý
-
                     </button>
 
                 </div>
 
                 <p class="muted">
-
                     Bàn không đủ chỗ hoặc không còn khả dụng
                     có thể xem thông tin, nhưng không thể chọn.
-
                 </p>
-
-
-                <!-- Table loading and error messages -->
 
                 <p id="table-message"
                    role="status"
-                   aria-live="polite">
-                </p>
+                   aria-live="polite"></p>
 
                 <button id="table-retry-button"
                         class="tf-btn tf-btn--outline"
                         type="button"
                         hidden>
-
                     Thử lại
-
                 </button>
-
-
-                <!-- =================================
-                     DYNAMIC TABLE MAP
-                     ================================= -->
 
                 <div id="table-map"
                      class="table-map"
                      aria-label="Sơ đồ bàn nhà hàng"
-                     hidden>
+                     hidden></div>
 
-                    <!--
-                        Table nodes are dynamically
-                        generated by booking.js.
-
-                        Data sources:
-                        GET /api/customer/tables.php
-                        GET /api/customer/availability.php
-                    -->
-
-                </div>
-
-
-                <!-- =================================
-                     TABLE STATISTICS
-                     ================================= -->
+                <!-- TABLE STATISTICS -->
 
                 <div id="table-statistics"
                      class="table-statistics"
                      hidden>
 
                     <div class="table-stat-card">
-
-                        <strong id="total-table-count">
-                            0
-                        </strong>
-
+                        <strong id="total-table-count">0</strong>
                         <span>Tổng số bàn</span>
-
                     </div>
 
                     <div class="table-stat-card available-stat">
-
-                        <strong id="available-table-count">
-                            0
-                        </strong>
-
+                        <strong id="available-table-count">0</strong>
                         <span>Phù hợp yêu cầu</span>
-
                     </div>
 
                     <div class="table-stat-card unavailable-stat">
-
-                        <strong id="unavailable-table-count">
-                            0
-                        </strong>
-
+                        <strong id="unavailable-table-count">0</strong>
                         <span>Không khả dụng</span>
-
                     </div>
 
                 </div>
 
-
-                <!-- =================================
-                     TABLE DETAIL INFORMATION
-                     ================================= -->
+                <!-- TABLE DETAILS -->
 
                 <div id="table-detail"
                      class="table-detail"
@@ -670,139 +494,298 @@ declare(strict_types=1);
                     <h3>Thông tin bàn</h3>
 
                     <p id="detail-table-number"></p>
-
                     <p id="detail-table-capacity"></p>
-
                     <p id="detail-table-status"></p>
 
                     <p id="detail-table-vip"
                        class="vip-notice"
-                       hidden>
-                    </p>
+                       hidden></p>
 
                 </div>
-
-
-                <!-- Selected table summary -->
 
                 <div id="selected-table-summary"
                      class="selected-branch table-detail"
                      aria-live="polite"
-                     hidden>
-                </div>
-
-
-                <!-- Availability notice -->
+                     hidden></div>
 
                 <p class="muted table-map-note">
-
                     Trạng thái trên sơ đồ chỉ mang tính
                     tham khảo tại thời điểm kiểm tra.
 
                     Bàn chưa được giữ chỗ.
                     Hệ thống phải kiểm tra lại
                     khi xác nhận đặt bàn.
-
                 </p>
 
             </section>
-
-
-            <!-- Step 3 navigation -->
 
             <div class="step-actions">
 
                 <button id="back-to-area"
                         class="tf-btn tf-btn--outline"
                         type="button">
-
                     ← Quay lại chọn không gian
-
                 </button>
 
                 <button id="next-to-confirm"
                         class="tf-btn next-button"
                         type="button"
                         disabled>
-
                     Tiếp tục xác nhận →
-
                 </button>
 
             </div>
 
         </div>
 
-
         <!-- =====================================
-             STEP 4: BOOKING CONFIRMATION PREVIEW
+             STEP 4: RESERVATION CONFIRMATION
+             RB11 - CUSTOMER INFORMATION
+             RB12 - AJAX SUBMISSION
              ===================================== -->
 
         <div id="booking-step-4"
              class="booking-panel"
              hidden>
 
-            <section class="tf-card">
+            <div id="reservation-confirmation">
 
-                <h2>4. Xác nhận thông tin</h2>
+                <section class="tf-card">
 
-                <div id="confirmation-summary"
-                     class="branch-context"
-                     aria-live="polite">
-                </div>
+                    <h2>4. Xác nhận đặt bàn</h2>
 
-                <p class="development-notice">
+                    <div id="confirmation-summary"
+                         class="branch-context confirmation-summary"
+                         aria-live="polite"></div>
 
-                    Chưa tạo đặt bàn.
+                    <form id="reservation-form"
+                          class="reservation-form">
 
-                    Chức năng gửi thông tin liên hệ
-                    và xác nhận reservation sẽ được
-                    tích hợp ở giai đoạn Reservation Booking.
+                        <h3>Thông tin liên hệ</h3>
 
-                </p>
+                        <p class="muted">
+                            Vui lòng cung cấp thông tin chính xác
+                            để nhà hàng xác nhận yêu cầu đặt bàn.
+                        </p>
 
-            </section>
+                        <fieldset id="reservation-fields"
+                                  class="reservation-fields">
 
-            <div class="step-actions">
+                            <div class="reservation-field">
 
-                <button id="back-to-table"
-                        class="tf-btn tf-btn--outline"
-                        type="button">
+                                <label for="customer-name">
+                                    Họ và tên
+                                    <span class="required-mark">*</span>
+                                </label>
 
-                    ← Quay lại chọn bàn
+                                <input id="customer-name"
+                                       name="customer_name"
+                                       class="tf-input"
+                                       type="text"
+                                       autocomplete="name"
+                                       maxlength="120"
+                                       placeholder="Nhập họ và tên"
+                                       aria-describedby="customer-name-error"
+                                       required>
 
-                </button>
+                                <p id="customer-name-error"
+                                   class="field-error"
+                                   hidden></p>
+
+                            </div>
+
+                            <div class="reservation-field">
+
+                                <label for="customer-phone">
+                                    Số điện thoại
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input id="customer-phone"
+                                       name="phone"
+                                       class="tf-input"
+                                       type="tel"
+                                       inputmode="tel"
+                                       autocomplete="tel"
+                                       maxlength="30"
+                                       placeholder="Nhập số điện thoại"
+                                       aria-describedby="customer-phone-error"
+                                       required>
+
+                                <p id="customer-phone-error"
+                                   class="field-error"
+                                   hidden></p>
+
+                            </div>
+
+                            <div class="reservation-field full-width">
+
+                                <label for="customer-note">
+                                    Ghi chú
+                                    <span class="optional-label">
+                                        (Không bắt buộc)
+                                    </span>
+                                </label>
+
+                                <textarea id="customer-note"
+                                          name="note"
+                                          class="tf-input"
+                                          rows="4"
+                                          maxlength="500"
+                                          placeholder="Yêu cầu đặc biệt của bạn..."
+                                          aria-describedby="customer-note-count customer-note-error"></textarea>
+
+                                <div class="character-counter">
+                                    <span id="customer-note-count">
+                                        0/500
+                                    </span>
+                                </div>
+
+                                <p id="customer-note-error"
+                                   class="field-error"
+                                   hidden></p>
+
+                            </div>
+
+                        </fieldset>
+
+                        <div class="reservation-notice">
+
+                            <strong>Lưu ý khi đặt bàn</strong>
+
+                            <p>
+                                Bàn chỉ được đặt khi hệ thống
+                                tiếp nhận yêu cầu thành công.
+                            </p>
+
+                            <p>
+                                Yêu cầu mới sẽ có trạng thái
+                                chờ xác nhận từ nhà hàng.
+                            </p>
+
+                        </div>
+
+                        <p id="reservation-message"
+                           class="reservation-message"
+                           role="status"
+                           aria-live="polite"
+                           tabindex="-1"
+                           hidden></p>
+
+                        <div class="step-actions">
+
+                            <button id="back-to-table"
+                                    class="tf-btn tf-btn--outline"
+                                    type="button">
+                                ← Quay lại chọn bàn
+                            </button>
+
+                            <button id="submit-reservation"
+                                    class="tf-btn next-button reservation-submit"
+                                    type="submit">
+
+                                <span id="reservation-spinner"
+                                      class="reservation-spinner"
+                                      aria-hidden="true"
+                                      hidden></span>
+
+                                <span id="reservation-submit-text">
+                                    Xác nhận đặt bàn
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
 
             </div>
+
+            <!-- =================================
+                 RB13: BOOKING SUCCESS
+                 ================================= -->
+
+            <section id="reservation-success"
+                     class="tf-card reservation-success"
+                     aria-live="polite"
+                     tabindex="-1"
+                     hidden>
+
+                <div class="success-icon"
+                     aria-hidden="true">
+                    ✓
+                </div>
+
+                <h2>Đã tiếp nhận yêu cầu đặt bàn!</h2>
+
+                <p class="success-description">
+                    Nhà hàng đã nhận được yêu cầu của bạn.
+                    Vui lòng lưu mã đặt bàn bên dưới.
+                </p>
+
+                <div class="reservation-code-card">
+
+                    <p class="reservation-code-label">
+                        MÃ ĐẶT BÀN
+                    </p>
+
+                    <strong id="reservation-code"
+                            class="reservation-code"></strong>
+
+                    <button id="copy-reservation-code"
+                            class="tf-btn tf-btn--outline"
+                            type="button">
+                        Sao chép mã đặt bàn
+                    </button>
+
+                    <p id="copy-message"
+                       class="muted"
+                       aria-live="polite"></p>
+
+                    <span id="reservation-status"
+                          class="reservation-status pending">
+                        Chờ xác nhận
+                    </span>
+
+                </div>
+
+                <div id="success-booking-details"
+                     class="success-booking-details"></div>
+
+                <p class="reservation-success-notice">
+                    Yêu cầu của bạn chưa phải là xác nhận cuối cùng.
+                    Hãy giữ mã đặt bàn và số điện thoại đã sử dụng
+                    để đối chiếu với nhà hàng.
+                </p>
+
+                <button id="new-reservation"
+                        class="tf-btn"
+                        type="button">
+                    Đặt bàn mới
+                </button>
+
+            </section>
 
         </div>
 
     </main>
 
-
-    <!-- =====================================
-         CUSTOMER FOOTER
-         ===================================== -->
+    <!-- FOOTER -->
 
     <footer class="customer-footer">
         TableFlow — Restaurant Reservation System
     </footer>
 
-
-    <!-- =====================================
-         JAVASCRIPT FILES
-         ===================================== -->
-
-    <!-- Shared API client -->
+    <!-- SHARED API CLIENT -->
 
     <script src="../assets/js/api.js"
-            data-api-base="../../api/">
-    </script>
+            data-api-base="../../api/"></script>
 
-    <!-- Customer booking logic -->
+    <!-- CUSTOMER BOOKING LOGIC -->
 
-    <script src="../assets/js/customer/booking.js">
-    </script>
+    <script src="../assets/js/customer/booking.js"></script>
 
 </body>
 

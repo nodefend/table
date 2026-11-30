@@ -36,7 +36,6 @@
 
     --customer-transition: 0.2s ease;
 
-
     /* Official table status colors */
 
     --table-available: #17643F;
@@ -271,7 +270,7 @@ a {
 
 
 /* ==========================================================
-   05. BOOKING PROGRESS STEPS
+   05. BOOKING PROGRESS
    ========================================================== */
 
 .booking-progress {
@@ -399,7 +398,7 @@ a {
 
 
 /* ==========================================================
-   07. FORM ELEMENTS AND CITY FILTER
+   07. FORM ELEMENTS
    ========================================================== */
 
 .branch-filter {
@@ -477,7 +476,7 @@ a {
 
 
 /* ==========================================================
-   08. BRANCH SELECTION - BRANCH GRID
+   08. BRANCH GRID
    ========================================================== */
 
 .branch-grid {
@@ -493,7 +492,7 @@ a {
 
 
 /* ==========================================================
-   09. BRANCH SELECTION - BRANCH CARD
+   09. BRANCH CARD
    ========================================================== */
 
 .branch-card {
@@ -635,9 +634,13 @@ a {
     color: var(--customer-primary-dark);
 }
 
+.tf-btn:disabled {
+    cursor: not-allowed;
+}
+
 
 /* ==========================================================
-   11. BRANCH AND AREA SELECTION BUTTONS
+   11. BRANCH AND AREA BUTTONS
    ========================================================== */
 
 .branch-button,
@@ -647,7 +650,6 @@ a {
     margin-top: auto;
 
     background-color: var(--customer-primary);
-
     color: #FFFFFF;
 }
 
@@ -761,7 +763,8 @@ a {
 
     color: var(--customer-danger);
 
-    border: 1px solid #F3B9C5;
+    border:
+        1px solid #F3B9C5;
 
     border-radius: var(--customer-radius-sm);
 }
@@ -945,7 +948,6 @@ a {
 
 .area-visual {
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -1072,7 +1074,8 @@ a {
 
     color: var(--table-reserved-text);
 
-    border: 1px solid #E6C78C;
+    border:
+        1px solid #E6C78C;
 
     border-radius: var(--customer-radius-sm);
 
@@ -1215,7 +1218,7 @@ a {
 
 
 /* ==========================================================
-   24. TABLE NODE - BASE COMPONENT
+   24. TABLE NODE
    ========================================================== */
 
 .table-node {
@@ -1269,11 +1272,6 @@ a {
     border-radius: 40%;
 }
 
-
-/* ==========================================================
-   25. TABLE NODE INTERACTION
-   ========================================================== */
-
 .table-node:hover {
     filter: brightness(0.97);
 
@@ -1306,7 +1304,7 @@ a {
 
 
 /* ==========================================================
-   26. TABLE STATUS - AVAILABLE
+   25. TABLE STATUS COLORS
    ========================================================== */
 
 .table-node.available {
@@ -1317,11 +1315,6 @@ a {
     color: var(--table-available-text);
 }
 
-
-/* ==========================================================
-   27. TABLE STATUS - RESERVED
-   ========================================================== */
-
 .table-node.reserved {
     background-color: var(--table-reserved-bg);
 
@@ -1329,11 +1322,6 @@ a {
 
     color: var(--table-reserved-text);
 }
-
-
-/* ==========================================================
-   28. TABLE STATUS - OCCUPIED
-   ========================================================== */
 
 .table-node.occupied {
     background-color: var(--table-occupied-bg);
@@ -1343,11 +1331,6 @@ a {
     color: var(--table-occupied-text);
 }
 
-
-/* ==========================================================
-   29. TABLE STATUS - CLEANING
-   ========================================================== */
-
 .table-node.cleaning {
     background-color: var(--table-cleaning-bg);
 
@@ -1355,11 +1338,6 @@ a {
 
     color: var(--table-cleaning-text);
 }
-
-
-/* ==========================================================
-   30. TABLE STATUS - OUT OF SERVICE
-   ========================================================== */
 
 .table-node.out-of-service {
     background-color: var(--table-out-of-service-bg);
@@ -1371,7 +1349,7 @@ a {
 
 
 /* ==========================================================
-   31. TABLE NODE TEXT
+   26. TABLE NODE TEXT
    ========================================================== */
 
 .table-number {
@@ -1410,7 +1388,7 @@ a {
 
 
 /* ==========================================================
-   32. TABLE MAP FALLBACK GRID
+   27. TABLE MAP FALLBACK GRID
    ========================================================== */
 
 .table-map.fallback-grid {
@@ -1442,7 +1420,7 @@ a {
 
 
 /* ==========================================================
-   33. TABLE STATISTICS CONTAINER
+   28. TABLE STATISTICS
    ========================================================== */
 
 .table-statistics {
@@ -1455,11 +1433,6 @@ a {
 
     margin: 24px 0;
 }
-
-
-/* ==========================================================
-   34. TABLE STATISTICS CARDS
-   ========================================================== */
 
 .table-stat-card {
     display: flex;
@@ -1505,9 +1478,6 @@ a {
     overflow-wrap: anywhere;
 }
 
-
-/* Available table statistics */
-
 .available-stat {
     background-color: var(--table-available-bg);
 
@@ -1518,9 +1488,6 @@ a {
 .available-stat span {
     color: var(--table-available-text);
 }
-
-
-/* Unavailable table statistics */
 
 .unavailable-stat {
     background-color: var(--table-reserved-bg);
@@ -1535,7 +1502,7 @@ a {
 
 
 /* ==========================================================
-   35. TABLE DETAIL INFORMATION
+   29. TABLE DETAIL INFORMATION
    ========================================================== */
 
 .table-detail {
@@ -1590,7 +1557,7 @@ a {
 
 
 /* ==========================================================
-   36. TABLE MAP AVAILABILITY NOTICE
+   30. TABLE MAP NOTICE
    ========================================================== */
 
 .table-map-note {
@@ -1624,7 +1591,7 @@ a {
 
 
 /* ==========================================================
-   37. CUSTOMER FOOTER
+   31. CUSTOMER FOOTER
    ========================================================== */
 
 .customer-footer {
@@ -1647,575 +1614,7 @@ a {
 
 
 /* ==========================================================
-   38. ANIMATIONS
-   ========================================================== */
-
-@keyframes customerFadeIn {
-
-    from {
-        opacity: 0;
-
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-
-        transform: translateY(0);
-    }
-
-}
-
-
-/* ==========================================================
-   39. RESPONSIVE - TABLET
-   ========================================================== */
-
-@media (max-width: 900px) {
-
-    .booking-container {
-        padding: 36px 22px;
-    }
-
-    .header-content {
-        padding: 16px 22px;
-    }
-
-    .tf-card {
-        padding: 24px;
-    }
-
-    .branch-grid,
-    .area-grid {
-        gap: 16px;
-    }
-
-    .branch-card {
-        padding: 20px;
-    }
-
-    .table-map {
-        max-width: 650px;
-    }
-
-    .table-node {
-        padding: 6px;
-    }
-
-}
-
-
-/* ==========================================================
-   40. RESPONSIVE - MOBILE
-   ========================================================== */
-
-@media (max-width: 700px) {
-
-
-    /* Header */
-
-    .header-content {
-        min-height: 68px;
-
-        padding: 12px 18px;
-
-        gap: 12px;
-    }
-
-    .brand {
-        font-size: 24px;
-    }
-
-    .customer-nav {
-        gap: 12px;
-    }
-
-    .customer-nav a {
-        font-size: 13px;
-    }
-
-
-    /* Main container */
-
-    .booking-container {
-        padding: 28px 16px;
-    }
-
-    .booking-intro {
-        margin-bottom: 24px;
-    }
-
-    .booking-intro h1 {
-        font-size: 30px;
-    }
-
-    .booking-intro p {
-        font-size: 14px;
-    }
-
-    .booking-intro .eyebrow {
-        font-size: 10px;
-
-        letter-spacing: 2px;
-    }
-
-
-    /* Progress steps */
-
-    .booking-progress {
-        gap: 6px;
-
-        margin-bottom: 24px;
-    }
-
-    .booking-progress::before {
-        top: 25px;
-    }
-
-    .step {
-        gap: 8px;
-
-        font-size: 11px;
-    }
-
-    .step span {
-        width: 36px;
-        height: 36px;
-
-        font-size: 13px;
-    }
-
-
-    /* General cards */
-
-    .tf-card {
-        padding: 20px;
-
-        border-radius: var(--customer-radius-md);
-    }
-
-    .tf-card h2 {
-        font-size: 21px;
-    }
-
-
-    /* Branch Selection */
-
-    .branch-filter {
-        max-width: 100%;
-    }
-
-    .branch-grid {
-        grid-template-columns: 1fr;
-
-        gap: 16px;
-    }
-
-    .branch-card {
-        padding: 20px;
-    }
-
-    .branch-card h3 {
-        font-size: 18px;
-    }
-
-    .branch-card:hover {
-        transform: none;
-    }
-
-    .selected-branch {
-        padding: 20px;
-    }
-
-    #selected-branch-name,
-    .selected-area-name {
-        font-size: 19px;
-    }
-
-
-    /* Explore Space */
-
-    .area-grid {
-        grid-template-columns: 1fr;
-
-        gap: 16px;
-    }
-
-    .area-visual {
-        min-height: 120px;
-
-        font-size: 26px;
-    }
-
-    .area-content {
-        padding: 18px;
-    }
-
-    .area-content h3 {
-        font-size: 19px;
-    }
-
-    .area-description {
-        min-height: 0;
-    }
-
-
-    /* Navigation buttons */
-
-    .step-actions {
-        flex-direction: column;
-
-        align-items: stretch;
-
-        gap: 12px;
-    }
-
-    .step-actions .tf-btn {
-        width: 100%;
-    }
-
-    .next-button {
-        margin-left: 0;
-    }
-
-
-    /* Current branch context */
-
-    .branch-context {
-        padding: 16px;
-    }
-
-    .branch-context h3 {
-        font-size: 18px;
-    }
-
-
-    /* Table map */
-
-    .table-map-intro h3 {
-        font-size: 19px;
-    }
-
-    .table-map-intro p {
-        font-size: 13px;
-    }
-
-    .table-map {
-        aspect-ratio: 1 / 1.15;
-
-        background-size: 20px 20px;
-
-        margin: 20px auto;
-    }
-
-
-    /* Table status legend */
-
-    .table-legend {
-        gap: 10px 14px;
-
-        padding: 12px;
-    }
-
-    .legend-item {
-        font-size: 11px;
-    }
-
-    .legend-dot {
-        width: 10px;
-        height: 10px;
-    }
-
-
-    /* Table nodes */
-
-    .table-node {
-        padding: 4px;
-
-        gap: 3px;
-
-        border-radius: 10px;
-    }
-
-    .table-number {
-        font-size: 12px;
-    }
-
-    .table-capacity {
-        font-size: 11px;
-    }
-
-    .table-status {
-        font-size: 10px;
-    }
-
-
-    /* Table map fallback */
-
-    .table-map.fallback-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
-        gap: 10px;
-
-        padding: 12px;
-    }
-
-
-    /* Statistics */
-
-    .table-statistics {
-        gap: 8px;
-    }
-
-    .table-stat-card {
-        padding: 14px 6px;
-
-        gap: 6px;
-    }
-
-    .table-stat-card strong {
-        font-size: 24px;
-    }
-
-    .table-stat-card span {
-        font-size: 11px;
-    }
-
-
-    /* Table details */
-
-    .table-detail {
-        padding: 16px;
-    }
-
-    .table-detail h3 {
-        font-size: 18px;
-    }
-
-    .table-detail p {
-        font-size: 13px;
-    }
-
-    .table-map-note {
-        padding: 12px;
-
-        font-size: 12px;
-    }
-
-}
-
-
-/* ==========================================================
-   41. RESPONSIVE - SMALL TABLE MAP
-   ========================================================== */
-
-@media (max-width: 480px) {
-
-
-    /*
-        Switch to a readable grid on narrow screens.
-        Prevent table numbers and status text
-        from overlapping.
-    */
-
-    .table-map,
-    .table-map.fallback-grid {
-        display: grid;
-
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
-        align-items: stretch;
-
-        aspect-ratio: auto;
-
-        padding: 12px;
-
-        gap: 12px;
-    }
-
-    .table-map .table-node {
-        position: relative;
-
-        left: auto !important;
-        top: auto !important;
-
-        transform: none;
-
-        width: 100%;
-        height: auto;
-
-        min-height: 100px;
-
-        padding: 8px 4px;
-
-        gap: 5px;
-    }
-
-    .table-map .table-node.round-table {
-        border-radius: 24px;
-    }
-
-    .table-number {
-        font-size: 13px;
-    }
-
-    .table-capacity {
-        font-size: 11px;
-    }
-
-    .table-status {
-        font-size: 10px;
-    }
-
-
-    /* Status legend */
-
-    .table-legend {
-        display: grid;
-
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
-        gap: 10px;
-    }
-
-    .legend-item {
-        min-width: 0;
-
-        align-items: flex-start;
-
-        line-height: 1.5;
-    }
-
-    .legend-dot {
-        margin-top: 3px;
-    }
-
-
-    /* Statistics */
-
-    .table-statistics {
-        grid-template-columns: 1fr;
-
-        gap: 10px;
-    }
-
-    .table-stat-card {
-        flex-direction: row;
-
-        justify-content: space-between;
-
-        gap: 12px;
-
-        padding: 14px 16px;
-    }
-
-    .table-stat-card strong {
-        font-size: 24px;
-    }
-
-    .table-stat-card span {
-        font-size: 12px;
-
-        text-align: right;
-    }
-
-}
-
-
-/* ==========================================================
-   42. RESPONSIVE - EXTRA SMALL MOBILE
-   ========================================================== */
-
-@media (max-width: 380px) {
-
-    .booking-container {
-        padding-inline: 12px;
-    }
-
-    .booking-intro h1 {
-        font-size: 26px;
-    }
-
-    .tf-card {
-        padding: 16px;
-    }
-
-    .branch-card {
-        padding: 16px;
-    }
-
-    .step {
-        font-size: 10px;
-    }
-
-    .step span {
-        width: 32px;
-        height: 32px;
-    }
-
-    .booking-progress::before {
-        top: 23px;
-    }
-
-    .table-map,
-    .table-map.fallback-grid {
-        padding: 8px;
-
-        gap: 8px;
-    }
-
-    .table-map .table-node {
-        min-height: 90px;
-
-        padding: 6px 3px;
-    }
-
-    .table-number {
-        font-size: 12px;
-    }
-
-    .table-capacity,
-    .table-status {
-        font-size: 10px;
-    }
-
-    .table-legend {
-        padding: 10px;
-
-        gap: 8px;
-    }
-
-    .table-detail {
-        padding: 14px;
-    }
-
-}
-
-
-/* ==========================================================
-   43. ACCESSIBILITY - REDUCED MOTION
-   ========================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-
-        transition: none !important;
-
-        scroll-behavior: auto !important;
-    }
-
-}
-
-
-/* ==========================================================
-   44. BOOKING FORM
+   32. BOOKING FORM
    ========================================================== */
 
 .booking-form {
@@ -2309,7 +1708,7 @@ a {
 
 
 /* ==========================================================
-   45. SMART TABLE RECOMMENDATION
+   33. SMART TABLE RECOMMENDATION
    ========================================================== */
 
 .recommendation {
@@ -2356,10 +1755,8 @@ a {
 
 
 /* ==========================================================
-   46. TABLE ELIGIBILITY AND SELECTION
+   34. TABLE ELIGIBILITY AND SELECTION
    ========================================================== */
-
-/* Available but unsuitable for the current party size. */
 
 .table-node.not-eligible {
     background-color: var(--customer-card);
@@ -2371,9 +1768,6 @@ a {
     border-style: dashed;
 }
 
-
-/* Recommended table. */
-
 .table-node.recommended-table {
     box-shadow:
         0 0 0 3px var(--customer-pink-medium);
@@ -2382,9 +1776,6 @@ a {
 .table-node.recommended-table .table-number {
     font-weight: 800;
 }
-
-
-/* Selected table. */
 
 .table-node.chosen-table {
     background-color: var(--customer-pink-soft);
@@ -2405,9 +1796,6 @@ a {
     color: var(--customer-primary-dark);
 }
 
-
-/* Selected table summary. */
-
 #selected-table-summary {
     color: var(--customer-primary-dark);
 
@@ -2419,7 +1807,7 @@ a {
 
 
 /* ==========================================================
-   47. BOOKING CONFIRMATION PREVIEW
+   35. RESERVATION CONFIRMATION SUMMARY - RB11
    ========================================================== */
 
 #confirmation-summary {
@@ -2428,34 +1816,946 @@ a {
     overflow-wrap: anywhere;
 }
 
-#confirmation-summary p {
-    margin: 8px 0;
-
-    color: var(--customer-text);
-
-    font-size: 15px;
-}
-
-#confirmation-summary p:first-child {
-    color: var(--customer-primary-dark);
-
-    font-size: 19px;
-    font-weight: 700;
-}
-
-#booking-step-4 .development-notice {
-    line-height: 1.8;
+.confirmation-summary {
+    background-color: var(--customer-pink-soft);
 
     border:
         1px solid var(--customer-border);
+
+    border-left:
+        5px solid var(--customer-primary);
+
+    border-radius: var(--customer-radius-md);
+}
+
+.confirmation-summary h3,
+.success-booking-details h3 {
+    margin: 0 0 18px;
+
+    padding-bottom: 14px;
+
+    border-bottom:
+        1px solid var(--customer-border);
+
+    color: var(--customer-primary-dark);
+
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.summary-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(110px, 1fr)
+        minmax(0, 1.6fr);
+
+    align-items: start;
+
+    gap: 16px;
+
+    padding: 12px 0;
+
+    border-bottom:
+        1px solid rgba(166, 77, 107, 0.12);
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+
+    padding-bottom: 0;
+}
+
+.summary-label {
+    color: var(--customer-muted);
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.summary-value {
+    color: var(--customer-text);
+
+    font-size: 15px;
+    font-weight: 650;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+
+    white-space: pre-wrap;
 }
 
 
 /* ==========================================================
-   48. RESPONSIVE - BOOKING FORM AND SMART TABLE
+   36. CUSTOMER INFORMATION FORM - RB11
+   ========================================================== */
+
+.reservation-form {
+    margin-top: 28px;
+
+    padding: 26px;
+
+    background-color: var(--customer-card);
+
+    border:
+        1px solid var(--customer-border);
+
+    border-radius: var(--customer-radius-lg);
+}
+
+.reservation-form h3 {
+    margin: 0 0 10px;
+
+    color: var(--customer-primary-dark);
+
+    font-size: 23px;
+
+    font-weight: 700;
+}
+
+.reservation-form > .muted {
+    margin: 0 0 24px;
+
+    line-height: 1.7;
+}
+
+.reservation-fields {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+}
+
+.reservation-field {
+    min-width: 0;
+}
+
+.reservation-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.reservation-field label {
+    display: block;
+
+    margin-bottom: 9px;
+
+    color: var(--customer-text);
+
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.required-mark {
+    margin-left: 3px;
+
+    color: var(--customer-danger);
+
+    font-weight: 700;
+}
+
+.optional-label {
+    color: var(--customer-muted);
+
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.reservation-field .tf-input {
+    background-color: #FFFFFF;
+}
+
+.reservation-field textarea {
+    min-height: 120px;
+
+    max-width: 100%;
+
+    resize: vertical;
+
+    line-height: 1.7;
+}
+
+.reservation-field input[aria-invalid="true"],
+.reservation-field textarea[aria-invalid="true"] {
+    border-color: var(--customer-danger);
+
+    background-color: #FFF9FA;
+}
+
+.reservation-field input[aria-invalid="true"]:focus,
+.reservation-field textarea[aria-invalid="true"]:focus {
+    box-shadow:
+        0 0 0 3px rgba(179, 58, 75, 0.12);
+}
+
+.field-error {
+    margin: 7px 0 0;
+
+    color: var(--customer-danger);
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+}
+
+.character-counter {
+    display: flex;
+
+    justify-content: flex-end;
+
+    margin-top: 6px;
+
+    color: var(--customer-muted);
+
+    font-size: 12px;
+}
+
+
+/* ==========================================================
+   37. RESERVATION NOTICE
+   ========================================================== */
+
+.reservation-notice {
+    margin-top: 24px;
+
+    padding: 18px;
+
+    background-color: var(--customer-pink-soft);
+
+    border:
+        1px solid var(--customer-border);
+
+    border-radius: var(--customer-radius-md);
+}
+
+.reservation-notice strong {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--customer-primary-dark);
+
+    font-size: 15px;
+}
+
+.reservation-notice p {
+    margin: 5px 0;
+
+    color: var(--customer-muted);
+
+    font-size: 13px;
+
+    line-height: 1.7;
+}
+
+
+/* ==========================================================
+   38. RESERVATION MESSAGES - RB12
+   ========================================================== */
+
+.reservation-message {
+    margin: 22px 0 0;
+
+    padding: 15px 18px;
+
+    border: 1px solid transparent;
+
+    border-radius: var(--customer-radius-md);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+.reservation-message.is-info {
+    background-color: var(--customer-pink-soft);
+
+    border-color: var(--customer-border);
+
+    color: var(--customer-primary-dark);
+}
+
+.reservation-message.is-error {
+    background-color: #FDE8EC;
+
+    border-color: #F3B9C5;
+
+    color: var(--customer-danger);
+}
+
+.reservation-message.is-warning {
+    background-color: var(--table-reserved-bg);
+
+    border-color: #E6C78C;
+
+    color: var(--table-reserved-text);
+}
+
+.reservation-message:focus {
+    outline:
+        2px solid var(--customer-primary);
+
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   39. RESERVATION SUBMIT AND LOADING STATE
+   ========================================================== */
+
+.reservation-form .step-actions {
+    margin-bottom: 0;
+}
+
+.reservation-submit {
+    min-width: 230px;
+}
+
+.reservation-submit:disabled {
+    background-color: #EBD6DF;
+
+    border-color: #EBD6DF;
+
+    color: var(--customer-muted);
+
+    opacity: 1;
+}
+
+.reservation-fields:disabled .tf-input {
+    background-color: #F5EDF0;
+
+    cursor: not-allowed;
+}
+
+.reservation-spinner {
+    display: inline-block;
+
+    width: 18px;
+    height: 18px;
+
+    flex-shrink: 0;
+
+    border:
+        2px solid rgba(121, 53, 78, 0.25);
+
+    border-top-color:
+        var(--customer-primary-dark);
+
+    border-radius: 50%;
+
+    animation: reservationSpin 0.8s linear infinite;
+}
+
+@keyframes reservationSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================================
+   40. RESERVATION SUCCESS SCREEN - RB13
+   ========================================================== */
+
+.reservation-success {
+    max-width: 760px;
+
+    margin: 0 auto 24px;
+
+    padding: 40px;
+
+    text-align: center;
+
+    animation: customerFadeIn 0.35s ease;
+}
+
+.reservation-success:focus {
+    outline: none;
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+
+    display: grid;
+
+    place-items: center;
+
+    margin: 0 auto 24px;
+
+    background-color: var(--table-available-bg);
+
+    color: var(--table-available-text);
+
+    border:
+        2px solid #BAD9C4;
+
+    border-radius: 50%;
+
+    font-size: 40px;
+    font-weight: 750;
+
+    box-shadow:
+        0 0 0 9px rgba(56, 132, 92, 0.06);
+}
+
+.reservation-success h2 {
+    margin: 0 0 14px;
+
+    color: var(--customer-primary-dark);
+
+    font-size: clamp(23px, 4vw, 32px);
+
+    font-weight: 750;
+
+    line-height: 1.4;
+}
+
+.success-description {
+    max-width: 540px;
+
+    margin: 0 auto 28px;
+
+    color: var(--customer-muted);
+
+    font-size: 15px;
+
+    line-height: 1.8;
+}
+
+
+/* ==========================================================
+   41. RESERVATION CODE CARD
+   ========================================================== */
+
+.reservation-code-card {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 14px;
+
+    margin: 24px 0;
+
+    padding: 28px 20px;
+
+    background-color: var(--customer-pink-soft);
+
+    border:
+        1px solid var(--customer-pink-medium);
+
+    border-radius: var(--customer-radius-lg);
+}
+
+.reservation-code-label {
+    margin: 0;
+
+    color: var(--customer-muted);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+}
+
+.reservation-code {
+    display: block;
+
+    max-width: 100%;
+
+    padding: 8px 0;
+
+    color: var(--customer-primary-dark);
+
+    font-family:
+        "Consolas",
+        "Courier New",
+        monospace;
+
+    font-size: clamp(16px, 2.8vw, 24px);
+
+    font-weight: 750;
+
+    letter-spacing: 0.3px;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+    user-select: all;
+}
+
+#copy-reservation-code {
+    min-height: 42px;
+
+    background-color: #FFFFFF;
+}
+
+#copy-reservation-code:hover {
+    background-color: var(--customer-pink);
+}
+
+#copy-message {
+    min-height: 20px;
+
+    margin: 0;
+
+    color: var(--customer-muted);
+
+    font-size: 12px;
+}
+
+
+/* ==========================================================
+   42. RESERVATION STATUS
+   ========================================================== */
+
+.reservation-status {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 8px 16px;
+
+    border-radius: 24px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+.reservation-status::before {
+    content: "";
+
+    width: 8px;
+    height: 8px;
+
+    background-color: currentColor;
+
+    border-radius: 50%;
+}
+
+.reservation-status.pending {
+    background-color: var(--table-reserved-bg);
+
+    color: var(--table-reserved-text);
+
+    border:
+        1px solid #E6C78C;
+}
+
+
+/* ==========================================================
+   43. SUCCESS BOOKING DETAILS
+   ========================================================== */
+
+.success-booking-details {
+    margin: 28px 0;
+
+    padding: 24px;
+
+    background-color: var(--customer-card);
+
+    border:
+        1px solid var(--customer-border);
+
+    border-radius: var(--customer-radius-md);
+
+    text-align: left;
+}
+
+.reservation-success-notice {
+    margin: 20px 0 26px;
+
+    padding: 16px;
+
+    background-color: var(--customer-pink-soft);
+
+    border-radius: var(--customer-radius-md);
+
+    color: var(--customer-muted);
+
+    font-size: 13px;
+
+    line-height: 1.8;
+}
+
+#new-reservation {
+    min-width: 200px;
+
+    min-height: 48px;
+}
+
+
+/* ==========================================================
+   44. ANIMATIONS
+   ========================================================== */
+
+@keyframes customerFadeIn {
+
+    from {
+        opacity: 0;
+
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ==========================================================
+   45. RESPONSIVE - TABLET
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+    .booking-container {
+        padding: 36px 22px;
+    }
+
+    .header-content {
+        padding: 16px 22px;
+    }
+
+    .tf-card {
+        padding: 24px;
+    }
+
+    .branch-grid,
+    .area-grid {
+        gap: 16px;
+    }
+
+    .branch-card {
+        padding: 20px;
+    }
+
+    .table-map {
+        max-width: 650px;
+    }
+
+    .table-node {
+        padding: 6px;
+    }
+
+    .reservation-success {
+        padding: 30px;
+    }
+
+}
+
+
+/* ==========================================================
+   46. RESPONSIVE - MOBILE
    ========================================================== */
 
 @media (max-width: 700px) {
+
+    /* Header */
+
+    .header-content {
+        min-height: 68px;
+
+        padding: 12px 18px;
+
+        gap: 12px;
+    }
+
+    .brand {
+        font-size: 24px;
+    }
+
+    .customer-nav {
+        gap: 12px;
+    }
+
+    .customer-nav a {
+        font-size: 13px;
+    }
+
+    /* Main container */
+
+    .booking-container {
+        padding: 28px 16px;
+    }
+
+    .booking-intro {
+        margin-bottom: 24px;
+    }
+
+    .booking-intro h1 {
+        font-size: 30px;
+    }
+
+    .booking-intro p {
+        font-size: 14px;
+    }
+
+    .booking-intro .eyebrow {
+        font-size: 10px;
+
+        letter-spacing: 2px;
+    }
+
+    /* Progress */
+
+    .booking-progress {
+        gap: 6px;
+
+        margin-bottom: 24px;
+    }
+
+    .booking-progress::before {
+        top: 25px;
+    }
+
+    .step {
+        gap: 8px;
+
+        font-size: 11px;
+    }
+
+    .step span {
+        width: 36px;
+        height: 36px;
+
+        font-size: 13px;
+    }
+
+    /* Cards */
+
+    .tf-card {
+        padding: 20px;
+
+        border-radius: var(--customer-radius-md);
+    }
+
+    .tf-card h2 {
+        font-size: 21px;
+    }
+
+    /* Branch selection */
+
+    .branch-filter {
+        max-width: 100%;
+    }
+
+    .branch-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+
+    .branch-card {
+        padding: 20px;
+    }
+
+    .branch-card h3 {
+        font-size: 18px;
+    }
+
+    .branch-card:hover {
+        transform: none;
+    }
+
+    .selected-branch {
+        padding: 20px;
+    }
+
+    #selected-branch-name,
+    .selected-area-name {
+        font-size: 19px;
+    }
+
+    /* Explore Space */
+
+    .area-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+
+    .area-visual {
+        min-height: 120px;
+
+        font-size: 26px;
+    }
+
+    .area-content {
+        padding: 18px;
+    }
+
+    .area-content h3 {
+        font-size: 19px;
+    }
+
+    .area-description {
+        min-height: 0;
+    }
+
+    /* Navigation */
+
+    .step-actions {
+        flex-direction: column;
+
+        align-items: stretch;
+
+        gap: 12px;
+    }
+
+    .step-actions .tf-btn {
+        width: 100%;
+    }
+
+    .next-button {
+        margin-left: 0;
+    }
+
+    /* Current context */
+
+    .branch-context {
+        padding: 16px;
+    }
+
+    .branch-context h3 {
+        font-size: 18px;
+    }
+
+    /* Table map */
+
+    .table-map-intro h3 {
+        font-size: 19px;
+    }
+
+    .table-map-intro p {
+        font-size: 13px;
+    }
+
+    .table-map {
+        aspect-ratio: 1 / 1.15;
+
+        background-size: 20px 20px;
+
+        margin: 20px auto;
+    }
+
+    /* Table status legend */
+
+    .table-legend {
+        gap: 10px 14px;
+
+        padding: 12px;
+    }
+
+    .legend-item {
+        font-size: 11px;
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+    }
+
+    /* Table nodes */
+
+    .table-node {
+        padding: 4px;
+
+        gap: 3px;
+
+        border-radius: 10px;
+    }
+
+    .table-number {
+        font-size: 12px;
+    }
+
+    .table-capacity {
+        font-size: 11px;
+    }
+
+    .table-status {
+        font-size: 10px;
+    }
+
+    /* Table fallback grid */
+
+    .table-map.fallback-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+
+        padding: 12px;
+    }
+
+    /* Statistics */
+
+    .table-statistics {
+        gap: 8px;
+    }
+
+    .table-stat-card {
+        padding: 14px 6px;
+
+        gap: 6px;
+    }
+
+    .table-stat-card strong {
+        font-size: 24px;
+    }
+
+    .table-stat-card span {
+        font-size: 11px;
+    }
+
+    /* Table details */
+
+    .table-detail {
+        padding: 16px;
+    }
+
+    .table-detail h3 {
+        font-size: 18px;
+    }
+
+    .table-detail p {
+        font-size: 13px;
+    }
+
+    .table-map-note {
+        padding: 12px;
+
+        font-size: 12px;
+    }
+
+    /* Booking form */
 
     .booking-form {
         padding: 18px;
@@ -2469,6 +2769,8 @@ a {
         gap: 16px;
     }
 
+    /* Recommendation */
+
     .recommendation {
         padding: 16px;
     }
@@ -2481,20 +2783,88 @@ a {
         font-size: 14px;
     }
 
+    /* Reservation confirmation */
+
     #confirmation-summary {
         padding: 18px;
     }
 
-    #confirmation-summary p {
+    .confirmation-summary h3,
+    .success-booking-details h3 {
+        font-size: 18px;
+    }
+
+    .summary-row {
+        gap: 10px;
+
+        padding: 10px 0;
+
+        grid-template-columns:
+            minmax(90px, 1fr)
+            minmax(0, 1.5fr);
+    }
+
+    .summary-label {
+        font-size: 13px;
+    }
+
+    .summary-value {
         font-size: 14px;
     }
 
-    #confirmation-summary p:first-child {
-        font-size: 17px;
+    /* Customer information */
+
+    .reservation-form {
+        padding: 18px;
+    }
+
+    .reservation-form h3 {
+        font-size: 20px;
+    }
+
+    .reservation-fields {
+        gap: 18px;
+    }
+
+    .reservation-field label {
+        font-size: 14px;
+    }
+
+    .reservation-submit {
+        min-width: 0;
+    }
+
+    /* Success */
+
+    .reservation-success {
+        padding: 24px 20px;
+    }
+
+    .success-icon {
+        width: 68px;
+        height: 68px;
+
+        font-size: 34px;
+    }
+
+    .success-description {
+        font-size: 14px;
+    }
+
+    .reservation-code-card {
+        padding: 22px 16px;
+    }
+
+    .success-booking-details {
+        padding: 18px;
     }
 
 }
 
+
+/* ==========================================================
+   47. RESPONSIVE - FORMS
+   ========================================================== */
 
 @media (max-width: 600px) {
 
@@ -2520,10 +2890,252 @@ a {
         font-size: 14px;
     }
 
+    .reservation-fields {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+
+    .reservation-field.full-width {
+        grid-column: auto;
+    }
+
+    .reservation-form {
+        padding: 16px;
+    }
+
+    .reservation-form .tf-input {
+        font-size: 16px;
+    }
+
+    .reservation-notice {
+        padding: 14px;
+    }
+
+    .reservation-message {
+        padding: 14px;
+
+        font-size: 13px;
+    }
+
+    #new-reservation,
+    #copy-reservation-code {
+        width: 100%;
+
+        min-width: 0;
+    }
+
 }
 
 
+/* ==========================================================
+   48. RESPONSIVE - SMALL TABLE MAP
+   ========================================================== */
+
+@media (max-width: 480px) {
+
+    .table-map,
+    .table-map.fallback-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        align-items: stretch;
+
+        aspect-ratio: auto;
+
+        padding: 12px;
+
+        gap: 12px;
+    }
+
+    .table-map .table-node {
+        position: relative;
+
+        left: auto !important;
+        top: auto !important;
+
+        transform: none;
+
+        width: 100%;
+        height: auto;
+
+        min-height: 100px;
+
+        padding: 8px 4px;
+
+        gap: 5px;
+    }
+
+    .table-map .table-node.round-table {
+        border-radius: 24px;
+    }
+
+    .table-number {
+        font-size: 13px;
+    }
+
+    .table-capacity {
+        font-size: 11px;
+    }
+
+    .table-status {
+        font-size: 10px;
+    }
+
+    .table-legend {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+    .legend-item {
+        min-width: 0;
+
+        align-items: flex-start;
+
+        line-height: 1.5;
+    }
+
+    .legend-dot {
+        margin-top: 3px;
+    }
+
+    .table-statistics {
+        grid-template-columns: 1fr;
+
+        gap: 10px;
+    }
+
+    .table-stat-card {
+        flex-direction: row;
+
+        justify-content: space-between;
+
+        gap: 12px;
+
+        padding: 14px 16px;
+    }
+
+    .table-stat-card strong {
+        font-size: 24px;
+    }
+
+    .table-stat-card span {
+        font-size: 12px;
+
+        text-align: right;
+    }
+
+    /* Reservation confirmation */
+
+    .summary-row {
+        grid-template-columns: 1fr;
+
+        gap: 4px;
+    }
+
+    .summary-label {
+        font-size: 12px;
+    }
+
+    .summary-value {
+        text-align: left;
+
+        font-size: 14px;
+    }
+
+    .reservation-code {
+        font-size: 17px;
+
+        letter-spacing: 0;
+    }
+
+    .reservation-success {
+        padding: 24px 16px;
+    }
+
+    .reservation-success h2 {
+        font-size: 23px;
+    }
+
+    .success-booking-details {
+        padding: 16px;
+    }
+
+}
+
+
+/* ==========================================================
+   49. RESPONSIVE - EXTRA SMALL MOBILE
+   ========================================================== */
+
 @media (max-width: 380px) {
+
+    .booking-container {
+        padding-inline: 12px;
+    }
+
+    .booking-intro h1 {
+        font-size: 26px;
+    }
+
+    .tf-card {
+        padding: 16px;
+    }
+
+    .branch-card {
+        padding: 16px;
+    }
+
+    .step {
+        font-size: 10px;
+    }
+
+    .step span {
+        width: 32px;
+        height: 32px;
+    }
+
+    .booking-progress::before {
+        top: 23px;
+    }
+
+    .table-map,
+    .table-map.fallback-grid {
+        padding: 8px;
+
+        gap: 8px;
+    }
+
+    .table-map .table-node {
+        min-height: 90px;
+
+        padding: 6px 3px;
+    }
+
+    .table-number {
+        font-size: 12px;
+    }
+
+    .table-capacity,
+    .table-status {
+        font-size: 10px;
+    }
+
+    .table-legend {
+        padding: 10px;
+
+        gap: 8px;
+    }
+
+    .table-detail {
+        padding: 14px;
+    }
 
     .booking-form {
         padding: 12px;
@@ -2551,6 +3163,49 @@ a {
 
     .recommendation {
         padding: 12px;
+    }
+
+    .reservation-form {
+        padding: 12px;
+    }
+
+    .reservation-form h3 {
+        font-size: 18px;
+    }
+
+    #confirmation-summary {
+        padding: 14px;
+    }
+
+    .reservation-code-card {
+        padding: 18px 12px;
+    }
+
+    .reservation-code {
+        font-size: 15px;
+    }
+
+    .success-booking-details {
+        padding: 14px;
+    }
+
+}
+
+
+/* ==========================================================
+   50. ACCESSIBILITY - REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+
+        transition: none !important;
+
+        scroll-behavior: auto !important;
     }
 
 }
