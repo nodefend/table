@@ -1,0 +1,60 @@
+# Test Staff Flow
+
+Kiểm tra API và giao diện Staff trên MySQL/MariaDB thật, không dùng dữ liệu giả lập thay cho DB.
+
+## Chạy
+
+Từ thư mục gốc repo:
+
+```powershell
+php tests/staff/run.php              # test API
+php tests/staff/run.php --browser    # test API + giao diện trên Chrome/Edge headless
+```
+
+Trên XAMPP, nếu lệnh `php` chưa có trong PATH, dùng đường dẫn đầy đủ, ví dụ `D:\xampp\php\php.exe tests/staff/run.php`.
+
+Exit code `0` nghĩa là toàn bộ test đạt. Mọi giá trị khác `0` là có lỗi, kèm danh sách case FAIL và đường dẫn log server.
+
+## Script làm gì
+
+1. **Kiểm tra an toàn:** dừng nếu tên DB test không kết thúc bằng `_test`, hoặc trùng `DB_NAME` trong `.env`.
+2. **Tạo lại DB test** (mặc định `tableflow_test`, đổi bằng biến `TEST_DB_NAME`):
+   - Chạy lần lượt `schema-xampp.sql` (MariaDB) hoặc `schema.sql` (MySQL 8), rồi `seed.sql` và `demo-today.sql`.
+   - Host, port, user, mật khẩu đọc từ `.env` qua `tf_config()`; chỉ tên DB được đổi.
+3. **Bật PHP built-in server tạm** ở một cổng trống do hệ điều hành cấp. Server dùng `DB_NAME` là DB test và `LONG_POLL_TIMEOUT_SECONDS=2` để test chạy nhanh.
+4. **Chạy test API** (`api_cases.php`), theo thứ tự vì bước sau dùng trạng thái do bước trước tạo ra.
+5. **Nếu có `--browser`:** tạo lại DB test, rồi chạy `browser_e2e.py`.
+6. **Dọn dẹp:** tắt server, xóa bộ đếm giới hạn đăng nhập của `127.0.0.1`.
+
+DB chính trong `.env` không bị đọc hay ghi.
+
+## Yêu cầu
+
+- PHP 8.x có extension `pdo_mysql` và `curl` (XAMPP có sẵn).
+- MySQL/MariaDB đang chạy. User trong `.env` phải có quyền `CREATE DATABASE` và `DROP DATABASE` cho DB test.
+- Chỉ khi dùng `--browser`:
+  - Python 3 và gói `websocket-client` (`pip install websocket-client`).
+  - Chrome hoặc Edge. Nếu script không tự tìm thấy, đặt biến `CHROME_PATH`; nếu lệnh Python không phải `python`, đặt biến `PYTHON`.
+
+## Nội dung kiểm tra
+
+| Nhóm | Ví dụ case |
+|---|---|
+| Trang HTML | Chưa đăng nhập thì 302 về `login.php`; có header chống clickjacking |
+| Xác thực | 401 khi chưa đăng nhập; sai mật khẩu và tài khoản không tồn tại trả cùng một lỗi; kiểm tra Origin khi login; CSRF 64 ký tự hex; không lộ `password_hash` |
+| Phạm vi chi nhánh | Staff chỉ thấy chi nhánh của mình; chi nhánh khác trả 403; Admin thiếu `branch_id` trả 422 |
+| Tham số query | Tham số lạ trả 422; lọc theo ID không tồn tại trả 404 |
+| CSRF | Thiếu hoặc sai `X-CSRF-Token` trả 403 |
+| Long Polling | Bootstrap trả cursor; chờ đủ timeout khi không có event; `since_id` quá lớn trả 422; không xem được event chi nhánh khác |
+| Bàn và lượt đặt | Chuyển trạng thái hợp lệ và sai (409); check-in → `occupied`; hoàn thành → `cleaning`; không ngừng phục vụ bàn còn lượt đặt |
+| Đơn và phụ phí VIP | Từ chối giá do client gửi; VIP `90000 / 5 / 4500 / 94500`; bàn thường phí 0; không hoàn thành lượt khi còn đơn mở |
+| Thực đơn | Chỉ Admin được ghi; chặn giá âm và `image_url` dạng `javascript:` |
+| Sự kiện | ID tăng dần; chỉ đúng chi nhánh; payload không chứa thông tin cá nhân; `menu.updated` gửi tới mọi chi nhánh |
+| Giới hạn đăng nhập | Lần sai thứ 11 trả 429 kèm `Retry-After`; lần đúng không bị tính |
+| Giao diện (`--browser`) | Đăng nhập AJAX; thanh điều hướng; Live Notification giữa 2 trình duyệt; check-in và tạo đơn VIP trên giao diện; đăng xuất xóa thông báo; không có lỗi JavaScript |
+
+## Giới hạn
+
+- PHP built-in server chỉ xử lý **một request mỗi lúc**. Script dùng nó để test chức năng; demo và benchmark Long Polling nhiều client phải chạy bằng Apache.
+- Case kiểm tra giới hạn đăng nhập tạm khóa `127.0.0.1` trong 5 phút. Script tự xóa bộ đếm khi kết thúc; nếu script bị dừng giữa chừng, chạy lại để dọn.
+- Chưa có test đặt bàn đồng thời: Customer API tạo lượt đặt thuộc TV1, cần thêm vào `tests/integration` sau khi có.
