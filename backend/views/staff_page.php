@@ -27,7 +27,8 @@ function staff_page_bootstrap(): void
 }
 
 // Trang cần đăng nhập: trả user, hoặc chuyển về login.php khi chưa có phiên.
-function staff_page_user(): array
+// $loginUrl là đường dẫn tương đối từ trang gọi, vì trang benchmark nằm ngoài thư mục staff/.
+function staff_page_user(string $loginUrl = 'login.php'): array
 {
     staff_page_bootstrap();
     try {
@@ -36,7 +37,7 @@ function staff_page_user(): array
         if ($error->status !== 401) {
             throw $error;
         }
-        header('Location: login.php');
+        header('Location: ' . $loginUrl);
         exit;
     }
 }

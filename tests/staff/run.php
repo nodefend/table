@@ -100,17 +100,19 @@ try {
     $exitCode = StaffTestReport::$failures ? 1 : 0;
 
     if ($withBrowser) {
-        // Test giao diện cần dữ liệu demo mới vì test API đã đổi trạng thái lượt VIP.
-        section('Giao diện trên Chrome headless (browser_e2e.py)');
-        reset_test_database($root, $testDb);
-        clear_login_counter($root);
         $python = getenv('PYTHON') ?: (PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3');
-        $browser = proc_open([$python, __DIR__ . '/browser_e2e.py', $base], [1 => STDOUT, 2 => STDOUT], $pipes, $root,
-            getenv() + ['PYTHONIOENCODING' => 'utf-8']);
-        $browserExit = is_resource($browser) ? proc_close($browser) : 1;
-        if ($browserExit !== 0) {
-            StaffTestReport::$failures[] = 'browser_e2e.py';
-            $exitCode = 1;
+        foreach (['browser_e2e.py', 'benchmark_e2e.py'] as $script) {
+            // Mỗi script cần dữ liệu demo mới vì script trước đã đổi trạng thái bàn và lượt đặt.
+            section("Giao diện trên Chrome headless ($script)");
+            reset_test_database($root, $testDb);
+            clear_login_counter($root);
+            $browser = proc_open([$python, __DIR__ . '/' . $script, $base], [1 => STDOUT, 2 => STDOUT], $pipes, $root,
+                getenv() + ['PYTHONIOENCODING' => 'utf-8', 'PHP' => PHP_BINARY]);
+            $browserExit = is_resource($browser) ? proc_close($browser) : 1;
+            if ($browserExit !== 0) {
+                StaffTestReport::$failures[] = $script;
+                $exitCode = 1;
+            }
         }
     }
 } catch (Throwable $error) {

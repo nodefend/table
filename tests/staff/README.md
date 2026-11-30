@@ -23,7 +23,7 @@ Exit code `0` nghĩa là toàn bộ test đạt. Mọi giá trị khác `0` là 
    - Host, port, user, mật khẩu đọc từ `.env` qua `tf_config()`; chỉ tên DB được đổi.
 3. **Bật PHP built-in server tạm** ở một cổng trống do hệ điều hành cấp. Server dùng `DB_NAME` là DB test và `LONG_POLL_TIMEOUT_SECONDS=2` để test chạy nhanh.
 4. **Chạy test API** (`api_cases.php`), theo thứ tự vì bước sau dùng trạng thái do bước trước tạo ra.
-5. **Nếu có `--browser`:** tạo lại DB test, rồi chạy `browser_e2e.py`.
+5. **Nếu có `--browser`:** tạo lại DB test rồi chạy `browser_e2e.py`; làm tương tự với `benchmark_e2e.py`.
 6. **Dọn dẹp:** tắt server, xóa bộ đếm giới hạn đăng nhập của `127.0.0.1`.
 
 DB chính trong `.env` không bị đọc hay ghi.
@@ -52,6 +52,8 @@ DB chính trong `.env` không bị đọc hay ghi.
 | Sự kiện | ID tăng dần; chỉ đúng chi nhánh; payload không chứa thông tin cá nhân; `menu.updated` gửi tới mọi chi nhánh |
 | Giới hạn đăng nhập | Lần sai thứ 11 trả 429 kèm `Retry-After`; lần đúng không bị tính |
 | Giao diện (`--browser`) | Đăng nhập AJAX; thanh điều hướng; Live Notification giữa 2 trình duyệt; check-in và tạo đơn VIP trên giao diện; đăng xuất xóa thông báo; bảng thông báo không tràn ngang ở 768/601/390/320 px; không có lỗi JavaScript |
+
+`benchmark_e2e.py` kiểm tra chức năng trang benchmark, không lấy số đo (xem [BENCHMARK_PROTOCOL.md](../../docs/BENCHMARK_PROTOCOL.md)). Khi nhánh chưa có `customer/tables.php`, phần chạy thử Long Polling in `SKIP`.
 
 ## Giới hạn
 
