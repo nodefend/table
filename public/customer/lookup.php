@@ -74,6 +74,13 @@ header('X-Content-Type-Options: nosniff');
                 </a>
 
                 <a
+                    href="menu.php"
+                    class="tf-topbar__link"
+                >
+                    Thực đơn
+                </a>
+
+                <a
                     href="lookup.php"
                     class="tf-topbar__link is-active"
                     aria-current="page"

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
             <nav class="customer-nav">
                 <a href="./index.php" class="active">Đặt bàn</a>
+                <a href="./menu.php">Thực đơn</a>
                 <a href="./lookup.php">Tra cứu đặt bàn</a>
             </nav>
         </div>

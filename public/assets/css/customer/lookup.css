@@ -1211,3 +1211,26 @@ fieldset {
         scroll-behavior: auto !important;
     }
 }
+@media (max-width: 576px) {
+
+    .tf-topbar__nav {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .tf-topbar__link {
+        font-size: 14px;
+        padding: 7px 3px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .tf-topbar__nav {
+        gap: 12px;
+    }
+
+    .tf-topbar__link {
+        font-size: 13px;
+    }
+}
