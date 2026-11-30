@@ -22,16 +22,17 @@ Exit code `0` nghĩa là toàn bộ test đạt. Mọi giá trị khác `0` là 
    - Chạy lần lượt `schema-xampp.sql` (MariaDB) hoặc `schema.sql` (MySQL 8), rồi `seed.sql` và `demo-today.sql`.
    - Host, port, user, mật khẩu đọc từ `.env` qua `tf_config()`; chỉ tên DB được đổi.
 3. **Bật PHP built-in server tạm** ở một cổng trống do hệ điều hành cấp. Server dùng `DB_NAME` là DB test và `LONG_POLL_TIMEOUT_SECONDS=2` để test chạy nhanh.
-4. **Chạy test API** (`api_cases.php`), theo thứ tự vì bước sau dùng trạng thái do bước trước tạo ra.
-5. **Nếu có `--browser`:** tạo lại DB test rồi chạy `browser_e2e.py`; làm tương tự với `benchmark_e2e.py`.
-6. **Dọn dẹp:** tắt server, xóa bộ đếm giới hạn đăng nhập của `127.0.0.1`.
+4. **Chạy test API** (`api_cases.php`): luồng chính, rồi tạo lại DB test và chạy các trường hợp biên.
+5. **Chạy test đồng thời** (`concurrency_cases.php`) trên DB test tạo lại, dùng ba server. Test giữ khóa một hàng, đợi InnoDB báo các request đang chờ khóa rồi mới nhả, nên chúng tranh chấp thật.
+6. **Nếu có `--browser`:** tạo lại DB test, chèn một lượt đặt chứa HTML (kiểm tra XSS) rồi chạy `browser_e2e.py`; sau đó tạo lại DB và chạy `benchmark_e2e.py`. Cả bước mất hơn 10 phút.
+7. **Dọn dẹp:** tắt server, xóa bộ đếm giới hạn đăng nhập của `127.0.0.1`.
 
 DB chính trong `.env` không bị đọc hay ghi.
 
 ## Yêu cầu
 
 - PHP 8.x có extension `pdo_mysql` và `curl` (XAMPP có sẵn).
-- MySQL/MariaDB đang chạy. User trong `.env` phải có quyền `CREATE DATABASE` và `DROP DATABASE` cho DB test.
+- MySQL/MariaDB đang chạy. User trong `.env` phải có quyền `CREATE DATABASE` và `DROP DATABASE` cho DB test, và quyền `PROCESS` để test đồng thời đọc `INNODB_TRX`.
 - Chỉ khi dùng `--browser`:
   - Python 3 và gói `websocket-client` (`pip install websocket-client`).
   - Chrome hoặc Edge. Nếu script không tự tìm thấy, đặt biến `CHROME_PATH`; nếu lệnh Python không phải `python`, đặt biến `PYTHON`.
@@ -51,6 +52,11 @@ DB chính trong `.env` không bị đọc hay ghi.
 | Thực đơn | Chỉ Admin được ghi; chặn giá âm và `image_url` dạng `javascript:` |
 | Sự kiện | ID tăng dần; chỉ đúng chi nhánh; payload không chứa thông tin cá nhân; `menu.updated` gửi tới mọi chi nhánh |
 | Giới hạn đăng nhập | Lần sai thứ 11 trả 429 kèm `Retry-After`; lần đúng không bị tính |
+| HTTP và phiên | Method sai 405 kèm `Allow`; JSON sai 400; cookie `HttpOnly`, `SameSite`; khóa tài khoản, chuyển chi nhánh giữa phiên |
+| SQL Injection, XSS | Payload ở đăng nhập, tìm kiếm, bộ lọc; dữ liệu chứa HTML hiện thành chữ trên trình duyệt thật |
+| Trường hợp biên | Đủ bảng chuyển trạng thái; trùng giờ, liền kề, ngoài giờ; check-in sớm/muộn; ngày theo giờ Việt Nam; món ngừng bán; làm tròn phí VIP; phân trang 100 event |
+| Rollback | Ép lỗi sau khi đã cập nhật nghiệp vụ ở từng API ghi: dữ liệu và event giữ nguyên |
+| Đồng thời | Check-in, hủy, hoàn thành, ngừng phục vụ, tạo đơn tranh chấp; thứ tự ID event; Long Polling không giữ khóa session |
 | Giao diện (`--browser`) | Đăng nhập AJAX; thanh điều hướng; Live Notification giữa 2 trình duyệt; check-in và tạo đơn VIP trên giao diện; đăng xuất xóa thông báo; nhiều nhân viên thao tác đồng thời nhận đủ, không lặp thông báo; kết nối lại sau mất mạng 40 giây; đăng xuất ở một tab xóa dữ liệu ở tab khác; bảng thông báo không tràn ngang ở 768/601/390/320 px; không có lỗi JavaScript |
 
 `benchmark_e2e.py` kiểm tra chức năng trang benchmark, không lấy số đo (xem [BENCHMARK_PROTOCOL.md](../../docs/BENCHMARK_PROTOCOL.md)). Khi nhánh chưa có `customer/tables.php`, phần chạy thử Long Polling in `SKIP`.
@@ -59,4 +65,4 @@ DB chính trong `.env` không bị đọc hay ghi.
 
 - PHP built-in server chỉ xử lý **một request mỗi lúc**. Script dùng nó để test chức năng; demo và benchmark Long Polling nhiều client phải chạy bằng Apache.
 - Case kiểm tra giới hạn đăng nhập tạm khóa `127.0.0.1` trong 5 phút. Script tự xóa bộ đếm khi kết thúc; nếu script bị dừng giữa chừng, chạy lại để dọn.
-- Chưa có test đặt bàn đồng thời: Customer API tạo lượt đặt thuộc TV1, cần thêm vào `tests/integration` sau khi có.
+- Customer API tạo lượt đặt thuộc TV1 và chưa có, nên lượt đặt đầu vào được chèn thẳng vào DB test. Một case giả lập giao dịch đặt bàn theo quy ước khóa; test đặt trùng bằng Customer API thật cần thêm vào `tests/integration` sau khi có.

@@ -21,6 +21,7 @@ $root = dirname(__DIR__, 2);
 require $root . '/backend/config/database.php';
 require __DIR__ . '/lib.php';
 require __DIR__ . '/api_cases.php';
+require __DIR__ . '/concurrency_cases.php';
 
 $withBrowser = in_array('--browser', $argv, true);
 $testDb = getenv('TEST_DB_NAME') ?: 'tableflow_test';
@@ -89,6 +90,7 @@ function start_test_server(string $root, string $testDb, int $pollTimeout): arra
 
 $exitCode = 1;
 $server = null;
+$extraServers = [];
 try {
     reset_test_database($root, $testDb);
     clear_login_counter($root);
@@ -97,6 +99,15 @@ try {
     echo "Server test: $base (LONG_POLL_TIMEOUT_SECONDS=$pollTimeout)" . PHP_EOL;
 
     run_staff_api_cases($base, $pollTimeout);
+
+    reset_test_database($root, $testDb);
+    clear_login_counter($root);
+    run_staff_edge_cases($base, new StaffTestDb($testDb));
+
+    reset_test_database($root, $testDb);
+    clear_login_counter($root);
+    $extraServers = [start_test_server($root, $testDb, $pollTimeout), start_test_server($root, $testDb, $pollTimeout)];
+    run_staff_concurrency_cases([$base, $extraServers[0][1], $extraServers[1][1]], new StaffTestDb($testDb));
     $exitCode = StaffTestReport::$failures ? 1 : 0;
 
     if ($withBrowser) {
@@ -106,7 +117,12 @@ try {
             section("Giao diện trên Chrome headless ($script)");
             reset_test_database($root, $testDb);
             clear_login_counter($root);
-            $browser = proc_open([$python, __DIR__ . '/' . $script, $base], [1 => STDOUT, 2 => STDOUT], $pipes, $root,
+            if ($script === 'browser_e2e.py') {
+                $db = new StaffTestDb($testDb);
+                $html = '<img src=x onerror="window.xss=1">';
+                $db->reservation($db->tableId('IN-09'), 'pending', tomorrow('12:00'), tomorrow('13:30'), 2, $html, $html);
+            }
+            $browser =proc_open([$python, __DIR__ . '/' . $script, $base], [1 => STDOUT, 2 => STDOUT], $pipes, $root,
                 getenv() + ['PYTHONIOENCODING' => 'utf-8', 'PHP' => PHP_BINARY]);
             $browserExit = is_resource($browser) ? proc_close($browser) : 1;
             if ($browserExit !== 0) {
@@ -119,8 +135,7 @@ try {
     echo PHP_EOL . 'LỖI CHẠY TEST: ' . $error->getMessage() . PHP_EOL;
     $exitCode = 1;
 } finally {
-    if ($server !== null) {
-        [$process, , $log] = $server;
+    foreach (array_filter([$server, ...$extraServers]) as [$process, , $log]) {
         proc_terminate($process);
         proc_close($process);
         if ($exitCode === 0) @unlink($log); else echo "Log server: $log" . PHP_EOL;

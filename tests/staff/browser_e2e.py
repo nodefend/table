@@ -372,6 +372,26 @@ try:
     check('Tab 1 đăng nhập tài khoản HCM02 → tab 2 tải lại theo HCM02, không còn dữ liệu HCM01',
           ready and switched and 'DEMO-T' not in ev(T2, 'document.documentElement.innerHTML'), ev(T2, 'location.pathname'))
 
+    # ---- XSS: dữ liệu chứa HTML phải hiện thành chữ ----------------------------------------
+    xss = '<img src=x onerror="window.xss=1">'   # run.php chèn sẵn một lượt đặt có tên và ghi chú như thế này
+    for page in [T1, T2]: goto(page, '/staff/login.php')
+    login(A, 'staff_demo', 'StaffDemo@123'); goto(A, '/staff/reservations.php')
+    shown = wait(A, f"document.querySelector('[data-staff-content]').textContent.includes({json.dumps('Ghi chú: ' + xss)})", 15)
+    time.sleep(1)
+    check('XSS: tên và ghi chú của khách hiện thành chữ, không chạy mã',
+          shown and ev(A, "window.xss === undefined && !document.querySelector('[data-staff-content] img')"))
+    login(D, 'admin_demo', 'AdminDemo@123'); goto(D, '/staff/menu.php'); wait(D, live)
+    ev(D, f"""(() => {{ const f = document.querySelector('[data-menu-editor]').elements;
+        f.name.value = f.description.value = {json.dumps(xss)}; f.category_id.value = f.cuisine_id.value = '1'; f.price.value = '1000';
+        document.querySelector('[data-menu-editor]').requestSubmit(); return true; }})()""")
+    shown = wait(D, f"[...document.querySelectorAll('[data-staff-content] h2')].some(h => h.textContent === {json.dumps(xss)})", 15)
+    time.sleep(1)
+    check('XSS: tên và mô tả món hiện thành chữ, không chạy mã',
+          shown and ev(D, "window.xss === undefined && !document.querySelector('[data-staff-content] img[src=x]')"))
+    goto(A, '/staff/orders.php')
+    shown = wait(A, f"[...document.querySelectorAll('[data-order-lines] option')].some(o => o.textContent.includes({json.dumps(xss)}))", 15)
+    check('XSS: tên món trong form tạo đơn hiện thành chữ', shown and ev(A, 'window.xss === undefined'))
+
     check('Không có lỗi JavaScript trên các trang', not errors, errors[:5])
 finally:
     try: ws.close()

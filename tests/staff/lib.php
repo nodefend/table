@@ -6,6 +6,7 @@ declare(strict_types=1);
 final class StaffTestClient
 {
     private CurlHandle $curl;
+    private array $responseHeaders = [];
     public string $csrf = '';
 
     // Mỗi client là một "trình duyệt" riêng: cookie session lưu trong bộ nhớ của handle cURL.
@@ -15,14 +16,44 @@ final class StaffTestClient
         curl_setopt($this->curl, CURLOPT_COOKIEFILE, '');
     }
 
+    // Cùng phiên đăng nhập nhưng gửi tới server khác (cookie không phân biệt cổng).
+    public function on(string $base): self
+    {
+        $client = new self($base);
+        $client->csrf = $this->csrf;
+        foreach (curl_getinfo($this->curl, CURLINFO_COOKIELIST) as $cookie) {
+            curl_setopt($client->curl, CURLOPT_COOKIELIST, $cookie);
+        }
+        return $client;
+    }
+
+    public function cookies(): array
+    {
+        return curl_getinfo($this->curl, CURLINFO_COOKIELIST);
+    }
+
     /** @return array{status:int, json:?array, headers:array<string,string>, ms:float} */
-    public function request(string $method, string $path, array $query = [], mixed $body = null, array $headers = []): array
+    public function request(string $method, string $path, array $query = [], mixed $body = null, array $headers = [],
+        ?string $raw = null): array
+    {
+        $this->prepare($method, $path, $query, $body, $headers, $raw);
+        $result = curl_exec($this->curl);
+        if ($result === false) {
+            throw new RuntimeException('HTTP request failed: ' . curl_error($this->curl));
+        }
+        return $this->response($result);
+    }
+
+    // Tách riêng để race() trong concurrency_cases.php đưa handle vào curl_multi. $raw: body gửi nguyên văn.
+    public function prepare(string $method, string $path, array $query = [], mixed $body = null, array $headers = [],
+        ?string $raw = null): CurlHandle
     {
         $url = $this->base . '/' . ltrim($path, '/') . ($query ? '?' . http_build_query($query) : '');
-        $responseHeaders = [];
+        $this->responseHeaders = [];
+        $responseHeaders = &$this->responseHeaders;
         $send = ['Accept: application/json'];
         if ($method !== 'GET') {
-            $send[] = 'Content-Type: application/json';
+            $headers += ['Content-Type' => 'application/json'];
         }
         foreach ($headers as $name => $value) {
             $send[] = "$name: $value";
@@ -32,7 +63,7 @@ final class StaffTestClient
         if ($method === 'GET') {
             curl_setopt($this->curl, CURLOPT_HTTPGET, true);
         } else {
-            curl_setopt($this->curl, CURLOPT_POSTFIELDS, json_encode($body ?? (object)[], JSON_THROW_ON_ERROR));
+            curl_setopt($this->curl, CURLOPT_POSTFIELDS, $raw ?? json_encode($body ?? (object)[], JSON_THROW_ON_ERROR));
         }
         curl_setopt_array($this->curl, [
             CURLOPT_URL => $url,
@@ -49,18 +80,17 @@ final class StaffTestClient
                 return strlen($line);
             },
         ]);
-        $started = hrtime(true);
-        $raw = curl_exec($this->curl);
-        $ms = (hrtime(true) - $started) / 1e6;
-        if ($raw === false) {
-            throw new RuntimeException('HTTP request failed: ' . curl_error($this->curl));
-        }
+        return $this->curl;
+    }
+
+    public function response(string $raw): array
+    {
         $json = json_decode($raw, true);
         return [
             'status' => curl_getinfo($this->curl, CURLINFO_RESPONSE_CODE),
             'json' => is_array($json) ? $json : null,
-            'headers' => $responseHeaders,
-            'ms' => $ms,
+            'headers' => $this->responseHeaders,
+            'ms' => curl_getinfo($this->curl, CURLINFO_TOTAL_TIME) * 1000,
         ];
     }
 
@@ -83,6 +113,93 @@ final class StaffTestClient
             $origin === '' ? [] : ['Origin' => $origin ?? $this->base]);
         $this->csrf = $response['json']['data']['csrf_token'] ?? '';
         return $response;
+    }
+}
+
+/** Thao tác thẳng trên DB TEST: tạo dữ liệu đầu vào và đọc kết quả để đối chiếu với API. */
+final class StaffTestDb
+{
+    public PDO $pdo;
+
+    public function __construct(private string $name)
+    {
+        $this->pdo = $this->connect();
+    }
+
+    public function connect(): PDO
+    {
+        $pdo = new PDO(sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', tf_config('DB_HOST'), tf_config('DB_PORT'), $this->name),
+            tf_config('DB_USER'), tf_config('DB_PASSWORD'), [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_STRINGIFY_FETCHES => false,
+            ]);
+        $pdo->exec("SET time_zone = '+00:00'");
+        return $pdo;
+    }
+
+    public function run(string $sql, array $params = []): PDOStatement
+    {
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute($params);
+        return $statement;
+    }
+
+    public function value(string $sql, array $params = []): mixed
+    {
+        return $this->run($sql, $params)->fetchColumn();
+    }
+
+    public function tableId(string $number, int $branchId = 1): int
+    {
+        return (int)$this->value('SELECT id FROM restaurant_tables WHERE branch_id = ? AND table_number = ?', [$branchId, $number]);
+    }
+
+    public function tableStatus(int $id): string
+    {
+        return $this->value('SELECT physical_status FROM restaurant_tables WHERE id = ?', [$id]);
+    }
+
+    public function status(string $table, int $id): string
+    {
+        return $this->value("SELECT status FROM $table WHERE id = ?", [$id]);
+    }
+
+    // Lượt đặt đầu vào. Customer API tạo lượt đặt thuộc TV1 và chưa có, nên test chèn thẳng vào DB test.
+    public function reservation(int $tableId, string $status, DateTimeImmutable $start, DateTimeImmutable $end,
+        int $party = 2, string $name = 'Khach Test', ?string $note = null): int
+    {
+        static $number = 0;
+        $utc = new DateTimeZone('UTC');
+        $this->run('INSERT INTO reservations (reservation_code, table_id, customer_name, phone, party_size, start_at, end_at,
+                status, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))',
+            ['FIX-' . getmypid() . '-' . ++$number, $tableId, $name, '0000000300', $party,
+                $start->setTimezone($utc)->format('Y-m-d H:i:s.u'), $end->setTimezone($utc)->format('Y-m-d H:i:s.u'), $status, $note]);
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    /** Lượt đặt có khung giờ bao quanh thời điểm hiện tại, check-in được ngay. */
+    public function current(int $tableId, string $status = 'confirmed', int $party = 2): int
+    {
+        return $this->reservation($tableId, $status, new DateTimeImmutable('-30 minutes'), new DateTimeImmutable('+60 minutes'), $party);
+    }
+
+    /** Lượt đang phục vụ: bàn occupied và lượt checked_in. */
+    public function seated(int $tableId): int
+    {
+        $this->run("UPDATE restaurant_tables SET physical_status = 'occupied' WHERE id = ?", [$tableId]);
+        return $this->current($tableId, 'checked_in');
+    }
+
+    public function lastEventId(): int
+    {
+        return (int)$this->value('SELECT MAX(id) FROM change_events');
+    }
+
+    /** Các event sau $id dạng "loại:entity_id", theo thứ tự ID. */
+    public function eventsAfter(int $id): array
+    {
+        return $this->run("SELECT CONCAT(event_type, ':', entity_id) FROM change_events WHERE id > ? ORDER BY id", [$id])
+            ->fetchAll(PDO::FETCH_COLUMN);
     }
 }
 
