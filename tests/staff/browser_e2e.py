@@ -174,6 +174,19 @@ try:
         check(f'A: {page}.php có nav + thông báo, giữ lịch sử 3 mục',
               wait(A, "!!document.querySelector('.staff-nav') && document.querySelectorAll('[data-notifications-list] li').length === 3", 15))
 
+    # Responsive: mở bảng thông báo trên điện thoại, trang không tràn ngang và bảng nằm trọn trong màn hình
+    for width in [768, 601, 390, 320]:
+        send('Emulation.setDeviceMetricsOverride', {'width': width, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True}, A)
+        for page in ['dashboard', 'tables', 'reservations', 'menu', 'orders']:
+            goto(A, f'/staff/{page}.php')
+            wait(A, "document.querySelectorAll('[data-notifications-list] li').length === 3", 15)
+            box = ev(A, """(() => { document.querySelector('[data-staff-notifications]').open = true;
+                const r = document.querySelector('.staff-notifications__panel').getBoundingClientRect();
+                return {scroll: document.documentElement.scrollWidth, left: Math.round(r.left), right: Math.round(r.right)}; })()""")
+            check(f'A: {page}.php rộng {width}px, mở thông báo không tràn ngang',
+                  box['scroll'] <= width and box['left'] >= 0 and box['right'] <= width, box)
+    send('Emulation.clearDeviceMetricsOverride', {}, A)
+
     # Đăng xuất xóa thông báo đã lưu
     goto(A, '/staff/dashboard.php'); wait(A, live)
     ev(A, "document.querySelector('[data-staff-logout]').click(); true")

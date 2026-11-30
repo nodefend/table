@@ -467,10 +467,22 @@
 }
 
 @media (max-width: 600px) {
-    .staff-notifications__panel {
-        inset-inline-start: 0;
-        inset-inline-end: auto;
+    /* Neo bảng thông báo vào cả hàng nút (rộng hết header) thay vì vào nút "Thông báo",
+       để bảng không bị đẩy ra ngoài mép phải màn hình. */
+    .staff-header__actions {
+        position: relative;
+        inline-size: 100%;
     }
+
+    .staff-notifications {
+        position: static;
+    }
+
+    .staff-notifications__panel {
+        inset-inline: 0;
+        inline-size: auto;
+    }
+
     .staff-dashboard__header {
         flex-wrap: wrap;
         align-items: flex-start;

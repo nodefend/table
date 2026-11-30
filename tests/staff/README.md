@@ -51,7 +51,7 @@ DB chính trong `.env` không bị đọc hay ghi.
 | Thực đơn | Chỉ Admin được ghi; chặn giá âm và `image_url` dạng `javascript:` |
 | Sự kiện | ID tăng dần; chỉ đúng chi nhánh; payload không chứa thông tin cá nhân; `menu.updated` gửi tới mọi chi nhánh |
 | Giới hạn đăng nhập | Lần sai thứ 11 trả 429 kèm `Retry-After`; lần đúng không bị tính |
-| Giao diện (`--browser`) | Đăng nhập AJAX; thanh điều hướng; Live Notification giữa 2 trình duyệt; check-in và tạo đơn VIP trên giao diện; đăng xuất xóa thông báo; không có lỗi JavaScript |
+| Giao diện (`--browser`) | Đăng nhập AJAX; thanh điều hướng; Live Notification giữa 2 trình duyệt; check-in và tạo đơn VIP trên giao diện; đăng xuất xóa thông báo; bảng thông báo không tràn ngang ở 768/601/390/320 px; không có lỗi JavaScript |
 
 ## Giới hạn
 
