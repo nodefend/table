@@ -1,3 +1,4 @@
+
 'use strict';
 
 /* ==========================================================
@@ -6,35 +7,26 @@
 
 const bookingState = {
     currentStep: 1,
-
     city: '',
-
     branchId: null,
     branch: null,
-
     bookingDate: '',
     bookingTime: '',
     startAt: null,
     partySize: null,
     occasion: 'normal',
-
     areaId: null,
     area: null,
-
     tableId: null,
     table: null,
-
     customerName: '',
     phone: '',
     note: '',
-
     reservation: null,
-
     isSubmitting: false,
     submissionUnknown: false,
     needsTableRefresh: false
 };
-
 
 /* ==========================================================
    02. DOM ELEMENTS
@@ -43,7 +35,6 @@ const bookingState = {
 const byId = id => document.getElementById(id);
 
 // Step 1
-
 const citySelect = byId('city-select');
 const branchList = byId('branch-list');
 const branchMessage = byId('branch-message');
@@ -52,11 +43,9 @@ const retryButton = byId('retry-button');
 const selectedBranchSection = byId('selected-branch');
 const selectedBranchName = byId('selected-branch-name');
 const selectedBranchCity = byId('selected-branch-city');
-
 const nextToArea = byId('next-to-area');
 
 // Step 2
-
 const bookingForm = byId('booking-form');
 const dateInput = byId('booking-date');
 const timeInput = byId('booking-time');
@@ -69,7 +58,6 @@ const checkButton = byId('check-availability');
 const areaList = byId('area-list');
 const areaMessage = byId('area-message');
 const areaRetryButton = byId('area-retry-button');
-
 const areaBranchName = byId('area-branch-name');
 const areaBranchCity = byId('area-branch-city');
 
@@ -82,8 +70,13 @@ const selectedAreaVip = byId('selected-area-vip');
 const backToBranch = byId('back-to-branch');
 const nextToTable = byId('next-to-table');
 
-// Step 3
+// Smart Branch Alternatives
+const alternativesSection = byId('smart-alternatives');
+const alternativesList = byId('alternatives-list');
+const alternativesMessage = byId('alternatives-message');
+const alternativesRetry = byId('alternatives-retry');
 
+// Step 3
 const tableBranchName = byId('table-branch-name');
 const tableAreaName = byId('table-area-name');
 const backToArea = byId('back-to-area');
@@ -91,8 +84,8 @@ const backToArea = byId('back-to-area');
 const tableMap = byId('table-map');
 const tableMessage = byId('table-message');
 const tableRetryButton = byId('table-retry-button');
-
 const tableStatistics = byId('table-statistics');
+
 const totalTableCount = byId('total-table-count');
 const availableTableCount = byId('available-table-count');
 const unavailableTableCount = byId('unavailable-table-count');
@@ -108,14 +101,12 @@ const selectedTableSummary = byId('selected-table-summary');
 const nextToConfirm = byId('next-to-confirm');
 
 // Step 4
-
 const reservationForm = byId('reservation-form');
 const reservationFields = byId('reservation-fields');
 
 const customerNameInput = byId('customer-name');
 const customerPhoneInput = byId('customer-phone');
 const customerNoteInput = byId('customer-note');
-
 const customerNoteCount = byId('customer-note-count');
 
 const reservationMessage = byId('reservation-message');
@@ -127,16 +118,14 @@ const reservationConfirmation = byId('reservation-confirmation');
 const backToTable = byId('back-to-table');
 
 // Reservation success
-
 const reservationSuccess = byId('reservation-success');
 const reservationCodeElement = byId('reservation-code');
 const reservationStatus = byId('reservation-status');
-
 const successBookingDetails = byId('success-booking-details');
+
 const copyReservationCode = byId('copy-reservation-code');
 const copyMessage = byId('copy-message');
 const newReservationButton = byId('new-reservation');
-
 
 /* ==========================================================
    03. REQUEST MANAGEMENT AND CONFIGURATION
@@ -145,6 +134,7 @@ const newReservationButton = byId('new-reservation');
 let activeBranchRequest = null;
 let activeAvailabilityRequest = null;
 let activeTableRequest = null;
+let activeAlternativesRequest = null;
 
 let retryBranchAction = initialize;
 
@@ -153,7 +143,6 @@ let areaAvailability = new Map();
 
 let currentAreas = [];
 let currentTables = [];
-
 let recommendedTable = null;
 
 const DURATION_MINUTES = 90;
@@ -161,22 +150,10 @@ const SLOT_INTERVAL_MINUTES = 30;
 
 const OCCASION_PRIORITY = {
     normal: [],
-
-    date: [
-        'quiet', 'vip', 'indoor', 'outdoor'
-    ],
-
-    business: [
-        'vip', 'quiet', 'indoor', 'outdoor'
-    ],
-
-    family: [
-        'outdoor', 'indoor', 'vip', 'quiet'
-    ],
-
-    birthday: [
-        'vip', 'outdoor', 'indoor', 'quiet'
-    ]
+    date: ['quiet', 'vip', 'indoor', 'outdoor'],
+    business: ['vip', 'quiet', 'indoor', 'outdoor'],
+    family: ['outdoor', 'indoor', 'vip', 'quiet'],
+    birthday: ['vip', 'outdoor', 'indoor', 'quiet']
 };
 
 const OCCASION_LABELS = {
@@ -187,13 +164,11 @@ const OCCASION_LABELS = {
     birthday: 'Sinh nhật'
 };
 
-
 /* ==========================================================
    04. STEP NAVIGATION
    ========================================================== */
 
 function showStep(step) {
-
     if (
         bookingState.isSubmitting ||
         bookingState.submissionUnknown
@@ -220,19 +195,20 @@ function showStep(step) {
         return;
     }
 
+    if (step !== 2) {
+        clearAlternatives();
+    }
+
     bookingState.currentStep = step;
 
     document.querySelectorAll('.booking-panel')
         .forEach(panel => {
-
             panel.hidden =
                 panel.id !== `booking-step-${step}`;
-
         });
 
     document.querySelectorAll('.step')
         .forEach(item => {
-
             const itemStep = Number(item.dataset.step);
 
             item.classList.toggle(
@@ -246,39 +222,26 @@ function showStep(step) {
             );
 
             if (itemStep === step) {
-
-                item.setAttribute(
-                    'aria-current',
-                    'step'
-                );
-
+                item.setAttribute('aria-current', 'step');
             } else {
-
                 item.removeAttribute('aria-current');
-
             }
 
             item.querySelector('span').textContent =
-                itemStep < step
-                    ? '✓'
-                    : String(itemStep);
-
+                itemStep < step ? '✓' : String(itemStep);
         });
 
     window.scrollTo({
         top: 0,
         behavior: 'auto'
     });
-
 }
-
 
 /* ==========================================================
    05. STATE RESET
    ========================================================== */
 
 function resetSelectedTable() {
-
     bookingState.tableId = null;
     bookingState.table = null;
 
@@ -294,10 +257,8 @@ function resetSelectedTable() {
     nextToConfirm.disabled = true;
 
     if (activeTableRequest) {
-
         activeTableRequest.abort();
         activeTableRequest = null;
-
     }
 
     tableMap.replaceChildren();
@@ -308,12 +269,9 @@ function resetSelectedTable() {
     tableRetryButton.hidden = true;
 
     showTableMessage('');
-
 }
 
-
 function resetSelectedArea() {
-
     bookingState.areaId = null;
     bookingState.area = null;
 
@@ -321,21 +279,14 @@ function resetSelectedArea() {
     nextToTable.disabled = true;
 
     resetSelectedTable();
-
 }
-
 
 function clearAreaData() {
-
     invalidateAvailability();
-
     currentAreas = [];
-
 }
 
-
 function resetSelectedBranch() {
-
     bookingState.branchId = null;
     bookingState.branch = null;
 
@@ -343,12 +294,9 @@ function resetSelectedBranch() {
     nextToArea.disabled = true;
 
     clearAreaData();
-
 }
 
-
 function resetReservationState() {
-
     bookingState.customerName = '';
     bookingState.phone = '';
     bookingState.note = '';
@@ -376,99 +324,58 @@ function resetReservationState() {
 
     updateNoteCounter();
     updateSubmissionControls();
-
 }
-
 
 /* ==========================================================
    06. MESSAGE HANDLING
    ========================================================== */
 
 function showMessage(element, message, isError = false) {
-
     element.textContent = message;
 
     element.classList.toggle(
         'error-message',
         isError
     );
-
 }
-
 
 function showBranchMessage(message, isError = false) {
-
-    showMessage(
-        branchMessage,
-        message,
-        isError
-    );
-
+    showMessage(branchMessage, message, isError);
 }
-
 
 function showAreaMessage(message, isError = false) {
-
-    showMessage(
-        areaMessage,
-        message,
-        isError
-    );
-
+    showMessage(areaMessage, message, isError);
 }
-
 
 function showTableMessage(message, isError = false) {
-
-    showMessage(
-        tableMessage,
-        message,
-        isError
-    );
-
+    showMessage(tableMessage, message, isError);
 }
-
 
 function showBookingMessage(message, isError = false) {
-
-    showMessage(
-        bookingMessage,
-        message,
-        isError
-    );
-
+    showMessage(bookingMessage, message, isError);
 }
 
-
 function bookingError(error) {
-
     const details = error?.details;
 
     if (details && typeof details === 'object') {
-
         const message = Object.values(details)
             .find(value => typeof value === 'string');
 
         if (message) {
-
             return message;
-
         }
-
     }
 
     return error?.message ||
         'Không thể xử lý yêu cầu.';
-
 }
-
 
 /* ==========================================================
    07. BRANCH SELECTION - LOAD CITIES
    ========================================================== */
 
 async function loadCities() {
-
     citySelect.disabled = true;
     retryButton.hidden = true;
 
@@ -481,17 +388,13 @@ async function loadCities() {
     );
 
     if (!Array.isArray(branches)) {
-
         throw new Error(
             'Dữ liệu chi nhánh không hợp lệ.'
         );
-
     }
 
     const cities = [
-        ...new Set(
-            branches.map(branch => branch.city)
-        )
+        ...new Set(branches.map(branch => branch.city))
     ];
 
     cities.sort(
@@ -503,62 +406,43 @@ async function loadCities() {
     );
 
     cities.forEach(city => {
-
-        citySelect.add(
-            new Option(city, city)
-        );
-
+        citySelect.add(new Option(city, city));
     });
 
-    citySelect.disabled =
-        cities.length === 0;
+    citySelect.disabled = cities.length === 0;
 
     if (cities.length === 0) {
-
         showBranchMessage(
             'Hiện chưa có chi nhánh hoạt động.'
         );
-
         return;
-
     }
 
     showBranchMessage(
         'Vui lòng chọn địa phương để xem chi nhánh.'
     );
-
 }
-
 
 /* ==========================================================
    08. BRANCH SELECTION - LOAD BRANCHES
    ========================================================== */
 
 async function loadBranches(city) {
-
     if (activeBranchRequest) {
-
         activeBranchRequest.abort();
         activeBranchRequest = null;
-
     }
 
     resetSelectedBranch();
 
     branchList.replaceChildren();
-
     retryButton.hidden = true;
 
     bookingState.city = city;
 
     if (!city) {
-
-        showBranchMessage(
-            'Vui lòng chọn địa phương.'
-        );
-
+        showBranchMessage('Vui lòng chọn địa phương.');
         return;
-
     }
 
     const controller = new AbortController();
@@ -570,15 +454,10 @@ async function loadBranches(city) {
     );
 
     try {
-
         const branches = await TableFlowAPI.get(
-
             'customer/branches.php',
-
             { city },
-
             { signal: controller.signal }
-
         );
 
         if (activeBranchRequest !== controller) {
@@ -586,21 +465,16 @@ async function loadBranches(city) {
         }
 
         if (!Array.isArray(branches)) {
-
             throw new Error(
                 'Dữ liệu chi nhánh không hợp lệ.'
             );
-
         }
 
         if (branches.length === 0) {
-
             showBranchMessage(
                 'Không tìm thấy chi nhánh phù hợp.'
             );
-
             return;
-
         }
 
         renderBranches(branches);
@@ -610,7 +484,6 @@ async function loadBranches(city) {
         );
 
     } catch (error) {
-
         if (
             controller.signal.aborted ||
             activeBranchRequest !== controller
@@ -629,48 +502,36 @@ async function loadBranches(city) {
         retryButton.hidden = false;
 
     } finally {
-
         if (activeBranchRequest === controller) {
-
             activeBranchRequest = null;
-
         }
-
     }
-
 }
-
 
 /* ==========================================================
    09. BRANCH SELECTION - RENDER AND SELECT
    ========================================================== */
 
 function createTextElement(tag, text, className = '') {
-
     const element = document.createElement(tag);
 
     element.textContent = text;
 
     if (className) {
-
         element.className = className;
-
     }
 
     return element;
-
 }
 
-
 function renderBranches(branches) {
-
     branchList.replaceChildren();
 
     branches.forEach(branch => {
-
         const card = document.createElement('article');
 
         card.className = 'branch-card';
+        card.dataset.branchId = String(branch.id);
 
         const name = createTextElement(
             'h3',
@@ -683,45 +544,32 @@ function renderBranches(branches) {
         );
 
         const hours = createTextElement(
-
             'p',
-
             'Giờ hoạt động: ' +
             branch.opening_time.slice(0, 5) +
             ' - ' +
             branch.closing_time.slice(0, 5)
-
         );
 
         const address = createTextElement(
-
             'p',
-
             branch.address
                 ? `Địa chỉ: ${branch.address}`
                 : 'Địa chỉ: Chưa cập nhật'
-
         );
 
         const button = createTextElement(
-
             'button',
             'Chọn chi nhánh',
             'tf-btn branch-button'
-
         );
 
         button.type = 'button';
+        button.setAttribute('aria-pressed', 'false');
 
-        button.setAttribute(
-            'aria-pressed',
-            'false'
-        );
-
-        button.addEventListener(
-            'click',
-            () => selectBranch(branch, card, button)
-        );
+        button.addEventListener('click', () => {
+            selectBranch(branch, card, button);
+        });
 
         card.append(
             name,
@@ -732,16 +580,11 @@ function renderBranches(branches) {
         );
 
         branchList.appendChild(card);
-
     });
-
 }
 
-
 function selectBranch(branch, card, button) {
-
-    if (bookingState.branchId !== branch.id) {
-
+    if (Number(bookingState.branchId) !== Number(branch.id)) {
         clearAreaData();
 
         dateInput.value = '';
@@ -749,93 +592,67 @@ function selectBranch(branch, card, button) {
         partyInput.value = '';
 
         occasionInput.value = 'normal';
-
         bookingState.occasion = 'normal';
 
         resetReservationState();
-
     }
 
     bookingState.branchId = branch.id;
     bookingState.branch = branch;
+    bookingState.city = branch.city;
 
     document.querySelectorAll('.branch-card')
         .forEach(item => {
-
             item.classList.remove('selected');
-
         });
 
     document.querySelectorAll('.branch-button')
         .forEach(item => {
-
             item.textContent = 'Chọn chi nhánh';
-
-            item.setAttribute(
-                'aria-pressed',
-                'false'
-            );
-
+            item.setAttribute('aria-pressed', 'false');
         });
 
     card.classList.add('selected');
 
     button.textContent = 'Đã chọn';
-
-    button.setAttribute(
-        'aria-pressed',
-        'true'
-    );
+    button.setAttribute('aria-pressed', 'true');
 
     selectedBranchName.textContent = branch.name;
     selectedBranchCity.textContent = branch.city;
 
     selectedBranchSection.hidden = false;
-
     nextToArea.disabled = false;
-
 }
-
 
 /* ==========================================================
    10. DATE AND TIME UTILITIES
    ========================================================== */
 
 function localDate() {
-
     const parts = new Intl.DateTimeFormat(
-
         'en-GB',
-
         {
             timeZone: 'Asia/Ho_Chi_Minh',
             year: 'numeric',
             month: '2-digit',
             day: '2-digit'
         }
-
     ).formatToParts(new Date());
 
     const get = type =>
         parts.find(part => part.type === type).value;
 
     return `${get('year')}-${get('month')}-${get('day')}`;
-
 }
 
-
 function minutes(value) {
-
     const [hours, mins] =
         String(value).split(':').map(Number);
 
     return hours * 60 + mins;
-
 }
 
-
 function formatMinutes(value) {
-
     const hours = Math.floor(value / 60);
     const mins = value % 60;
 
@@ -844,34 +661,24 @@ function formatMinutes(value) {
         ':' +
         String(mins).padStart(2, '0')
     );
-
 }
 
-
 function formatLocalDate(date) {
-
     const [year, month, day] =
         String(date).split('-');
 
     return `${day}/${month}/${year}`;
-
 }
 
-
 function formatVietnamDateTime(value) {
-
     const date = new Date(value);
 
     if (!Number.isFinite(date.getTime())) {
-
         return 'Không xác định';
-
     }
 
     return new Intl.DateTimeFormat(
-
         'vi-VN',
-
         {
             timeZone: 'Asia/Ho_Chi_Minh',
             day: '2-digit',
@@ -881,14 +688,41 @@ function formatVietnamDateTime(value) {
             minute: '2-digit',
             hourCycle: 'h23'
         }
-
     ).format(date);
-
 }
 
+function alternativeLocalParts(value) {
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
+        throw new Error('Thời gian không hợp lệ.');
+    }
+
+    const parts = new Intl.DateTimeFormat(
+        'en-GB',
+        {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        }
+    ).formatToParts(date);
+
+    const get = type =>
+        parts.find(part => part.type === type).value;
+
+    return {
+        date:
+            `${get('year')}-${get('month')}-${get('day')}`,
+        time:
+            `${get('hour')}:${get('minute')}`
+    };
+}
 
 function updateTimeOptions() {
-
     const previousTime = timeInput.value;
 
     dateInput.min = localDate();
@@ -904,7 +738,6 @@ function updateTimeOptions() {
     }
 
     byId('booking-hours').textContent =
-
         'Giờ hoạt động: ' +
         branch.opening_time.slice(0, 5) +
         '–' +
@@ -920,30 +753,23 @@ function updateTimeOptions() {
     const closingMinutes =
         minutes(branch.closing_time);
 
-    const firstSlot =
-        Math.ceil(
-            openingMinutes / SLOT_INTERVAL_MINUTES
-        ) * SLOT_INTERVAL_MINUTES;
+    const firstSlot = Math.ceil(
+        openingMinutes / SLOT_INTERVAL_MINUTES
+    ) * SLOT_INTERVAL_MINUTES;
 
     for (
         let slot = firstSlot;
         slot + DURATION_MINUTES <= closingMinutes;
         slot += SLOT_INTERVAL_MINUTES
     ) {
-
         const value = formatMinutes(slot);
 
         const startAt =
             `${dateInput.value}T${value}:00+07:00`;
 
         if (Date.parse(startAt) > Date.now()) {
-
-            timeInput.add(
-                new Option(value, value)
-            );
-
+            timeInput.add(new Option(value, value));
         }
-
     }
 
     const hasPreviousTime =
@@ -952,25 +778,20 @@ function updateTimeOptions() {
         );
 
     if (hasPreviousTime) {
-
         timeInput.value = previousTime;
-
     }
-
 }
-
 
 /* ==========================================================
    11. BOOKING CRITERIA
    ========================================================== */
 
 function invalidateAvailability() {
+    clearAlternatives();
 
     if (activeAvailabilityRequest) {
-
         activeAvailabilityRequest.abort();
         activeAvailabilityRequest = null;
-
     }
 
     bookingState.startAt = null;
@@ -983,7 +804,6 @@ function invalidateAvailability() {
     resetSelectedArea();
 
     areaList.replaceChildren();
-
     areaRetryButton.hidden = true;
 
     checkButton.disabled = false;
@@ -994,18 +814,13 @@ function invalidateAvailability() {
         'Nhập thông tin và kiểm tra khả dụng ' +
         'trước khi chọn khu vực.'
     );
-
 }
 
-
 function readBookingCriteria() {
-
     if (!bookingState.branch) {
-
         throw new Error(
             'Vui lòng chọn chi nhánh.'
         );
-
     }
 
     const date = dateInput.value;
@@ -1020,11 +835,9 @@ function readBookingCriteria() {
         !Number.isFinite(Date.parse(start)) ||
         Date.parse(start) <= Date.now()
     ) {
-
         throw new Error(
             'Vui lòng chọn ngày giờ hợp lệ trong tương lai.'
         );
-
     }
 
     if (
@@ -1032,11 +845,9 @@ function readBookingCriteria() {
         party < 1 ||
         party > 8
     ) {
-
         throw new Error(
             'Số lượng khách phải từ 1 đến 8.'
         );
-
     }
 
     const openingMinutes =
@@ -1049,11 +860,9 @@ function readBookingCriteria() {
         minutes(time) < openingMinutes ||
         minutes(time) + DURATION_MINUTES > closingMinutes
     ) {
-
         throw new Error(
             'Khung đặt bàn vượt giờ hoạt động.'
         );
-
     }
 
     return {
@@ -1062,12 +871,9 @@ function readBookingCriteria() {
         party,
         start
     };
-
 }
 
-
 function loadAreas() {
-
     if (!bookingState.branchId) {
         return;
     }
@@ -1082,47 +888,34 @@ function loadAreas() {
         !dateInput.value ||
         dateInput.value < localDate()
     ) {
-
         dateInput.value = localDate();
-
     }
 
     updateTimeOptions();
 
     if (!bookingState.startAt) {
-
         showAreaMessage(
             'Nhập thông tin và kiểm tra khả dụng ' +
             'trước khi chọn khu vực.'
         );
-
     }
-
 }
-
 
 /* ==========================================================
    12. SMART RECOMMENDATION ALGORITHM
    ========================================================== */
 
 function areaRank(type) {
-
     const list =
         OCCASION_PRIORITY[bookingState.occasion] || [];
 
     const rank = list.indexOf(type);
 
-    return rank < 0
-        ? list.length
-        : rank;
-
+    return rank < 0 ? list.length : rank;
 }
 
-
 function rankTables(tables) {
-
     return [...tables].sort((a, b) => {
-
         const rankDifference =
             areaRank(a.area_type) -
             areaRank(b.area_type);
@@ -1138,34 +931,23 @@ function rankTables(tables) {
             Number(b.capacity) - bookingState.partySize;
 
         if (unusedA !== unusedB) {
-
             return unusedA - unusedB;
-
         }
 
         const numberDifference =
             String(a.table_number).localeCompare(
-
                 String(b.table_number),
-
                 'vi',
-
                 { numeric: true }
-
             );
 
         return numberDifference ||
             Number(a.id) - Number(b.id);
-
     });
-
 }
 
-
 function renderCurrentAreas() {
-
     const areas = [...currentAreas].sort((a, b) => {
-
         const tablesA =
             areaAvailability.get(a.id) || [];
 
@@ -1177,9 +959,7 @@ function renderCurrentAreas() {
             Number(tablesA.length > 0);
 
         if (availabilityDifference !== 0) {
-
             return availabilityDifference;
-
         }
 
         const priorityDifference =
@@ -1187,60 +967,44 @@ function renderCurrentAreas() {
             areaRank(b.area_type);
 
         if (priorityDifference !== 0) {
-
             return priorityDifference;
-
         }
 
         const bestA = rankTables(tablesA)[0];
         const bestB = rankTables(tablesB)[0];
 
         if (bestA && bestB) {
-
             const capacityDifference =
                 Number(bestA.capacity) -
                 Number(bestB.capacity);
 
             if (capacityDifference !== 0) {
-
                 return capacityDifference;
-
             }
 
             const tableDifference =
                 String(bestA.table_number).localeCompare(
-
                     String(bestB.table_number),
-
                     'vi',
-
                     { numeric: true }
-
                 );
 
             if (tableDifference !== 0) {
-
                 return tableDifference;
-
             }
-
         }
 
         return Number(a.id) - Number(b.id);
-
     });
 
     renderAreas(areas);
-
 }
-
 
 /* ==========================================================
    13. CHECK AVAILABILITY
    ========================================================== */
 
 async function checkAvailability(preserveArea = false) {
-
     if (
         !bookingState.branchId ||
         bookingState.currentStep !== 2
@@ -1256,29 +1020,20 @@ async function checkAvailability(preserveArea = false) {
     let criteria;
 
     try {
-
         criteria = readBookingCriteria();
-
     } catch (error) {
-
         showBookingMessage(error.message, true);
-
         return;
-
     }
 
     const branchId = bookingState.branchId;
-
     const controller = new AbortController();
 
     activeAvailabilityRequest = controller;
 
     const isCurrentRequest = () =>
-
         activeAvailabilityRequest === controller &&
-
         bookingState.branchId === branchId &&
-
         bookingState.currentStep === 2;
 
     checkButton.disabled = true;
@@ -1288,33 +1043,22 @@ async function checkAvailability(preserveArea = false) {
     );
 
     try {
-
         const [areas, tables] = await Promise.all([
-
             TableFlowAPI.get(
-
                 'customer/areas.php',
-
                 { branch_id: branchId },
-
                 { signal: controller.signal }
-
             ),
 
             TableFlowAPI.get(
-
                 'customer/availability.php',
-
                 {
                     branch_id: branchId,
                     start_at: criteria.start,
                     party_size: criteria.party
                 },
-
                 { signal: controller.signal }
-
             )
-
         ]);
 
         if (!isCurrentRequest()) {
@@ -1325,11 +1069,9 @@ async function checkAvailability(preserveArea = false) {
             !Array.isArray(areas) ||
             !Array.isArray(tables)
         ) {
-
             throw new Error(
                 'Phản hồi dữ liệu không hợp lệ.'
             );
-
         }
 
         bookingState.bookingDate = criteria.date;
@@ -1345,7 +1087,6 @@ async function checkAvailability(preserveArea = false) {
         );
 
         for (const table of tables) {
-
             const validArea =
                 areaAvailability.has(table.area_id);
 
@@ -1355,11 +1096,10 @@ async function checkAvailability(preserveArea = false) {
             const validCapacity =
                 Number(table.capacity) >= criteria.party;
 
-            const validQuietArea =
-                !(
-                    table.area_type === 'quiet' &&
-                    criteria.party > 4
-                );
+            const validQuietArea = !(
+                table.area_type === 'quiet' &&
+                criteria.party > 4
+            );
 
             if (
                 validArea &&
@@ -1367,56 +1107,50 @@ async function checkAvailability(preserveArea = false) {
                 validCapacity &&
                 validQuietArea
             ) {
-
                 areaAvailability
                     .get(table.area_id)
                     .push(table);
-
             }
-
         }
 
         if (
             previousAreaId &&
             areaAvailability.get(previousAreaId)?.length
         ) {
-
             bookingState.areaId = previousAreaId;
-
         }
 
         renderCurrentAreas();
 
-        const total =
-            [...areaAvailability.values()].reduce(
-
-                (count, tables) => count + tables.length,
-
-                0
-
-            );
+        const total = [
+            ...areaAvailability.values()
+        ].reduce(
+            (count, tables) => count + tables.length,
+            0
+        );
 
         showBookingMessage(
             `${total} bàn phù hợp trong chi nhánh.`
         );
 
         if (total > 0) {
-
             showAreaMessage(
                 'Chọn khu vực có bàn phù hợp với nhu cầu của bạn.'
             );
 
-        } else {
+            clearAlternatives();
 
+        } else {
             showAreaMessage(
                 'Không còn bàn phù hợp. ' +
-                'Hãy đổi ngày, giờ, số khách hoặc chi nhánh.'
+                'Hãy tham khảo các phương án thay thế.'
             );
 
+            // Smart Branch Alternatives
+            void loadSmartAlternatives();
         }
 
     } catch (error) {
-
         if (
             controller.signal.aborted ||
             !isCurrentRequest()
@@ -1437,25 +1171,496 @@ async function checkAvailability(preserveArea = false) {
         areaRetryButton.hidden = false;
 
     } finally {
-
         if (activeAvailabilityRequest === controller) {
-
             activeAvailabilityRequest = null;
             checkButton.disabled = false;
-
         }
-
     }
-
 }
 
+/* ==========================================================
+   14. SMART BRANCH ALTERNATIVES
+   ========================================================== */
+
+function clearAlternatives() {
+    if (activeAlternativesRequest) {
+        activeAlternativesRequest.abort();
+        activeAlternativesRequest = null;
+    }
+
+    if (!alternativesSection) {
+        return;
+    }
+
+    alternativesSection.hidden = true;
+    alternativesList.replaceChildren();
+    alternativesMessage.textContent = '';
+    alternativesRetry.hidden = true;
+    alternativesRetry.onclick = null;
+}
+
+function alternativeContextMatches(context) {
+    return (
+        bookingState.currentStep === 2 &&
+        Number(bookingState.branchId) ===
+            Number(context.branchId) &&
+        bookingState.startAt === context.startAt &&
+        dateInput.value === context.date &&
+        timeInput.value === context.time &&
+        Number(partyInput.value) ===
+            Number(context.partySize)
+    );
+}
+
+async function loadSmartAlternatives(areaType = null) {
+    clearAlternatives();
+
+    if (
+        !alternativesSection ||
+        !bookingState.branchId ||
+        !bookingState.startAt ||
+        bookingState.currentStep !== 2
+    ) {
+        return;
+    }
+
+    const context = {
+        branchId: bookingState.branchId,
+        city: bookingState.branch.city,
+        date: dateInput.value,
+        time: timeInput.value,
+        startAt: bookingState.startAt,
+        partySize: bookingState.partySize,
+        areaType
+    };
+
+    const controller = new AbortController();
+
+    activeAlternativesRequest = controller;
+
+    alternativesSection.hidden = false;
+
+    alternativesMessage.textContent =
+        'Đang tìm phương án đặt bàn thay thế...';
+
+    try {
+        const query = {
+            branch_id: context.branchId,
+            start_at: context.startAt,
+            party_size: context.partySize
+        };
+
+        if (areaType !== null) {
+            query.area_type = areaType;
+        }
+
+        const data = await TableFlowAPI.get(
+            'customer/alternatives.php',
+            query,
+            {
+                signal: controller.signal,
+                timeout: 15000
+            }
+        );
+
+        if (
+            activeAlternativesRequest !== controller ||
+            !alternativeContextMatches(context)
+        ) {
+            return;
+        }
+
+        if (!Array.isArray(data)) {
+            throw new Error(
+                'Dữ liệu gợi ý không hợp lệ.'
+            );
+        }
+
+        const validData = data.filter(item =>
+            item &&
+            Number.isSafeInteger(Number(item.branch_id)) &&
+            Number(item.branch_id) > 0 &&
+            typeof item.branch_name === 'string' &&
+            item.city === context.city &&
+            Number.isInteger(Number(item.available_count)) &&
+            Number(item.available_count) > 0 &&
+            Number.isFinite(Date.parse(item.start_at)) &&
+            Number.isFinite(Date.parse(item.end_at)) &&
+            Date.parse(item.start_at) > Date.now() &&
+            Date.parse(item.end_at) >
+                Date.parse(item.start_at)
+        );
+
+        if (validData.length === 0) {
+            alternativesMessage.textContent =
+                'Hiện không tìm thấy phương án phù hợp. ' +
+                'Vui lòng đổi ngày hoặc điều kiện đặt bàn.';
+
+            return;
+        }
+
+        alternativesMessage.textContent =
+            `Tìm thấy ${validData.length} phương án thay thế.`;
+
+        renderSmartAlternatives(validData, context);
+
+    } catch (error) {
+        if (
+            controller.signal.aborted ||
+            activeAlternativesRequest !== controller ||
+            !alternativeContextMatches(context)
+        ) {
+            return;
+        }
+
+        alternativesMessage.textContent =
+            bookingError(error);
+
+        alternativesRetry.hidden = false;
+
+        alternativesRetry.onclick = () => {
+            void loadSmartAlternatives(areaType);
+        };
+
+    } finally {
+        if (activeAlternativesRequest === controller) {
+            activeAlternativesRequest = null;
+        }
+    }
+}
+
+function renderSmartAlternatives(data, context) {
+    alternativesList.replaceChildren();
+
+    const otherBranches = data.filter(item =>
+        Number(item.branch_id) !== Number(context.branchId)
+    );
+
+    const otherTimes = data.filter(item =>
+        Number(item.branch_id) === Number(context.branchId)
+    );
+
+    const groups = [
+        {
+            title: 'Chi nhánh thay thế',
+            items: otherBranches
+        },
+        {
+            title: 'Khung giờ thay thế tại chi nhánh hiện tại',
+            items: otherTimes
+        }
+    ];
+
+    groups.forEach(group => {
+        if (!group.items.length) {
+            return;
+        }
+
+        const heading = createTextElement(
+            'h4',
+            group.title,
+            'alternatives-group-title'
+        );
+
+        alternativesList.appendChild(heading);
+
+        group.items.forEach(item => {
+            const isDifferentBranch =
+                Number(item.branch_id) !==
+                Number(context.branchId);
+
+            const start = alternativeLocalParts(
+                item.start_at
+            );
+
+            const end = alternativeLocalParts(
+                item.end_at
+            );
+
+            const card =
+                document.createElement('article');
+
+            card.className = 'alternative-card';
+
+            const type = createTextElement(
+                'span',
+                isDifferentBranch
+                    ? 'Đổi chi nhánh'
+                    : 'Đổi khung giờ',
+                'alternative-type'
+            );
+
+            const title = createTextElement(
+                'h4',
+                item.branch_name
+            );
+
+            const city = createTextElement(
+                'p',
+                item.city
+            );
+
+            const date = createTextElement(
+                'p',
+                `Ngày: ${formatLocalDate(start.date)}`
+            );
+
+            const time = createTextElement(
+                'p',
+                `Giờ: ${start.time}–${end.time}`
+            );
+
+            const count = createTextElement(
+                'p',
+                `${item.available_count} bàn phù hợp`,
+                'alternative-count'
+            );
+
+            const button = createTextElement(
+                'button',
+                isDifferentBranch
+                    ? 'Chọn chi nhánh này'
+                    : 'Chọn khung giờ này',
+                'tf-btn alternative-button'
+            );
+
+            button.type = 'button';
+
+            button.addEventListener('click', () => {
+                void applySmartAlternative(
+                    item,
+                    context
+                );
+            });
+
+            card.append(
+                type,
+                title,
+                city,
+                date,
+                time,
+                count,
+                button
+            );
+
+            alternativesList.appendChild(card);
+        });
+    });
+}
+
+async function applySmartAlternative(item, context) {
+    if (
+        !alternativeContextMatches(context) ||
+        bookingState.isSubmitting ||
+        bookingState.submissionUnknown
+    ) {
+        clearAlternatives();
+        return;
+    }
+
+    if (activeAlternativesRequest) {
+        activeAlternativesRequest.abort();
+    }
+
+    const controller = new AbortController();
+
+    activeAlternativesRequest = controller;
+
+    const buttons = alternativesList.querySelectorAll(
+        '.alternative-button'
+    );
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    alternativesMessage.textContent =
+        'Đang áp dụng phương án đã chọn...';
+
+    try {
+        const localStart = alternativeLocalParts(
+            item.start_at
+        );
+
+        const party = partyInput.value;
+        const occasion = occasionInput.value;
+
+        const contact = {
+            customerName: bookingState.customerName,
+            phone: bookingState.phone,
+            note: bookingState.note
+        };
+
+        const isDifferentBranch =
+            Number(item.branch_id) !==
+            Number(bookingState.branchId);
+
+        let targetBranch = bookingState.branch;
+        let branches = null;
+
+        if (isDifferentBranch) {
+            branches = await TableFlowAPI.get(
+                'customer/branches.php',
+                { city: item.city },
+                {
+                    signal: controller.signal
+                }
+            );
+
+            if (
+                activeAlternativesRequest !== controller ||
+                !alternativeContextMatches(context)
+            ) {
+                return;
+            }
+
+            if (!Array.isArray(branches)) {
+                throw new Error(
+                    'Dữ liệu chi nhánh không hợp lệ.'
+                );
+            }
+
+            targetBranch = branches.find(candidate =>
+                Number(candidate.id) ===
+                Number(item.branch_id)
+            );
+
+            if (!targetBranch) {
+                throw new Error(
+                    'Chi nhánh không còn khả dụng.'
+                );
+            }
+        }
+
+        // Validate the suggested time before changing state.
+        const targetMinutes = minutes(localStart.time);
+
+        if (
+            Date.parse(item.start_at) <= Date.now() ||
+            targetMinutes < minutes(targetBranch.opening_time) ||
+            targetMinutes + DURATION_MINUTES >
+                minutes(targetBranch.closing_time) ||
+            targetMinutes % SLOT_INTERVAL_MINUTES !== 0
+        ) {
+            throw new Error(
+                'Khung giờ này không còn hợp lệ. ' +
+                'Vui lòng kiểm tra lại.'
+            );
+        }
+
+        if (
+            activeAlternativesRequest !== controller ||
+            !alternativeContextMatches(context)
+        ) {
+            return;
+        }
+
+        // Release the completed request before resetting state.
+        activeAlternativesRequest = null;
+
+        if (isDifferentBranch) {
+            renderBranches(branches);
+
+            const card = [
+                ...branchList.querySelectorAll('.branch-card')
+            ].find(element =>
+                Number(element.dataset.branchId) ===
+                Number(targetBranch.id)
+            );
+
+            const button = card?.querySelector(
+                '.branch-button'
+            );
+
+            if (!card || !button) {
+                throw new Error(
+                    'Không thể chọn chi nhánh thay thế.'
+                );
+            }
+
+            selectBranch(targetBranch, card, button);
+        }
+
+        invalidateAvailability();
+
+        dateInput.value = localStart.date;
+        partyInput.value = party;
+        occasionInput.value = occasion;
+
+        bookingState.occasion = occasion;
+
+        bookingState.customerName = contact.customerName;
+        bookingState.phone = contact.phone;
+        bookingState.note = contact.note;
+
+        loadAreas();
+        updateTimeOptions();
+
+        const timeExists =
+            [...timeInput.options].some(
+                option =>
+                    option.value === localStart.time
+            );
+
+        if (!timeExists) {
+            showBookingMessage(
+                'Khung giờ không còn khả dụng. ' +
+                'Vui lòng chọn giờ khác.',
+                true
+            );
+
+            return;
+        }
+
+        timeInput.value = localStart.time;
+
+        showStep(2);
+
+        // Suggestions are not table reservations.
+        // Always fetch fresh availability.
+        await checkAvailability();
+
+    } catch (error) {
+        if (controller.signal.aborted) {
+            return;
+        }
+
+        if (
+            activeAlternativesRequest !== controller &&
+            activeAlternativesRequest !== null
+        ) {
+            return;
+        }
+
+        if (alternativeContextMatches(context)) {
+            alternativesSection.hidden = false;
+
+            alternativesMessage.textContent =
+                bookingError(error);
+
+            buttons.forEach(button => {
+                button.disabled = false;
+            });
+
+        } else {
+            showBookingMessage(
+                bookingError(error),
+                true
+            );
+        }
+
+    } finally {
+        if (activeAlternativesRequest === controller) {
+            activeAlternativesRequest = null;
+        }
+    }
+}
 
 /* ==========================================================
-   14. EXPLORE SPACE
+   15. EXPLORE SPACE
    ========================================================== */
 
 const areaTypes = {
-
     outdoor: {
         title: 'Outdoor',
         label: 'Không gian ngoài trời',
@@ -1479,32 +1684,28 @@ const areaTypes = {
         label: 'Không gian yên tĩnh',
         className: 'area-quiet'
     }
-
 };
 
-
 function renderAreas(areas) {
-
     areaList.replaceChildren();
 
     areas.forEach(area => {
-
         const config = areaTypes[area.area_type] || {
-
             title: 'Restaurant',
             label: 'Không gian nhà hàng',
             className: 'area-default'
-
         };
 
         const suitableTables =
             areaAvailability.get(area.id) || [];
 
-        const card = document.createElement('article');
+        const card =
+            document.createElement('article');
 
         card.className = 'area-card';
 
-        const visual = document.createElement('div');
+        const visual =
+            document.createElement('div');
 
         visual.className =
             `area-visual ${config.className}`;
@@ -1513,7 +1714,8 @@ function renderAreas(areas) {
             createTextElement('span', config.title)
         );
 
-        const content = document.createElement('div');
+        const content =
+            document.createElement('div');
 
         content.className = 'area-content';
 
@@ -1523,33 +1725,24 @@ function renderAreas(areas) {
         );
 
         const description = createTextElement(
-
             'p',
-
             area.description || config.label,
-
             'area-description'
-
         );
 
-        const statistics = document.createElement('div');
+        const statistics =
+            document.createElement('div');
 
         statistics.className = 'area-statistics';
 
         const count = createTextElement(
-
             'span',
-
             `${suitableTables.length}/${area.table_count} bàn phù hợp`
-
         );
 
         const capacity = createTextElement(
-
             'span',
-
             `Tối đa ${area.max_capacity} khách/bàn`
-
         );
 
         statistics.append(count, capacity);
@@ -1561,33 +1754,21 @@ function renderAreas(areas) {
         );
 
         if (Number(area.vip_rate) > 0) {
-
             content.appendChild(
-
                 createTextElement(
-
                     'p',
-
                     `Phụ phí VIP: ${area.vip_rate}%`,
-
                     'vip-notice'
-
                 )
-
             );
-
         }
 
         const button = createTextElement(
-
             'button',
-
             suitableTables.length
                 ? 'Chọn khu vực'
                 : 'Không có bàn phù hợp',
-
             'tf-btn area-button'
-
         );
 
         button.type = 'button';
@@ -1596,20 +1777,39 @@ function renderAreas(areas) {
             !bookingState.startAt ||
             suitableTables.length === 0;
 
-        button.setAttribute(
-            'aria-pressed',
-            'false'
-        );
+        button.setAttribute('aria-pressed', 'false');
 
-        button.addEventListener(
-
-            'click',
-
-            () => selectArea(area, card, button)
-
-        );
+        button.addEventListener('click', () => {
+            selectArea(area, card, button);
+        });
 
         content.appendChild(button);
+
+        // Find alternatives for a specific area type.
+        if (
+            bookingState.startAt &&
+            suitableTables.length === 0 &&
+            Object.hasOwn(areaTypes, area.area_type)
+        ) {
+            const alternativeButton = createTextElement(
+                'button',
+                'Tìm phương án thay thế',
+                'tf-btn tf-btn--outline area-alternative-button'
+            );
+
+            alternativeButton.type = 'button';
+
+            alternativeButton.addEventListener('click', () => {
+                void loadSmartAlternatives(area.area_type);
+
+                alternativesSection?.scrollIntoView({
+                    behavior: 'auto',
+                    block: 'start'
+                });
+            });
+
+            content.appendChild(alternativeButton);
+        }
 
         card.append(visual, content);
 
@@ -1619,18 +1819,12 @@ function renderAreas(areas) {
             bookingState.areaId === area.id &&
             !button.disabled
         ) {
-
             selectArea(area, card, button);
-
         }
-
     });
-
 }
 
-
 function selectArea(area, card, button) {
-
     const suitableTables =
         areaAvailability.get(area.id) || [];
 
@@ -1641,10 +1835,10 @@ function selectArea(area, card, button) {
         return;
     }
 
+    clearAlternatives();
+
     if (bookingState.areaId !== area.id) {
-
         resetSelectedTable();
-
     }
 
     bookingState.areaId = area.id;
@@ -1652,72 +1846,52 @@ function selectArea(area, card, button) {
 
     document.querySelectorAll('.area-card')
         .forEach(item => {
-
             item.classList.remove('selected');
-
         });
 
     document.querySelectorAll('.area-button')
         .forEach(item => {
-
             item.textContent = item.disabled
                 ? 'Không có bàn phù hợp'
                 : 'Chọn khu vực';
 
-            item.setAttribute(
-                'aria-pressed',
-                'false'
-            );
-
+            item.setAttribute('aria-pressed', 'false');
         });
 
     card.classList.add('selected');
 
     button.textContent = 'Đã chọn';
+    button.setAttribute('aria-pressed', 'true');
 
-    button.setAttribute(
-        'aria-pressed',
-        'true'
-    );
-
-    selectedAreaName.textContent =
-        area.name;
+    selectedAreaName.textContent = area.name;
 
     selectedAreaDescription.textContent =
         area.description || '';
 
     selectedAreaCapacity.textContent =
-
         `${suitableTables.length}/${area.table_count} bàn phù hợp — ` +
         `Tối đa ${area.max_capacity} khách/bàn`;
 
     if (Number(area.vip_rate) > 0) {
-
         selectedAreaVip.textContent =
             `Khu vực VIP áp dụng phụ phí ${area.vip_rate}%.`;
 
         selectedAreaVip.hidden = false;
 
     } else {
-
         selectedAreaVip.textContent = '';
         selectedAreaVip.hidden = true;
-
     }
 
     selectedAreaSection.hidden = false;
-
     nextToTable.disabled = false;
-
 }
 
-
 /* ==========================================================
-   15. TABLE STATUS CONFIGURATION
+   16. TABLE STATUS CONFIGURATION
    ========================================================== */
 
 const tableStatusConfig = {
-
     available: {
         label: 'Bàn trống',
         className: 'available'
@@ -1742,32 +1916,24 @@ const tableStatusConfig = {
         label: 'Ngừng phục vụ',
         className: 'out-of-service'
     }
-
 };
 
-
 function getTableStatus(status) {
-
     if (Object.hasOwn(tableStatusConfig, status)) {
-
         return tableStatusConfig[status];
-
     }
 
     return {
         label: 'Không xác định',
         className: 'out-of-service'
     };
-
 }
 
-
 /* ==========================================================
-   16. SMART TABLE - LOAD TABLES
+   17. SMART TABLE - LOAD TABLES
    ========================================================== */
 
 async function loadTables() {
-
     if (
         !bookingState.branchId ||
         !bookingState.areaId ||
@@ -1793,53 +1959,36 @@ async function loadTables() {
     );
 
     const isCurrentRequest = () =>
-
         activeTableRequest === controller &&
-
         bookingState.branchId === branchId &&
-
         bookingState.areaId === areaId &&
-
         bookingState.startAt === startAt &&
-
         bookingState.partySize === partySize &&
-
         bookingState.currentStep === 3;
 
     try {
-
         const [tables, availableTables] =
             await Promise.all([
-
                 TableFlowAPI.get(
-
                     'customer/tables.php',
-
                     {
                         branch_id: branchId,
                         area_id: areaId,
                         start_at: startAt
                     },
-
                     { signal: controller.signal }
-
                 ),
 
                 TableFlowAPI.get(
-
                     'customer/availability.php',
-
                     {
                         branch_id: branchId,
                         area_id: areaId,
                         start_at: startAt,
                         party_size: partySize
                     },
-
                     { signal: controller.signal }
-
                 )
-
             ]);
 
         if (!isCurrentRequest()) {
@@ -1850,77 +1999,55 @@ async function loadTables() {
             !Array.isArray(tables) ||
             !Array.isArray(availableTables)
         ) {
-
             throw new Error(
                 'Dữ liệu bàn không hợp lệ.'
             );
-
         }
 
         currentTables = tables;
 
         if (tables.length === 0) {
-
             showTableMessage(
                 'Khu vực này chưa có bàn.'
             );
-
             return;
-
         }
 
         const apiAvailableIds = new Set(
-
             availableTables.map(table => table.id)
-
         );
 
-        const suitableTables = tables.filter(
-
-            table =>
-
-                apiAvailableIds.has(table.id) &&
-
-                table.display_status === 'available' &&
-
-                Number(table.capacity) >= partySize &&
-
-                !(
-                    table.area_type === 'quiet' &&
-                    partySize > 4
-                )
-
+        const suitableTables = tables.filter(table =>
+            apiAvailableIds.has(table.id) &&
+            table.display_status === 'available' &&
+            Number(table.capacity) >= partySize &&
+            !(
+                table.area_type === 'quiet' &&
+                partySize > 4
+            )
         );
 
         availableIds = new Set(
-
             suitableTables.map(table => table.id)
-
         );
 
         updateRecommendation(suitableTables);
-
         renderTableMap(tables);
-
         updateTableStatistics(tables);
 
         if (suitableTables.length > 0) {
-
             showTableMessage(
                 `Tìm thấy ${suitableTables.length}/${tables.length} bàn phù hợp.`
             );
 
         } else {
-
             showTableMessage(
                 'Khu vực không còn bàn phù hợp. ' +
-                'Hãy quay lại để chọn khu vực khác.'
+                'Hãy quay lại để chọn khu vực hoặc phương án khác.'
             );
-
         }
 
     } catch (error) {
-
         if (
             controller.signal.aborted ||
             !isCurrentRequest()
@@ -1929,14 +2056,12 @@ async function loadTables() {
         }
 
         currentTables = [];
-
         availableIds = new Set();
-
         recommendedTable = null;
 
         tableMap.replaceChildren();
-
         tableMap.hidden = true;
+
         tableStatistics.hidden = true;
         tableDetail.hidden = true;
 
@@ -1953,118 +2078,75 @@ async function loadTables() {
         tableRetryButton.hidden = false;
 
     } finally {
-
         if (activeTableRequest === controller) {
-
             activeTableRequest = null;
-
         }
-
     }
-
 }
 
-
 function updateRecommendation(tables) {
-
     const rankedTables = rankTables(tables);
 
     recommendedTable = rankedTables[0] || null;
 
     if (!recommendedTable) {
-
         recommendation.hidden = true;
-
         byId('recommendation-text').textContent = '';
-
         return;
-
     }
 
     const unusedSeats =
-
         Number(recommendedTable.capacity) -
-
         bookingState.partySize;
 
     const reason = unusedSeats === 0
-
         ? 'Vừa đủ số lượng khách'
-
         : `Dư ${unusedSeats} ghế`;
 
     byId('recommendation-text').textContent =
-
         `${recommendedTable.table_number} — ` +
-
         `${recommendedTable.capacity} ghế. ` +
-
         `${reason}.`;
 
     recommendation.hidden = false;
-
 }
 
-
 /* ==========================================================
-   17. TABLE MAP - RENDER TABLES
+   18. TABLE MAP - RENDER TABLES
    ========================================================== */
 
 function renderTableMap(tables) {
-
     tableMap.replaceChildren();
 
     const clamp = value =>
         Math.min(86, Math.max(14, value));
 
     const positions = tables.map(table => ({
-
         x: clamp(Number(table.position_x)),
-
         y: clamp(Number(table.position_y))
-
     }));
 
     const validLayout = tables.every(table =>
-
         table.position_x !== null &&
-
         table.position_x !== undefined &&
-
         table.position_y !== null &&
-
         table.position_y !== undefined &&
-
         table.position_x !== '' &&
-
         table.position_y !== '' &&
-
         Number.isFinite(Number(table.position_x)) &&
-
         Number.isFinite(Number(table.position_y)) &&
-
         Number(table.position_x) >= 0 &&
-
         Number(table.position_x) <= 100 &&
-
         Number(table.position_y) >= 0 &&
-
         Number(table.position_y) <= 100
-
     );
 
     const sufficientSpacing = positions.every(
-
         (position, index) =>
-
             positions.slice(index + 1).every(other =>
-
                 Math.abs(position.x - other.x) >= 28 ||
-
                 Math.abs(position.y - other.y) >= 28
-
             )
-
     );
 
     const useCoordinates =
@@ -2076,14 +2158,14 @@ function renderTableMap(tables) {
     );
 
     tables.forEach((table, index) => {
-
         const status =
             getTableStatus(table.display_status);
 
         const selectable =
             availableIds.has(table.id);
 
-        const node = document.createElement('button');
+        const node =
+            document.createElement('button');
 
         node.type = 'button';
 
@@ -2096,37 +2178,27 @@ function renderTableMap(tables) {
             !selectable &&
             table.display_status === 'available'
         ) {
-
             node.classList.add('not-eligible');
-
         }
 
         if (recommendedTable?.id === table.id) {
-
             node.classList.add('recommended-table');
-
         }
 
         if (Number(table.capacity) === 2) {
-
             node.classList.add('round-table');
-
         }
 
         if (useCoordinates) {
-
             node.style.left =
                 `${positions[index].x}%`;
 
             node.style.top =
                 `${positions[index].y}%`;
-
         }
 
         node.setAttribute(
-
             'aria-label',
-
             `${table.table_number}, ` +
             `${table.capacity} khách, ` +
             status.label +
@@ -2135,58 +2207,41 @@ function renderTableMap(tables) {
                     ? ', có thể chọn'
                     : ', không thể chọn'
             )
-
         );
 
-        node.setAttribute(
-            'aria-pressed',
-            'false'
-        );
+        node.setAttribute('aria-pressed', 'false');
 
         const number = createTextElement(
-
             'strong',
-
             table.table_number,
-
             'table-number'
-
         );
 
         const capacity = createTextElement(
-
             'span',
-
             `${table.capacity} khách`,
-
             'table-capacity'
-
         );
 
-        const statusText = document.createElement('span');
+        const statusText =
+            document.createElement('span');
 
         statusText.className = 'table-status';
 
         if (selectable) {
-
             statusText.textContent = 'Phù hợp';
 
         } else if (
             table.display_status === 'available'
         ) {
-
             statusText.textContent =
-
-                Number(table.capacity) < bookingState.partySize
-
+                Number(table.capacity) <
+                    bookingState.partySize
                     ? 'Không đủ chỗ'
-
                     : 'Không phù hợp';
 
         } else {
-
             statusText.textContent = status.label;
-
         }
 
         node.append(
@@ -2196,61 +2251,47 @@ function renderTableMap(tables) {
         );
 
         node.addEventListener('click', () => {
-
             showTableDetail(table, node);
-
             selectTable(table);
-
         });
 
         tableMap.appendChild(node);
-
     });
 
     tableMap.hidden = false;
-
 }
 
-
 /* ==========================================================
-   18. TABLE STATISTICS
+   19. TABLE STATISTICS
    ========================================================== */
 
 function updateTableStatistics(tables) {
-
     const total = tables.length;
 
     const available = tables.filter(
-
         table => availableIds.has(table.id)
-
     ).length;
 
     totalTableCount.textContent = total;
-
     availableTableCount.textContent = available;
 
-    unavailableTableCount.textContent = total - available;
+    unavailableTableCount.textContent =
+        total - available;
 
     tableStatistics.hidden = false;
-
 }
 
-
 /* ==========================================================
-   19. TABLE DETAILS AND SELECTION
+   20. TABLE DETAILS AND SELECTION
    ========================================================== */
 
 function showTableDetail(table, node) {
-
     const status =
         getTableStatus(table.display_status);
 
     tableMap.querySelectorAll('.table-node')
         .forEach(item => {
-
             item.classList.remove('highlighted');
-
         });
 
     node.classList.add('highlighted');
@@ -2265,44 +2306,36 @@ function showTableDetail(table, node) {
         `Trạng thái: ${status.label}`;
 
     if (!availableIds.has(table.id)) {
-
-        if (Number(table.capacity) < bookingState.partySize) {
-
+        if (
+            Number(table.capacity) <
+            bookingState.partySize
+        ) {
             detailTableStatus.textContent +=
                 ' — Không đủ chỗ cho số khách đã chọn.';
 
         } else {
-
             detailTableStatus.textContent +=
                 ' — Không thể chọn cho yêu cầu này.';
-
         }
-
     }
 
     const vipRate = Number(table.vip_rate);
 
     if (vipRate > 0) {
-
         detailTableVip.textContent =
             `Phụ phí VIP: ${vipRate}%`;
 
         detailTableVip.hidden = false;
 
     } else {
-
         detailTableVip.textContent = '';
         detailTableVip.hidden = true;
-
     }
 
     tableDetail.hidden = false;
-
 }
 
-
 function selectTable(table) {
-
     if (
         bookingState.currentStep !== 3 ||
         !availableIds.has(table.id)
@@ -2312,16 +2345,12 @@ function selectTable(table) {
 
     bookingState.tableId = table.id;
     bookingState.table = table;
-
     bookingState.needsTableRefresh = false;
 
     tableMap.querySelectorAll('.table-node')
         .forEach(node => {
-
             const selected =
-
                 Number(node.dataset.tableId) ===
-
                 Number(table.id);
 
             node.classList.toggle(
@@ -2333,55 +2362,36 @@ function selectTable(table) {
                 'aria-pressed',
                 String(selected)
             );
-
         });
 
     selectedTableSummary.textContent =
-
         `Bàn đã chọn: ${table.table_number} — ` +
-
         `${bookingState.partySize} khách / ` +
-
         `${table.capacity} ghế`;
 
     selectedTableSummary.hidden = false;
-
     nextToConfirm.disabled = false;
-
 }
 
-
 /* ==========================================================
-   20. BOOKING CONFIRMATION - RB11
+   21. BOOKING CONFIRMATION
    ========================================================== */
 
 function bookingContext() {
-
     const endTime = formatMinutes(
-
         minutes(bookingState.bookingTime) +
-
         DURATION_MINUTES
-
     );
 
     return (
-
         `${formatLocalDate(bookingState.bookingDate)} · ` +
-
         `${bookingState.bookingTime}–${endTime} · ` +
-
         `${bookingState.partySize} khách ` +
-
         '(giờ Việt Nam)'
-
     );
-
 }
 
-
 function appendSummaryRow(container, label, value) {
-
     const row = document.createElement('div');
 
     row.className = 'summary-row';
@@ -2398,106 +2408,66 @@ function appendSummaryRow(container, label, value) {
         'summary-value'
     );
 
-    row.append(
-        labelElement,
-        valueElement
-    );
+    row.append(labelElement, valueElement);
 
     container.appendChild(row);
-
 }
 
-
 function renderConfirmation() {
-
     const summary = byId('confirmation-summary');
 
     summary.replaceChildren();
 
     summary.appendChild(
-
-        createTextElement(
-            'h3',
-            'Thông tin đặt bàn'
-        )
-
+        createTextElement('h3', 'Thông tin đặt bàn')
     );
 
     const endTime = formatMinutes(
-
         minutes(bookingState.bookingTime) +
-
         DURATION_MINUTES
-
     );
 
     const items = [
-
-        [
-            'Chi nhánh',
-            bookingState.branch.name
-        ],
-
-        [
-            'Địa phương',
-            bookingState.branch.city
-        ],
-
-        [
-            'Không gian',
-            bookingState.area.name
-        ],
-
-        [
-            'Mã bàn',
-            bookingState.table.table_number
-        ],
-
+        ['Chi nhánh', bookingState.branch.name],
+        ['Địa phương', bookingState.branch.city],
+        ['Không gian', bookingState.area.name],
+        ['Mã bàn', bookingState.table.table_number],
         [
             'Ngày đặt',
             formatLocalDate(bookingState.bookingDate)
         ],
-
         [
             'Khung giờ',
             `${bookingState.bookingTime}–${endTime}`
         ],
-
         [
             'Số khách',
             `${bookingState.partySize} khách`
         ],
-
         [
             'Sức chứa',
             `${bookingState.table.capacity} ghế`
         ],
-
         [
             'Dịp sử dụng',
             OCCASION_LABELS[bookingState.occasion] ||
-            'Thông thường'
+                'Thông thường'
         ],
-
         [
             'Phụ phí VIP',
             `${bookingState.table.vip_rate}%`
         ]
-
     ];
 
     items.forEach(([label, value]) => {
-
         appendSummaryRow(
             summary,
             label,
             value
         );
-
     });
 
     reservationConfirmation.hidden = false;
-
     reservationSuccess.hidden = true;
 
     customerNameInput.value =
@@ -2512,22 +2482,17 @@ function renderConfirmation() {
     bookingState.needsTableRefresh = false;
 
     clearReservationErrors();
-
     showReservationMessage('');
 
     updateNoteCounter();
-
     updateSubmissionControls();
-
 }
 
-
 /* ==========================================================
-   21. CUSTOMER INFORMATION VALIDATION
+   22. CUSTOMER INFORMATION VALIDATION
    ========================================================== */
 
 const RESERVATION_FIELD_MAP = {
-
     customer_name: {
         input: customerNameInput,
         error: byId('customer-name-error')
@@ -2542,14 +2507,10 @@ const RESERVATION_FIELD_MAP = {
         input: customerNoteInput,
         error: byId('customer-note-error')
     }
-
 };
 
-
 function showReservationMessage(message, type = 'info') {
-
     reservationMessage.textContent = message;
-
     reservationMessage.hidden = !message;
 
     reservationMessage.classList.remove(
@@ -2559,18 +2520,13 @@ function showReservationMessage(message, type = 'info') {
     );
 
     if (message) {
-
         reservationMessage.classList.add(
             `is-${type}`
         );
-
     }
-
 }
 
-
 function setReservationFieldError(field, message) {
-
     const config = RESERVATION_FIELD_MAP[field];
 
     if (!config) {
@@ -2578,62 +2534,42 @@ function setReservationFieldError(field, message) {
     }
 
     config.error.textContent = message;
-
     config.error.hidden = !message;
 
     if (message) {
-
         config.input.setAttribute(
             'aria-invalid',
             'true'
         );
 
     } else {
-
         config.input.removeAttribute(
             'aria-invalid'
         );
-
     }
-
 }
-
 
 function clearReservationErrors() {
-
     Object.keys(RESERVATION_FIELD_MAP)
         .forEach(field => {
-
             setReservationFieldError(field, '');
-
         });
-
 }
 
-
 function updateNoteCounter() {
-
     const length = customerNoteInput.value.length;
 
     customerNoteCount.textContent =
         `${length}/500`;
-
 }
-
 
 function normalizePhone(phone) {
-
     return String(phone)
-
         .trim()
-
         .replace(/[\s().-]+/gu, '');
-
 }
 
-
 function validateCustomerInformation() {
-
     clearReservationErrors();
 
     const customerName =
@@ -2648,55 +2584,42 @@ function validateCustomerInformation() {
     const errors = {};
 
     if (!customerName) {
-
         errors.customer_name =
             'Vui lòng nhập họ và tên.';
 
-    } else if (Array.from(customerName).length > 120) {
-
+    } else if (
+        Array.from(customerName).length > 120
+    ) {
         errors.customer_name =
             'Họ và tên không được vượt quá 120 ký tự.';
-
     }
 
-    // Match the backend phone validation rule.
-
     if (!/^\+?[0-9]{8,15}$/.test(phone)) {
-
         errors.phone =
             'Số điện thoại phải có từ 8 đến 15 chữ số.';
-
     }
 
     if (Array.from(note).length > 500) {
-
         errors.note =
             'Ghi chú không được vượt quá 500 ký tự.';
-
     }
 
     Object.entries(errors).forEach(([field, message]) => {
-
         setReservationFieldError(field, message);
-
     });
 
     if (Object.keys(errors).length > 0) {
-
         showReservationMessage(
-
             'Vui lòng kiểm tra lại thông tin liên hệ.',
-
             'error'
-
         );
 
         const firstField = Object.keys(errors)[0];
 
-        RESERVATION_FIELD_MAP[firstField].input.focus();
+        RESERVATION_FIELD_MAP[firstField]
+            .input.focus();
 
         return null;
-
     }
 
     bookingState.customerName = customerName;
@@ -2708,120 +2631,82 @@ function validateCustomerInformation() {
         phone,
         note
     };
-
 }
 
-
 /* ==========================================================
-   22. RESERVATION SUBMISSION STATE
+   23. RESERVATION SUBMISSION STATE
    ========================================================== */
 
 function updateSubmissionControls() {
-
     const blocked =
-
         bookingState.isSubmitting ||
-
         bookingState.submissionUnknown ||
-
         bookingState.needsTableRefresh ||
-
         Boolean(bookingState.reservation);
 
     reservationFields.disabled =
-
         bookingState.isSubmitting ||
-
         bookingState.submissionUnknown ||
-
         Boolean(bookingState.reservation);
 
     submitReservationButton.disabled = blocked;
 
     backToTable.disabled =
-
         bookingState.isSubmitting ||
-
         bookingState.submissionUnknown ||
-
         Boolean(bookingState.reservation);
 
     reservationSpinner.hidden =
         !bookingState.isSubmitting;
 
     reservationForm.setAttribute(
-
         'aria-busy',
-
         String(bookingState.isSubmitting)
-
     );
 
     if (bookingState.isSubmitting) {
-
         reservationSubmitText.textContent =
             'Đang gửi yêu cầu...';
 
     } else if (bookingState.submissionUnknown) {
-
         reservationSubmitText.textContent =
             'Chưa xác định kết quả';
 
     } else if (bookingState.needsTableRefresh) {
-
         reservationSubmitText.textContent =
             'Vui lòng chọn lại bàn';
 
     } else {
-
         reservationSubmitText.textContent =
             'Xác nhận đặt bàn';
-
     }
-
 }
 
-
 function setSubmitting(isSubmitting) {
-
     bookingState.isSubmitting = isSubmitting;
 
     updateSubmissionControls();
-
 }
 
-
 /* ==========================================================
-   23. AJAX RESERVATION SUBMISSION - RB12
+   24. AJAX RESERVATION SUBMISSION
    ========================================================== */
 
 async function submitReservation(event) {
-
     event.preventDefault();
 
-    // Prevent duplicate requests.
-
     if (
-
         bookingState.isSubmitting ||
-
         bookingState.submissionUnknown ||
-
         bookingState.needsTableRefresh ||
-
         bookingState.reservation ||
-
         bookingState.currentStep !== 4
-
     ) {
         return;
     }
 
     clearReservationErrors();
-
     showReservationMessage('');
-
-    // Verify the current booking state.
 
     if (
         !bookingState.branchId ||
@@ -2830,46 +2715,34 @@ async function submitReservation(event) {
         !bookingState.startAt ||
         !availableIds.has(bookingState.tableId)
     ) {
-
         bookingState.needsTableRefresh = true;
 
         showReservationMessage(
-
             'Thông tin bàn không còn hợp lệ. ' +
             'Vui lòng quay lại chọn bàn.',
-
             'error'
-
         );
 
         updateSubmissionControls();
-
         return;
-
     }
 
-    // Reject expired booking criteria.
-
     if (
-        !Number.isFinite(Date.parse(bookingState.startAt)) ||
+        !Number.isFinite(
+            Date.parse(bookingState.startAt)
+        ) ||
         Date.parse(bookingState.startAt) <= Date.now()
     ) {
-
         bookingState.needsTableRefresh = true;
 
         showReservationMessage(
-
             'Khung giờ đã qua. ' +
             'Vui lòng quay lại chọn ngày giờ mới.',
-
             'error'
-
         );
 
         updateSubmissionControls();
-
         return;
-
     }
 
     const customer = validateCustomerInformation();
@@ -2878,25 +2751,14 @@ async function submitReservation(event) {
         return;
     }
 
-    // Build the exact API contract payload.
-    // Internal state fields are not sent to the backend.
-
     const payload = {
-
         branch_id: Number(bookingState.branchId),
-
         table_id: Number(bookingState.tableId),
-
         customer_name: customer.customerName,
-
         phone: customer.phone,
-
         party_size: Number(bookingState.partySize),
-
         start_at: bookingState.startAt,
-
         note: customer.note || null
-
     };
 
     setSubmitting(true);
@@ -2906,63 +2768,36 @@ async function submitReservation(event) {
     );
 
     try {
-
-        // The shared API client returns response.data.
-
         const reservation = await TableFlowAPI.post(
-
             'customer/reservations.php',
-
             payload,
-
             {
                 timeout: 15000
             }
-
         );
 
-        // Validate the successful response.
-        // A malformed success response may still mean
-        // that the reservation was committed.
-
         if (
-
             !reservation ||
-
             typeof reservation.reservation_code !== 'string' ||
-
             !reservation.reservation_code.trim() ||
-
             reservation.status !== 'pending' ||
-
             Number(reservation.branch_id) !== payload.branch_id ||
-
             Number(reservation.table_id) !== payload.table_id ||
-
             Number(reservation.party_size) !== payload.party_size ||
-
             !Number.isFinite(Date.parse(reservation.start_at)) ||
-
             !Number.isFinite(Date.parse(reservation.end_at)) ||
-
             Date.parse(reservation.start_at) !==
                 Date.parse(payload.start_at) ||
-
             Date.parse(reservation.end_at) <=
                 Date.parse(reservation.start_at)
-
         ) {
-
             const error = new Error(
-
                 'Phản hồi đặt bàn không hợp lệ.'
-
             );
 
             error.code = 'INVALID_RESPONSE';
 
             throw error;
-
         }
 
         bookingState.reservation = reservation;
@@ -2970,39 +2805,25 @@ async function submitReservation(event) {
         renderReservationSuccess(reservation);
 
     } catch (error) {
-
         handleReservationError(error);
 
     } finally {
-
         setSubmitting(false);
-
     }
-
 }
 
-
 /* ==========================================================
-   24. RESERVATION ERROR HANDLING
+   25. RESERVATION ERROR HANDLING
    ========================================================== */
 
 function handleReservationError(error) {
-
     const status = Number(error?.status || 0);
-
     const code = error?.code || '';
 
-    // A reservation may already have been committed
-    // if the response was lost or malformed.
-
     const uncertainResult =
-
         status === 0 ||
-
         status >= 500 ||
-
         (status >= 200 && status < 300) ||
-
         [
             'NETWORK_ERROR',
             'TIMEOUT',
@@ -3012,188 +2833,120 @@ function handleReservationError(error) {
         ].includes(code);
 
     if (uncertainResult) {
-
         bookingState.submissionUnknown = true;
 
         showReservationMessage(
-
             'Chưa thể xác định yêu cầu đặt bàn đã được lưu hay chưa. ' +
-
             'Không gửi lại yêu cầu ngay. ' +
-
             'Vui lòng liên hệ nhà hàng để kiểm tra bằng số điện thoại đã nhập.',
-
             'warning'
-
         );
 
         reservationMessage.focus();
-
         return;
-
     }
 
-    // The table or branch is no longer available.
-
-    if (
-        status === 409 ||
-        status === 404
-    ) {
-
+    if (status === 409 || status === 404) {
         bookingState.needsTableRefresh = true;
 
         if (code === 'TABLE_ALREADY_BOOKED') {
-
             showReservationMessage(
-
                 'Bàn này vừa được đặt trong khung giờ đã chọn. ' +
-
                 'Vui lòng quay lại để tải sơ đồ mới và chọn bàn khác.',
-
                 'error'
-
             );
 
         } else if (code === 'BRANCH_UNAVAILABLE') {
-
             showReservationMessage(
-
                 'Chi nhánh hiện không hoạt động. ' +
-
                 'Vui lòng quay lại và chọn chi nhánh khác.',
-
                 'error'
-
             );
 
         } else {
-
             showReservationMessage(
-
                 'Bàn hoặc chi nhánh không còn khả dụng. ' +
-
                 'Vui lòng quay lại để kiểm tra lại.',
-
                 'error'
-
             );
-
         }
 
         reservationMessage.focus();
-
         return;
-
     }
 
-    // Server-side validation errors.
-
     if (status === 422) {
-
         const details = error?.details;
-
         let firstInvalidField = null;
 
         if (details && typeof details === 'object') {
-
             Object.entries(details)
                 .forEach(([field, message]) => {
-
                     if (typeof message !== 'string') {
                         return;
                     }
 
-                    if (RESERVATION_FIELD_MAP[field]) {
-
+                    if (
+                        Object.hasOwn(
+                            RESERVATION_FIELD_MAP,
+                            field
+                        )
+                    ) {
                         setReservationFieldError(
                             field,
                             message
                         );
 
                         if (!firstInvalidField) {
-
                             firstInvalidField = field;
-
                         }
-
                     }
-
                 });
 
             if (
-
                 'branch_id' in details ||
-
                 'table_id' in details ||
-
                 'party_size' in details ||
-
                 'start_at' in details ||
-
                 'area_id' in details
-
             ) {
-
                 bookingState.needsTableRefresh = true;
-
             }
-
         }
 
         showReservationMessage(
-
             bookingError(error),
-
             'error'
-
         );
 
         if (firstInvalidField) {
-
-            // Focus after the submission controls are restored.
-
             requestAnimationFrame(() => {
-
                 RESERVATION_FIELD_MAP[firstInvalidField]
                     .input.focus();
-
             });
 
         } else {
-
             reservationMessage.focus();
-
         }
 
         return;
-
     }
 
-    // Other rejected HTTP requests.
-
     showReservationMessage(
-
         error?.message ||
-
         'Không thể gửi yêu cầu đặt bàn.',
-
         'error'
-
     );
 
     reservationMessage.focus();
-
 }
 
-
 /* ==========================================================
-   25. RESERVATION SUCCESS - RB13
+   26. RESERVATION SUCCESS
    ========================================================== */
 
 function renderReservationSuccess(reservation) {
-
     reservationConfirmation.hidden = true;
-
     reservationSuccess.hidden = false;
 
     reservationCodeElement.textContent =
@@ -3210,100 +2963,54 @@ function renderReservationSuccess(reservation) {
     successBookingDetails.replaceChildren();
 
     successBookingDetails.appendChild(
-
-        createTextElement(
-            'h3',
-            'Chi tiết đặt bàn'
-        )
-
+        createTextElement('h3', 'Chi tiết đặt bàn')
     );
 
-    // Use the server response instead of stale client data.
-
     const items = [
-
-        [
-            'Khách hàng',
-            reservation.customer_name
-        ],
-
-        [
-            'Chi nhánh',
-            reservation.branch_name
-        ],
-
-        [
-            'Địa phương',
-            reservation.city
-        ],
-
-        [
-            'Không gian',
-            reservation.area_name
-        ],
-
-        [
-            'Mã bàn',
-            reservation.table_number
-        ],
-
+        ['Khách hàng', reservation.customer_name],
+        ['Chi nhánh', reservation.branch_name],
+        ['Địa phương', reservation.city],
+        ['Không gian', reservation.area_name],
+        ['Mã bàn', reservation.table_number],
         [
             'Số khách',
             `${reservation.party_size} khách`
         ],
-
         [
             'Giờ đến',
             formatVietnamDateTime(reservation.start_at)
         ],
-
         [
             'Giờ kết thúc',
             formatVietnamDateTime(reservation.end_at)
         ],
-
         [
             'Trạng thái',
             'Chờ nhà hàng xác nhận'
         ],
-
         [
             'Ghi chú',
             reservation.note || 'Không có'
         ]
-
     ];
 
     items.forEach(([label, value]) => {
-
         appendSummaryRow(
-
             successBookingDetails,
-
             label,
-
             value
-
         );
-
     });
-
-    // Mark all four booking steps as completed.
 
     document.querySelectorAll('.step')
         .forEach(step => {
-
             step.classList.remove('active');
-
             step.classList.add('completed');
-
             step.removeAttribute('aria-current');
 
-            step.querySelector('span').textContent = '✓';
-
+            step.querySelector('span').textContent =
+                '✓';
         });
-
-    // Clear personal information from the editable form.
 
     reservationForm.reset();
 
@@ -3319,16 +3026,13 @@ function renderReservationSuccess(reservation) {
     });
 
     reservationSuccess.focus();
-
 }
 
-
 /* ==========================================================
-   26. COPY RESERVATION CODE
+   27. COPY RESERVATION CODE
    ========================================================== */
 
 async function copyBookingCode() {
-
     const code =
         bookingState.reservation?.reservation_code;
 
@@ -3337,13 +3041,10 @@ async function copyBookingCode() {
     }
 
     try {
-
         if (!navigator.clipboard?.writeText) {
-
             throw new Error(
                 'Clipboard is unavailable.'
             );
-
         }
 
         await navigator.clipboard.writeText(code);
@@ -3352,16 +3053,12 @@ async function copyBookingCode() {
             'Đã sao chép mã đặt bàn.';
 
     } catch {
-
-        // Allow manual copying when clipboard is unavailable.
-
         copyMessage.textContent =
             'Vui lòng bôi đen và sao chép mã đặt bàn thủ công.';
 
         const selection = window.getSelection();
 
         if (selection) {
-
             const range = document.createRange();
 
             range.selectNodeContents(
@@ -3369,22 +3066,16 @@ async function copyBookingCode() {
             );
 
             selection.removeAllRanges();
-
             selection.addRange(range);
-
         }
-
     }
-
 }
 
-
 /* ==========================================================
-   27. START A NEW RESERVATION
+   28. START A NEW RESERVATION
    ========================================================== */
 
 async function startNewReservation() {
-
     if (
         bookingState.isSubmitting ||
         bookingState.submissionUnknown ||
@@ -3394,22 +3085,19 @@ async function startNewReservation() {
     }
 
     if (activeBranchRequest) {
-
         activeBranchRequest.abort();
-
         activeBranchRequest = null;
-
     }
 
-    resetReservationState();
+    clearAlternatives();
 
+    resetReservationState();
     resetSelectedBranch();
 
     bookingState.city = '';
     bookingState.occasion = 'normal';
 
     bookingForm.reset();
-
     branchList.replaceChildren();
 
     dateInput.value = '';
@@ -3417,123 +3105,87 @@ async function startNewReservation() {
     partyInput.value = '';
 
     occasionInput.value = 'normal';
-
     citySelect.value = '';
 
-    byId('confirmation-summary').replaceChildren();
+    byId('confirmation-summary')
+        .replaceChildren();
 
     await initialize();
-
 }
 
-
 /* ==========================================================
-   28. EVENT LISTENERS - BRANCH AND AREA
+   29. EVENT LISTENERS - BRANCH AND AREA
    ========================================================== */
 
 citySelect.addEventListener('change', event => {
-
     loadBranches(event.target.value);
-
 });
-
 
 retryButton.addEventListener('click', () => {
-
     retryBranchAction();
-
 });
 
-
 nextToArea.addEventListener('click', () => {
-
     if (!bookingState.branchId) {
         return;
     }
 
     showStep(2);
-
     loadAreas();
 
     if (bookingState.startAt) {
-
         checkAvailability(true);
-
     }
-
 });
 
-
 backToBranch.addEventListener('click', () => {
+    clearAlternatives();
 
     if (activeAvailabilityRequest) {
-
         invalidateAvailability();
-
     }
 
     showStep(1);
-
 });
 
-
 bookingForm.addEventListener('submit', event => {
-
     event.preventDefault();
 
     checkAvailability();
-
 });
-
 
 for (const input of [
     dateInput,
     timeInput,
     partyInput
 ]) {
-
     input.addEventListener('change', () => {
-
         invalidateAvailability();
 
         if (input === dateInput) {
-
             updateTimeOptions();
-
         }
-
     });
-
 }
 
-
 occasionInput.addEventListener('change', () => {
-
     bookingState.occasion =
         occasionInput.value;
 
     if (bookingState.startAt) {
-
         renderCurrentAreas();
-
     }
-
 });
-
 
 areaRetryButton.addEventListener('click', () => {
-
     checkAvailability();
-
 });
 
-
 /* ==========================================================
-   29. EVENT LISTENERS - SMART TABLE
+   30. EVENT LISTENERS - SMART TABLE
    ========================================================== */
 
 nextToTable.addEventListener('click', () => {
-
     if (
         !bookingState.branchId ||
         !bookingState.areaId ||
@@ -3543,21 +3195,15 @@ nextToTable.addEventListener('click', () => {
     }
 
     if (Date.parse(bookingState.startAt) <= Date.now()) {
-
         invalidateAvailability();
 
         showBookingMessage(
-
             'Khung giờ đã qua. Vui lòng chọn giờ mới.',
-
             true
-
         );
 
         updateTimeOptions();
-
         return;
-
     }
 
     tableBranchName.textContent =
@@ -3572,63 +3218,44 @@ nextToTable.addEventListener('click', () => {
     showStep(3);
 
     loadTables();
-
 });
 
-
 backToArea.addEventListener('click', () => {
-
     resetSelectedTable();
 
     showStep(2);
 
     checkAvailability(true);
-
 });
-
 
 tableRetryButton.addEventListener('click', () => {
-
     loadTables();
-
 });
-
 
 byId('choose-recommended')
     .addEventListener('click', () => {
-
         if (!recommendedTable) {
             return;
         }
 
-        const node =
-
-            [...tableMap.querySelectorAll('.table-node')]
-
-                .find(item =>
-
-                    Number(item.dataset.tableId) ===
-
-                    Number(recommendedTable.id)
-
-                );
+        const node = [
+            ...tableMap.querySelectorAll('.table-node')
+        ].find(item =>
+            Number(item.dataset.tableId) ===
+            Number(recommendedTable.id)
+        );
 
         if (node) {
-
             showTableDetail(
                 recommendedTable,
                 node
             );
 
             selectTable(recommendedTable);
-
         }
-
     });
 
-
 nextToConfirm.addEventListener('click', () => {
-
     if (
         !bookingState.table ||
         !availableIds.has(bookingState.tableId)
@@ -3636,37 +3263,26 @@ nextToConfirm.addEventListener('click', () => {
         return;
     }
 
-    if (
-        Date.parse(bookingState.startAt) <= Date.now()
-    ) {
-
+    if (Date.parse(bookingState.startAt) <= Date.now()) {
         showTableMessage(
-
             'Khung giờ đã qua. Quay lại để chọn giờ mới.',
-
             true
-
         );
 
         nextToConfirm.disabled = true;
-
         return;
-
     }
 
     renderConfirmation();
 
     showStep(4);
-
 });
 
-
 /* ==========================================================
-   30. EVENT LISTENERS - RESERVATION
+   31. EVENT LISTENERS - RESERVATION
    ========================================================== */
 
 backToTable.addEventListener('click', () => {
-
     if (
         bookingState.isSubmitting ||
         bookingState.submissionUnknown ||
@@ -3674,8 +3290,6 @@ backToTable.addEventListener('click', () => {
     ) {
         return;
     }
-
-    // Preserve contact information when changing tables.
 
     bookingState.customerName =
         customerNameInput.value;
@@ -3689,29 +3303,19 @@ backToTable.addEventListener('click', () => {
     bookingState.needsTableRefresh = false;
 
     clearReservationErrors();
-
     showReservationMessage('');
-
-    // Refresh table availability instead of using old data.
 
     showStep(3);
 
     loadTables();
-
 });
 
-
 reservationForm.addEventListener(
-
     'submit',
-
     submitReservation
-
 );
 
-
 customerNameInput.addEventListener('input', () => {
-
     bookingState.customerName =
         customerNameInput.value;
 
@@ -3719,111 +3323,71 @@ customerNameInput.addEventListener('input', () => {
         'customer_name',
         ''
     );
-
 });
 
-
 customerPhoneInput.addEventListener('input', () => {
-
     bookingState.phone =
         customerPhoneInput.value;
 
-    setReservationFieldError(
-        'phone',
-        ''
-    );
-
+    setReservationFieldError('phone', '');
 });
 
-
 customerNoteInput.addEventListener('input', () => {
-
     bookingState.note =
         customerNoteInput.value;
 
     updateNoteCounter();
 
-    setReservationFieldError(
-        'note',
-        ''
-    );
-
+    setReservationFieldError('note', '');
 });
 
-
 copyReservationCode.addEventListener(
-
     'click',
-
     copyBookingCode
-
 );
-
 
 newReservationButton.addEventListener(
-
     'click',
-
     startNewReservation
-
 );
 
-
 /* ==========================================================
-   31. PREVENT ACCIDENTAL PAGE EXIT DURING SUBMISSION
+   32. PREVENT ACCIDENTAL PAGE EXIT
    ========================================================== */
 
 window.addEventListener('beforeunload', event => {
-
     if (
         bookingState.isSubmitting ||
         bookingState.submissionUnknown
     ) {
-
         event.preventDefault();
-
         event.returnValue = '';
-
     }
-
 });
 
-
 /* ==========================================================
-   32. APPLICATION INITIALIZATION
+   33. APPLICATION INITIALIZATION
    ========================================================== */
 
 async function initialize() {
-
     try {
-
         showStep(1);
 
         await loadCities();
 
     } catch (error) {
-
         showBranchMessage(
-
             error.message ||
-
             'Không thể khởi tạo hệ thống.',
-
             true
-
         );
 
         retryBranchAction = initialize;
-
         retryButton.hidden = false;
-
     }
-
 }
 
-
 updateNoteCounter();
-
 updateSubmissionControls();
 
 initialize();

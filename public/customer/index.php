@@ -309,6 +309,15 @@ declare(strict_types=1);
                 <div id="area-list"
                      class="area-grid"></div>
 
+                <!-- Smart Branch Alternatives -->
+                <section id="smart-alternatives" class="smart-alternatives" hidden>
+                    <h3>Gợi ý đặt bàn thay thế</h3>
+                    <p class="muted">Chọn chi nhánh khác cùng thành phố hoặc khung giờ khác trong ngày. Bàn chưa được giữ chỗ.</p>
+                    <p id="alternatives-message" role="status" aria-live="polite"></p>
+                    <div id="alternatives-list" class="alternatives-grid"></div>
+                    <button id="alternatives-retry" class="tf-btn tf-btn--outline" type="button" hidden>Thử lại</button>
+                </section>
+
             </section>
 
             <section id="selected-area"
