@@ -69,7 +69,7 @@ function customer_table_status_buffer_minutes(): int
     $buffer = filter_var(
 
         tf_config(
-            'TABLE_STATUS_BUFFER_MINUTES',
+            'IMMEDIATE_BOOKING_WINDOW_MINUTES',
             '15'
         ),
 

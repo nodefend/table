@@ -64,8 +64,6 @@
 
             resetting = true;
 
-            action.disabled = true;
-
             try {
 
                 if (activeTask !== null) {
@@ -209,8 +207,6 @@
         }
 
         busy = true;
-
-        action.disabled = true;
 
         connection.textContent =
             'Đang cập nhật dữ liệu';
@@ -360,8 +356,6 @@
                         bench.epoch(requestedAt)
                     ),
 
-                request_count: 1,
-
                 doc_or_snapshot_ttfb_ms:
                     timing.ttfb_ms,
 
@@ -460,7 +454,7 @@
             measure: true
         });
 
-        activeTask.finally(() => {
+        activeTask.catch(() => {}).finally(() => {
 
             activeTask = null;
 
@@ -505,8 +499,6 @@
      */
 
     async function initialize() {
-
-        action.disabled = true;
 
         connection.textContent =
             'Đang tải danh sách bàn';
