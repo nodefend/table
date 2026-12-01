@@ -1,0 +1,1174 @@
+/* 01. DESIGN TOKENS */
+
+:root {
+    --primary: #a64d6b;
+    --primary-dark: #853b55;
+    --primary-light: #f9e4ed;
+    --primary-soft: #fff1f6;
+    --background: #fff8fb;
+    --surface: #ffffff;
+    --text: #3d2932;
+    --heading: #70364d;
+    --muted: #8b717e;
+    --border: #edd9e2;
+
+    --success: #28734e;
+    --success-background: #edf8f1;
+
+    --warning: #95671c;
+    --warning-background: #fff6df;
+
+    --danger: #ad394d;
+    --danger-background: #fff0f2;
+
+    --info: #37638c;
+    --info-background: #edf5ff;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+
+    --shadow: 0 8px 30px rgba(112, 54, 77, 0.06);
+    --transition: 180ms ease;
+}
+
+
+/* 02. RESET AND BASE STYLES */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--heading);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid #c7839e;
+    outline-offset: 4px;
+}
+
+
+/* 03. HEADER */
+
+.tf-topbar {
+    width: 100%;
+    background: #f7d5e1;
+    border-bottom: 1px solid #ecc5d4;
+    flex-shrink: 0;
+}
+
+.tf-topbar__inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 22px 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+    min-height: 100px;
+}
+
+.tf-brand {
+    display: inline-flex;
+    align-items: center;
+
+    color: #79354e;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color var(--transition);
+}
+
+.tf-brand:hover {
+    color: #6e2d49;
+}
+
+.tf-topbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.tf-topbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 4px;
+
+    color: #543044;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    transition: color var(--transition);
+}
+
+.tf-topbar__link:hover {
+    color: var(--primary);
+}
+
+.tf-topbar__link.is-active {
+    color: #79354e;
+}
+
+.tf-topbar__link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 999px;
+}
+
+
+/* 04. MAIN CONTAINER AND HERO */
+
+.lookup-container {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 44px 28px 64px;
+
+    flex: 1;
+}
+
+.lookup-hero {
+    position: relative;
+    overflow: hidden;
+
+    padding: 56px 30px;
+    margin-bottom: 46px;
+
+    text-align: center;
+
+    border: 1px solid var(--border);
+    border-radius: 28px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255, 255, 255, 0.9),
+            transparent 42%
+        ),
+        linear-gradient(
+            135deg,
+            #fff1f6,
+            #f9e1eb
+        );
+}
+
+.lookup-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.lookup-hero::before {
+    content: "";
+    position: absolute;
+
+    width: 260px;
+    height: 260px;
+
+    border-radius: 50%;
+    top: -160px;
+    right: -65px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
+}
+
+.lookup-hero::after {
+    content: "";
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    border-radius: 50%;
+    bottom: -160px;
+    left: -80px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
+}
+
+.hero-label,
+.section-label {
+    display: inline-block;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.hero-label {
+    padding: 8px 18px;
+    border-radius: 30px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+}
+
+.lookup-hero h1 {
+    margin: 18px 0 14px;
+
+    color: var(--heading);
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.8px;
+}
+
+.lookup-hero p {
+    max-width: 650px;
+    margin: 0 auto;
+
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* Keep the lookup form and results at their original width. */
+
+.lookup-container > .lookup-card,
+.lookup-container > .result-section,
+.lookup-container > .support-card {
+    width: 100%;
+    max-width: 802px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* 05. CARD COMPONENTS */
+
+.lookup-card {
+    min-width: 0;
+    padding: 30px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.section-heading {
+    margin-bottom: 24px;
+}
+
+.section-heading h2,
+.result-heading h2 {
+    margin: 4px 0 7px;
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* 06. FORM */
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 650;
+    color: var(--heading);
+}
+
+.required {
+    color: var(--danger);
+}
+
+.form-group input {
+    width: 100%;
+    min-height: 51px;
+    padding: 13px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    background: #fffcfd;
+    color: var(--text);
+
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.form-group input::placeholder {
+    color: #ac98a2;
+}
+
+.form-group input:hover {
+    border-color: #d7a9bb;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(166, 77, 107, 0.1);
+}
+
+.form-group input[aria-invalid="true"] {
+    border-color: var(--danger);
+    background: var(--danger-background);
+}
+
+.field-error {
+    display: block;
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.field-error:empty {
+    display: none;
+}
+
+
+/* 07. BUTTONS */
+
+.lookup-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 48px;
+    padding: 12px 20px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+    font-weight: 650;
+    text-align: center;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        transform var(--transition);
+}
+
+.lookup-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.primary-button {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.primary-button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.outline-button {
+    background: #ffffff;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.outline-button:hover:not(:disabled) {
+    background: var(--primary-soft);
+}
+
+.secondary-button {
+    color: var(--primary-dark);
+    background: var(--primary-light);
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #f1d5e1;
+}
+
+#lookup-submit,
+#refresh-reservation {
+    width: 100%;
+}
+
+
+/* 08. LOADING SPINNER */
+
+.spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* 09. FEEDBACK MESSAGES */
+
+.message {
+    margin-top: 18px;
+    padding: 13px 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.message.success {
+    color: var(--success);
+    background: var(--success-background);
+    border-color: #cbe7d7;
+}
+
+.message.error {
+    color: var(--danger);
+    background: var(--danger-background);
+    border-color: #f2cbd2;
+}
+
+.message.info {
+    color: var(--info);
+    background: var(--info-background);
+    border-color: #d1e3fa;
+}
+
+
+/* 10. RESERVATION RESULT */
+
+.result-section {
+    display: grid;
+    gap: 22px;
+
+    margin-top: 24px;
+    scroll-margin-top: 24px;
+
+    animation: appear 250ms ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.result-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 22px;
+}
+
+.reservation-code-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 19px 20px;
+
+    border-radius: var(--radius-md);
+    border: 1px dashed #d8a2b9;
+    background: var(--primary-soft);
+
+    margin-bottom: 22px;
+}
+
+.reservation-code-box span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.reservation-code-box strong {
+    color: var(--primary-dark);
+
+    font-family: Consolas, "Courier New", monospace;
+
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* 11. STATUS BADGES */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    padding: 7px 13px;
+    border-radius: 24px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-pending {
+    background: var(--warning-background);
+    color: var(--warning);
+}
+
+.status-confirmed {
+    background: var(--info-background);
+    color: var(--info);
+}
+
+.status-checked_in {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.status-completed {
+    background: var(--success-background);
+    color: var(--success);
+}
+
+.status-cancelled {
+    background: var(--danger-background);
+    color: var(--danger);
+}
+
+
+/* 12. RESERVATION DETAILS */
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    margin: 0;
+}
+
+.detail-item {
+    min-width: 0;
+    padding: 15px;
+
+    border: 1px solid #f1e4ea;
+    border-radius: var(--radius-sm);
+
+    background: #fffcfd;
+}
+
+.detail-item dt {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detail-item dd {
+    margin: 0;
+
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+.reservation-note {
+    margin-top: 18px;
+    padding: 16px;
+
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+}
+
+.reservation-note h3 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.reservation-note p {
+    margin: 0;
+
+    color: var(--muted);
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+/* 13. RESERVATION JOURNEY TIMELINE */
+
+.journey-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    margin: 0 0 24px;
+    padding: 0;
+
+    list-style: none;
+}
+
+.journey-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 17px;
+
+    min-height: 100px;
+    padding-bottom: 24px;
+}
+
+.journey-step:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+}
+
+.journey-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+
+    top: 40px;
+    bottom: 0;
+    left: 19px;
+
+    width: 2px;
+    background: var(--border);
+}
+
+.journey-step.done:not(:last-child)::before {
+    background: #9bcbb1;
+}
+
+.journey-marker {
+    position: relative;
+    z-index: 1;
+
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    border: 2px solid var(--border);
+    border-radius: 50%;
+
+    background: var(--surface);
+    color: var(--muted);
+
+    font-weight: 750;
+    font-size: 15px;
+}
+
+.journey-content {
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.journey-content h3 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.journey-content p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.journey-step-label {
+    display: inline-block;
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+
+/* Completed step */
+
+.journey-step.done .journey-marker {
+    color: var(--success);
+    background: var(--success-background);
+    border-color: #abd5bb;
+}
+
+.journey-step.done .journey-step-label {
+    color: var(--success);
+}
+
+
+/* Current step */
+
+.journey-step.current .journey-marker {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 5px var(--primary-light);
+}
+
+.journey-step.current .journey-content h3,
+.journey-step.current .journey-step-label {
+    color: var(--primary-dark);
+}
+
+
+/* Upcoming step */
+
+.journey-step.upcoming .journey-content h3 {
+    color: #97858e;
+}
+
+.journey-step.upcoming .journey-marker {
+    color: #b8a6af;
+    background: #fcf9fb;
+}
+
+
+/* Cancelled step */
+
+.journey-step.cancelled .journey-marker {
+    color: var(--danger);
+    background: var(--danger-background);
+    border-color: #e8a1af;
+    font-size: 25px;
+}
+
+.journey-step.cancelled .journey-content h3,
+.journey-step.cancelled .journey-step-label {
+    color: var(--danger);
+}
+
+
+/* 14. JOURNEY STATUS MESSAGE */
+
+.journey-message {
+    padding: 16px 18px;
+
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+
+    font-size: 14px;
+}
+
+.journey-pending,
+.journey-warning {
+    background: var(--warning-background);
+    color: var(--warning);
+}
+
+.journey-confirmed {
+    background: var(--info-background);
+    color: var(--info);
+}
+
+.journey-completed {
+    background: var(--success-background);
+    color: var(--success);
+}
+
+.journey-cancelled {
+    background: var(--danger-background);
+    color: var(--danger);
+}
+
+
+/* 15. REFRESH CONTROLS */
+
+.refresh-information {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin: 20px 0 15px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.refresh-information strong {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 650;
+}
+
+.refresh-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+
+    margin: 12px 0 0;
+}
+
+.result-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+
+/* 16. SUPPORT CARD */
+
+.support-card {
+    margin-top: 24px;
+    padding: 22px;
+
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.support-card h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.support-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* 17. FOOTER */
+
+.lookup-footer {
+    text-align: center;
+    padding: 32px 20px;
+
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.lookup-footer strong {
+    font-size: 19px;
+    color: var(--heading);
+}
+
+.lookup-footer p {
+    margin: 4px 0 12px;
+    font-size: 13px;
+}
+
+.lookup-footer small {
+    font-size: 12px;
+}
+
+
+/* 18. TABLET RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .tf-topbar__inner {
+        padding: 18px 20px;
+        min-height: 85px;
+        gap: 20px;
+    }
+
+    .tf-brand {
+        font-size: 30px;
+    }
+
+    .tf-topbar__nav {
+        gap: 24px;
+    }
+
+    .tf-topbar__link {
+        font-size: 15px;
+        padding: 8px 2px;
+    }
+
+    .lookup-container {
+        padding: 30px 20px 48px;
+    }
+
+    .lookup-hero {
+        padding: 40px 24px;
+        margin-bottom: 34px;
+    }
+
+    .lookup-card {
+        padding: 24px;
+    }
+}
+
+
+/* 19. MOBILE RESPONSIVE */
+
+@media (max-width: 576px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    /* Header */
+
+    .tf-topbar__inner {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 12px;
+        padding: 18px 16px;
+        min-height: auto;
+    }
+
+    .tf-brand {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+    }
+
+    .tf-topbar__nav {
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .tf-topbar__link {
+        justify-content: center;
+        font-size: 14px;
+        padding: 7px 3px;
+    }
+
+    .tf-topbar__link.is-active::after {
+        height: 3px;
+        bottom: -2px;
+    }
+
+
+    /* Main content and hero */
+
+    .lookup-container {
+        padding: 24px 14px 40px;
+    }
+
+    .lookup-hero {
+        padding: 32px 18px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+    }
+
+    .lookup-hero h1 {
+        font-size: 34px;
+        letter-spacing: -1px;
+    }
+
+    .lookup-hero p {
+        font-size: 14px;
+    }
+
+    .hero-label {
+        font-size: 10px;
+    }
+
+    .lookup-card {
+        padding: 19px;
+        border-radius: 16px;
+    }
+
+    .section-heading h2,
+    .result-heading h2 {
+        font-size: 20px;
+    }
+
+    .form-group input {
+        font-size: 16px;
+    }
+
+
+    /* Reservation result */
+
+    .result-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .reservation-code-box {
+        padding: 15px;
+    }
+
+    .reservation-code-box strong {
+        font-size: 14px;
+    }
+
+
+    /* Journey timeline */
+
+    .journey-step {
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .journey-marker {
+        width: 34px;
+        height: 34px;
+    }
+
+    .journey-step:not(:last-child)::before {
+        left: 16px;
+        top: 34px;
+    }
+
+
+    /* Refresh controls */
+
+    .refresh-information {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+
+    .result-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .support-card {
+        padding: 18px;
+    }
+}
+
+
+/* 20. EXTRA SMALL MOBILE */
+
+@media (max-width: 360px) {
+
+    .tf-topbar__nav {
+        gap: 12px;
+    }
+
+    .tf-topbar__link {
+        font-size: 13px;
+    }
+
+    .lookup-hero h1 {
+        font-size: 28px;
+    }
+}
+
+
+/* 21. REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
