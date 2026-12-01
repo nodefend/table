@@ -126,8 +126,12 @@
             if (t0 !== null) addDetection(row, t0);
             // Cửa sổ B2 có thể đóng trước lần bấm cập nhật cuối, khi đó change_not_seen đã được ghi.
             const expected = run.group === 'B3' ? base.hash : finalHash(base);
-            if (row.snapshot_hash !== expected) bench.exclude(row, 'hash_mismatch');
+            // Trang quan sát có thể đã tự báo mã này (ví dụ Fetch nhận thiếu bàn), nên không ghi thêm lần nữa.
+            const reported = row.exclude_reason.split(';').includes('hash_mismatch');
+            if (row.snapshot_hash !== expected && !reported) bench.exclude(row, 'hash_mismatch');
         } finally {
+            // Đã có kết quả hoặc đã lỗi: không còn chờ thao tác của người đo.
+            statusBox.textContent = 'Đang khôi phục bàn về trạng thái đầu.';
             if (changed) await setTable(base.table, config.from_status);
             const done = waitMessage('reset_done', run.run_id, 25000);
             done.catch(() => {});
@@ -164,7 +168,10 @@
                     group: values.group, phase: values.phase, method: values.method, block: Number(values.block), seq: index,
                     cache: values.cache, network: values.network, operator: values.operator, commit_hash: values.commit_hash,
                 });
-                if (index < count && !stopRequested) await rest();
+                if (index < count && !stopRequested) {
+                    statusBox.textContent = `Đang nghỉ trước mẫu ${index + 1}/${count}.`;
+                    await rest();
+                }
             }
             statusBox.textContent = stopRequested ? 'Đã dừng theo yêu cầu.' : 'Đã chạy xong.';
         } catch (error) {

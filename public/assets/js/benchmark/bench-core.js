@@ -12,7 +12,7 @@
     const columns = [
         'run_id', 'timestamp_utc', 'operator', 'commit_hash', 'group', 'phase', 'method', 'block', 'seq', 'cache',
         'network', 'branch_id', 'table_number', 'from_status', 'to_status', 'trigger', 'request_count',
-        'transferred_bytes', 'resource_bytes', 'doc_or_snapshot_ttfb_ms', 'event_ttfb_raw_ms', 'hold_ms',
+        'har_request_count', 'start_epoch_ms', 'end_epoch_ms', 'transferred_bytes', 'resource_bytes', 'doc_or_snapshot_ttfb_ms', 'event_ttfb_raw_ms', 'hold_ms',
         'server_react_ms', 'connect_ms', 'update_total_ms', 'dom_ms', 'mutation_records', 'nodes_added',
         'nodes_removed', 'cards_kept', 'document_replaced', 'ui_state_kept', 't0_epoch_ms', 't1_epoch_ms',
         'detect_ms', 'event_id', 'timeouts', 'window_ms', 'inflight_at_end', 'clock_offset_ms', 'snapshot_hash',
@@ -156,6 +156,23 @@
         };
     }
 
+    // Đếm request HOÀN THÀNH trong khoảng [start, end] (epoch ms) của document hiện tại.
+    // Chỉ để đối chiếu: số request và số byte chính thức lấy từ HAR (har_request_count, transferred_bytes).
+    // transferSize ở đây chỉ dùng để phân loại, không dùng làm số byte:
+    //   0 = lấy từ cache, không qua mạng; 304 = qua mạng nhưng không truyền body; còn lại = có truyền body.
+    function countRequests(start, end) {
+        const total = { request_count: 0, resource_bytes: 0 };
+        for (const entry of [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]) {
+            if (entry.name.startsWith('data:') || !entry.responseEnd) continue;
+            const ended = epoch(entry.responseEnd);
+            if (ended < start || ended > end || entry.transferSize === 0) continue;
+            total.request_count++;
+            const notModified = entry.deliveryType === 'cache' || entry.transferSize < entry.encodedBodySize;
+            if (!notModified) total.resource_bytes += entry.decodedBodySize;
+        }
+        return total;
+    }
+
     // ---- Giao tiếp với trang điều khiển --------------------------------------------------
 
     function read(key) {
@@ -219,16 +236,21 @@
             probe.focus({ preventScroll: true });
             probe.setSelectionRange(1, 1);
             scrollTo(0, 120);
-            armed = { run, ui: uiState(), timeOrigin: performance.timeOrigin, hidden: isHidden() };
+            armed = { run, ui: uiState(), timeOrigin: performance.timeOrigin, start_epoch: epoch(), hidden: isHidden() };
             write(armedKey, armed);
             onStart(run);
             send({ type: 'armed', run_id: run.run_id, hash: hashDom(list), hidden: armed.hidden });
         }
 
-        // Gửi kết quả một mẫu. values: số liệu riêng của phương pháp.
-        function report(values) {
+        // Gửi kết quả một mẫu. values: số liệu riêng của phương pháp, được ưu tiên hơn số lõi tự điền.
+        // Khoảng đo từ lúc arm tới lúc report. start_epoch_ms của phương pháp chỉ được thu hẹp khoảng này,
+        // không nới về trước lúc arm, để không cộng nhầm request của lượt trước.
+        function report(values = {}) {
             if (!armed) return;
-            const row = newRow(armed.run, { clock_offset_ms: round(clockOffset()), snapshot_hash: hashDom(list), ...values });
+            const start = Math.max(armed.start_epoch, values.start_epoch_ms ?? 0);
+            const end = epoch();
+            const row = newRow(armed.run, { clock_offset_ms: round(clockOffset()), snapshot_hash: hashDom(list),
+                ...countRequests(start, end), ...values, start_epoch_ms: round(start), end_epoch_ms: round(end) });
             row.document_replaced = performance.timeOrigin === armed.timeOrigin ? 0 : 1;
             row.ui_state_kept = uiState() === armed.ui ? 1 : 0;
             if (armed.hidden) exclude(row, 'window_hidden');
@@ -241,13 +263,9 @@
         // Tính request HOÀN THÀNH trong cửa sổ. Request chờ của Long Polling đang dở lúc mở cửa sổ
         // được tính, lúc đóng cửa sổ thì không, nên tổng không bị thiếu ở cả hai đầu.
         function addRequests() {
-            const from = windowRun.start_epoch - performance.timeOrigin;
-            for (const entry of [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]) {
-                if (entry.name.startsWith('data:')) continue;
-                if (!entry.responseEnd || entry.responseEnd < from || epoch(entry.responseEnd) > windowRun.end_epoch) continue;
-                windowRun.request_count++;
-                windowRun.resource_bytes += entry.decodedBodySize;
-            }
+            const counted = countRequests(windowRun.start_epoch, windowRun.end_epoch);
+            windowRun.request_count += counted.request_count;
+            windowRun.resource_bytes += counted.resource_bytes;
         }
 
         function finishWindow() {
@@ -258,6 +276,7 @@
             const row = newRow(ended.run, {
                 trigger: method === 'long_polling' ? 'event' : 'user',
                 request_count: ended.request_count, resource_bytes: ended.resource_bytes,
+                start_epoch_ms: round(ended.start_epoch), end_epoch_ms: round(ended.end_epoch),
                 window_ms: round(ended.end_epoch - ended.start_epoch), t1_epoch_ms: ended.t1 ?? NA,
                 clock_offset_ms: round(clockOffset()), snapshot_hash: hashDom(list), ...windowValues(),
             });
