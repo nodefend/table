@@ -104,7 +104,6 @@ header('X-Content-Type-Options: nosniff');
         <!-- INTRODUCTION -->
 
         <section class="lookup-hero">
-
             <span class="hero-label">
                 RESERVATION JOURNEY
             </span>
@@ -115,7 +114,6 @@ header('X-Content-Type-Options: nosniff');
                 Theo dõi trạng thái và hành trình đặt bàn
                 của bạn tại TableFlow.
             </p>
-
         </section>
 
 

@@ -37,14 +37,17 @@ declare(strict_types=1);
         <!-- PAGE INTRODUCTION -->
 
         <section class="booking-intro">
-            <p class="eyebrow">TABLEFLOW RESTAURANT</p>
 
-            <h1>Đặt bàn tại nhà hàng</h1>
+            <p class="eyebrow">
+                TABLEFLOW RESTAURANT
+            </p>
+
+             <h1>Đặt bàn tại nhà hàng</h1>
 
             <p>
-                Lựa chọn không gian phù hợp
-                cho những khoảnh khắc đáng nhớ.
+                Lựa chọn không gian phù hợp cho những khoảnh khắc đáng nhớ.
             </p>
+
         </section>
 
         <!-- BOOKING PROGRESS -->

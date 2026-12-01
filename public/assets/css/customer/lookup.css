@@ -1,6 +1,4 @@
-/* ==========================================================
-   1. DESIGN TOKENS
-   ========================================================== */
+/* 01. DESIGN TOKENS */
 
 :root {
     --primary: #a64d6b;
@@ -30,16 +28,12 @@
     --radius-md: 16px;
     --radius-lg: 22px;
 
-    --shadow:
-        0 8px 30px rgba(112, 54, 77, 0.06);
-
+    --shadow: 0 8px 30px rgba(112, 54, 77, 0.06);
     --transition: 180ms ease;
 }
 
 
-/* ==========================================================
-   2. RESET AND BASE STYLES
-   ========================================================== */
+/* 02. RESET AND BASE STYLES */
 
 *,
 *::before,
@@ -61,11 +55,7 @@ body {
     background: var(--background);
     color: var(--text);
 
-    font-family:
-        "Segoe UI",
-        Arial,
-        sans-serif;
-
+    font-family: "Segoe UI", Arial, sans-serif;
     font-size: 15px;
     line-height: 1.65;
 }
@@ -119,9 +109,7 @@ fieldset {
 }
 
 
-/* ==========================================================
-   3. HEADER - MATCH BOOKING PAGE
-   ========================================================== */
+/* 03. HEADER */
 
 .tf-topbar {
     width: 100%;
@@ -133,7 +121,6 @@ fieldset {
 .tf-topbar__inner {
     width: 100%;
     max-width: 1200px;
-
     margin: 0 auto;
     padding: 22px 28px;
 
@@ -150,7 +137,6 @@ fieldset {
     align-items: center;
 
     color: #79354e;
-
     font-size: 36px;
     font-weight: 800;
     line-height: 1.2;
@@ -174,14 +160,11 @@ fieldset {
 
 .tf-topbar__link {
     position: relative;
-
     display: inline-flex;
     align-items: center;
-
     padding: 9px 4px;
 
     color: #543044;
-
     font-size: 18px;
     font-weight: 700;
     line-height: 1.5;
@@ -202,78 +185,136 @@ fieldset {
 
 .tf-topbar__link.is-active::after {
     content: "";
-
     position: absolute;
-
     left: 0;
     right: 0;
     bottom: -3px;
-
     height: 4px;
-
     background: var(--primary);
     border-radius: 999px;
 }
 
 
-/* ==========================================================
-   4. MAIN CONTAINER
-   ========================================================== */
+/* 04. MAIN CONTAINER AND HERO */
 
 .lookup-container {
     width: 100%;
-    max-width: 850px;
+    max-width: 1200px;
 
     margin: 0 auto;
-    padding: 48px 24px 64px;
+    padding: 44px 28px 64px;
 
     flex: 1;
 }
 
 .lookup-hero {
-    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+
+    padding: 56px 30px;
+    margin-bottom: 46px;
+
     text-align: center;
+
+    border: 1px solid var(--border);
+    border-radius: 28px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255, 255, 255, 0.9),
+            transparent 42%
+        ),
+        linear-gradient(
+            135deg,
+            #fff1f6,
+            #f9e1eb
+        );
+}
+
+.lookup-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.lookup-hero::before {
+    content: "";
+    position: absolute;
+
+    width: 260px;
+    height: 260px;
+
+    border-radius: 50%;
+    top: -160px;
+    right: -65px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
+}
+
+.lookup-hero::after {
+    content: "";
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    border-radius: 50%;
+    bottom: -160px;
+    left: -80px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
 }
 
 .hero-label,
 .section-label {
     display: inline-block;
-
     color: var(--primary);
-
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 1.8px;
 }
 
 .hero-label {
-    padding: 7px 16px;
-
+    padding: 8px 18px;
     border-radius: 30px;
-    background: var(--primary-light);
+    background: #ffffff;
+    border: 1px solid var(--border);
 }
 
 .lookup-hero h1 {
-    margin: 14px 0 10px;
+    margin: 18px 0 14px;
 
-    font-size: clamp(30px, 5vw, 44px);
+    color: var(--heading);
+    font-size: clamp(32px, 5vw, 54px);
     font-weight: 800;
-
-    line-height: 1.25;
-    letter-spacing: -1.2px;
+    line-height: 1.2;
+    letter-spacing: -1.8px;
 }
 
 .lookup-hero p {
-    margin-bottom: 0;
+    max-width: 650px;
+    margin: 0 auto;
 
     color: var(--muted);
     font-size: 16px;
+    line-height: 1.8;
+}
+
+/* Keep the lookup form and results at their original width. */
+
+.lookup-container > .lookup-card,
+.lookup-container > .result-section,
+.lookup-container > .support-card {
+    width: 100%;
+    max-width: 802px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 
-/* ==========================================================
-   5. CARD COMPONENTS
-   ========================================================== */
+/* 05. CARD COMPONENTS */
 
 .lookup-card {
     min-width: 0;
@@ -293,22 +334,18 @@ fieldset {
 .section-heading h2,
 .result-heading h2 {
     margin: 4px 0 7px;
-
     font-size: 23px;
     font-weight: 750;
 }
 
 .section-heading p {
     margin: 0;
-
     color: var(--muted);
     font-size: 14px;
 }
 
 
-/* ==========================================================
-   6. FORM
-   ========================================================== */
+/* 06. FORM */
 
 .form-group {
     margin-bottom: 19px;
@@ -316,9 +353,7 @@ fieldset {
 
 .form-group label {
     display: block;
-
     margin-bottom: 8px;
-
     font-weight: 650;
     color: var(--heading);
 }
@@ -330,7 +365,6 @@ fieldset {
 .form-group input {
     width: 100%;
     min-height: 51px;
-
     padding: 13px 15px;
 
     border: 1px solid var(--border);
@@ -354,11 +388,8 @@ fieldset {
 
 .form-group input:focus {
     outline: none;
-
     border-color: var(--primary);
-
-    box-shadow:
-        0 0 0 4px rgba(166, 77, 107, 0.1);
+    box-shadow: 0 0 0 4px rgba(166, 77, 107, 0.1);
 }
 
 .form-group input[aria-invalid="true"] {
@@ -368,9 +399,7 @@ fieldset {
 
 .field-error {
     display: block;
-
     color: var(--danger);
-
     font-size: 12px;
     margin-top: 5px;
     line-height: 1.5;
@@ -381,16 +410,12 @@ fieldset {
 }
 
 
-/* ==========================================================
-   7. BUTTONS
-   ========================================================== */
+/* 07. BUTTONS */
 
 .lookup-button {
     display: inline-flex;
-
     align-items: center;
     justify-content: center;
-
     gap: 10px;
 
     min-height: 48px;
@@ -401,7 +426,6 @@ fieldset {
 
     font-size: 14px;
     font-weight: 650;
-
     text-align: center;
 
     transition:
@@ -450,16 +474,12 @@ fieldset {
 }
 
 
-/* ==========================================================
-   8. LOADING SPINNER
-   ========================================================== */
+/* 08. LOADING SPINNER */
 
 .spinner {
     display: inline-block;
-
     width: 18px;
     height: 18px;
-
     flex-shrink: 0;
 
     border: 2px solid currentColor;
@@ -476,9 +496,7 @@ fieldset {
 }
 
 
-/* ==========================================================
-   9. FEEDBACK MESSAGES
-   ========================================================== */
+/* 09. FEEDBACK MESSAGES */
 
 .message {
     margin-top: 18px;
@@ -510,9 +528,7 @@ fieldset {
 }
 
 
-/* ==========================================================
-   10. RESERVATION RESULT
-   ========================================================== */
+/* 10. RESERVATION RESULT */
 
 .result-section {
     display: grid;
@@ -538,10 +554,8 @@ fieldset {
 
 .result-heading {
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
     gap: 16px;
 
     margin-bottom: 22px;
@@ -550,14 +564,12 @@ fieldset {
 .reservation-code-box {
     display: flex;
     flex-direction: column;
-
     gap: 5px;
 
     padding: 19px 20px;
 
     border-radius: var(--radius-md);
     border: 1px dashed #d8a2b9;
-
     background: var(--primary-soft);
 
     margin-bottom: 22px;
@@ -571,33 +583,25 @@ fieldset {
 .reservation-code-box strong {
     color: var(--primary-dark);
 
-    font-family:
-        Consolas,
-        "Courier New",
-        monospace;
+    font-family: Consolas, "Courier New", monospace;
 
     font-size: 16px;
     font-weight: 700;
-
     letter-spacing: 0.5px;
+
     overflow-wrap: anywhere;
 }
 
 
-/* ==========================================================
-   11. STATUS BADGES
-   ========================================================== */
+/* 11. STATUS BADGES */
 
 .status-badge {
     display: inline-flex;
-
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
 
     padding: 7px 13px;
-
     border-radius: 24px;
 
     font-size: 12px;
@@ -630,23 +634,18 @@ fieldset {
 }
 
 
-/* ==========================================================
-   12. RESERVATION DETAILS
-   ========================================================== */
+/* 12. RESERVATION DETAILS */
 
 .details-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+
     margin: 0;
 }
 
 .detail-item {
     min-width: 0;
-
     padding: 15px;
 
     border: 1px solid #f1e4ea;
@@ -657,7 +656,6 @@ fieldset {
 
 .detail-item dt {
     margin-bottom: 4px;
-
     color: var(--muted);
     font-size: 12px;
 }
@@ -666,7 +664,6 @@ fieldset {
     margin: 0;
 
     color: var(--text);
-
     font-size: 15px;
     font-weight: 650;
 
@@ -675,7 +672,6 @@ fieldset {
 
 .reservation-note {
     margin-top: 18px;
-
     padding: 16px;
 
     border-radius: var(--radius-sm);
@@ -691,7 +687,6 @@ fieldset {
     margin: 0;
 
     color: var(--muted);
-
     font-size: 14px;
 
     overflow-wrap: anywhere;
@@ -699,14 +694,11 @@ fieldset {
 }
 
 
-/* ==========================================================
-   13. RESERVATION JOURNEY TIMELINE
-   ========================================================== */
+/* 13. RESERVATION JOURNEY TIMELINE */
 
 .journey-list {
     display: flex;
     flex-direction: column;
-
     gap: 0;
 
     margin: 0 0 24px;
@@ -717,12 +709,8 @@ fieldset {
 
 .journey-step {
     position: relative;
-
     display: grid;
-
-    grid-template-columns:
-        40px minmax(0, 1fr);
-
+    grid-template-columns: 40px minmax(0, 1fr);
     gap: 17px;
 
     min-height: 100px;
@@ -736,7 +724,6 @@ fieldset {
 
 .journey-step:not(:last-child)::before {
     content: "";
-
     position: absolute;
 
     top: 40px;
@@ -744,7 +731,6 @@ fieldset {
     left: 19px;
 
     width: 2px;
-
     background: var(--border);
 }
 
@@ -779,25 +765,21 @@ fieldset {
 
 .journey-content h3 {
     margin: 0 0 3px;
-
     font-size: 15px;
     font-weight: 700;
 }
 
 .journey-content p {
     margin: 0;
-
     color: var(--muted);
     font-size: 13px;
 }
 
 .journey-step-label {
     display: inline-block;
-
     margin-top: 5px;
 
     color: var(--muted);
-
     font-size: 11px;
     font-weight: 650;
 }
@@ -807,9 +789,7 @@ fieldset {
 
 .journey-step.done .journey-marker {
     color: var(--success);
-
     background: var(--success-background);
-
     border-color: #abd5bb;
 }
 
@@ -822,12 +802,9 @@ fieldset {
 
 .journey-step.current .journey-marker {
     color: #ffffff;
-
     background: var(--primary);
     border-color: var(--primary);
-
-    box-shadow:
-        0 0 0 5px var(--primary-light);
+    box-shadow: 0 0 0 5px var(--primary-light);
 }
 
 .journey-step.current .journey-content h3,
@@ -852,11 +829,8 @@ fieldset {
 
 .journey-step.cancelled .journey-marker {
     color: var(--danger);
-
     background: var(--danger-background);
-
     border-color: #e8a1af;
-
     font-size: 25px;
 }
 
@@ -866,15 +840,12 @@ fieldset {
 }
 
 
-/* ==========================================================
-   14. JOURNEY STATUS MESSAGE
-   ========================================================== */
+/* 14. JOURNEY STATUS MESSAGE */
 
 .journey-message {
     padding: 16px 18px;
 
     border-radius: var(--radius-sm);
-
     background: var(--primary-soft);
     color: var(--primary-dark);
 
@@ -903,16 +874,12 @@ fieldset {
 }
 
 
-/* ==========================================================
-   15. REFRESH CONTROLS
-   ========================================================== */
+/* 15. REFRESH CONTROLS */
 
 .refresh-information {
     display: flex;
-
     justify-content: space-between;
     align-items: center;
-
     gap: 12px;
 
     margin: 20px 0 15px;
@@ -923,17 +890,13 @@ fieldset {
 
 .refresh-information strong {
     font-size: 12px;
-
     color: var(--text);
-
     font-weight: 650;
 }
 
 .refresh-hint {
     text-align: center;
-
     color: var(--muted);
-
     font-size: 12px;
 
     margin: 12px 0 0;
@@ -941,25 +904,18 @@ fieldset {
 
 .result-actions {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
 }
 
 
-/* ==========================================================
-   16. SUPPORT CARD
-   ========================================================== */
+/* 16. SUPPORT CARD */
 
 .support-card {
     margin-top: 24px;
-
     padding: 22px;
 
     background: var(--primary-soft);
-
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
@@ -971,26 +927,19 @@ fieldset {
 
 .support-card p {
     margin: 0;
-
     color: var(--muted);
-
     font-size: 14px;
 }
 
 
-/* ==========================================================
-   17. FOOTER
-   ========================================================== */
+/* 17. FOOTER */
 
 .lookup-footer {
     text-align: center;
-
     padding: 32px 20px;
 
     background: #ffffff;
-
     border-top: 1px solid var(--border);
-
     color: var(--muted);
 }
 
@@ -1009,16 +958,13 @@ fieldset {
 }
 
 
-/* ==========================================================
-   18. TABLET RESPONSIVE
-   ========================================================== */
+/* 18. TABLET RESPONSIVE */
 
 @media (max-width: 768px) {
 
     .tf-topbar__inner {
         padding: 18px 20px;
         min-height: 85px;
-
         gap: 20px;
     }
 
@@ -1036,7 +982,12 @@ fieldset {
     }
 
     .lookup-container {
-        padding: 35px 20px 48px;
+        padding: 30px 20px 48px;
+    }
+
+    .lookup-hero {
+        padding: 40px 24px;
+        margin-bottom: 34px;
     }
 
     .lookup-card {
@@ -1045,9 +996,7 @@ fieldset {
 }
 
 
-/* ==========================================================
-   19. MOBILE RESPONSIVE
-   ========================================================== */
+/* 19. MOBILE RESPONSIVE */
 
 @media (max-width: 576px) {
 
@@ -1055,18 +1004,15 @@ fieldset {
         font-size: 14px;
     }
 
-    /* Responsive header */
+    /* Header */
 
     .tf-topbar__inner {
         flex-direction: column;
-
         align-items: center;
         justify-content: center;
 
         gap: 12px;
-
         padding: 18px 16px;
-
         min-height: auto;
     }
 
@@ -1077,18 +1023,14 @@ fieldset {
 
     .tf-topbar__nav {
         width: 100%;
-
         justify-content: center;
-
-        gap: 28px;
+        gap: 20px;
         flex-wrap: wrap;
     }
 
     .tf-topbar__link {
         justify-content: center;
-
-        font-size: 15px;
-
+        font-size: 14px;
         padding: 7px 3px;
     }
 
@@ -1098,22 +1040,29 @@ fieldset {
     }
 
 
-    /* Main content */
+    /* Main content and hero */
 
     .lookup-container {
-        padding: 28px 14px 40px;
+        padding: 24px 14px 40px;
     }
 
     .lookup-hero {
-        margin-bottom: 24px;
+        padding: 32px 18px;
+        border-radius: 20px;
+        margin-bottom: 30px;
     }
 
     .lookup-hero h1 {
-        font-size: 31px;
+        font-size: 34px;
+        letter-spacing: -1px;
     }
 
     .lookup-hero p {
         font-size: 14px;
+    }
+
+    .hero-label {
+        font-size: 10px;
     }
 
     .lookup-card {
@@ -1156,9 +1105,7 @@ fieldset {
     /* Journey timeline */
 
     .journey-step {
-        grid-template-columns:
-            34px minmax(0, 1fr);
-
+        grid-template-columns: 34px minmax(0, 1fr);
         gap: 14px;
     }
 
@@ -1191,9 +1138,25 @@ fieldset {
 }
 
 
-/* ==========================================================
-   20. REDUCED MOTION ACCESSIBILITY
-   ========================================================== */
+/* 20. EXTRA SMALL MOBILE */
+
+@media (max-width: 360px) {
+
+    .tf-topbar__nav {
+        gap: 12px;
+    }
+
+    .tf-topbar__link {
+        font-size: 13px;
+    }
+
+    .lookup-hero h1 {
+        font-size: 28px;
+    }
+}
+
+
+/* 21. REDUCED MOTION ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -1205,32 +1168,7 @@ fieldset {
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
-
         transition-duration: 0.01ms !important;
-
         scroll-behavior: auto !important;
-    }
-}
-@media (max-width: 576px) {
-
-    .tf-topbar__nav {
-        gap: 20px;
-        flex-wrap: wrap;
-    }
-
-    .tf-topbar__link {
-        font-size: 14px;
-        padding: 7px 3px;
-    }
-}
-
-@media (max-width: 360px) {
-
-    .tf-topbar__nav {
-        gap: 12px;
-    }
-
-    .tf-topbar__link {
-        font-size: 13px;
     }
 }

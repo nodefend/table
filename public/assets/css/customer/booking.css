@@ -1,7 +1,4 @@
-
-/* ==========================================================
-   01. COLOR PALETTE AND DESIGN VARIABLES
-   ========================================================== */
+/* 01. COLOR PALETTE AND DESIGN VARIABLES */
 
 :root {
     --customer-primary: #A64D6B;
@@ -28,12 +25,8 @@
     --customer-radius-md: 12px;
     --customer-radius-lg: 18px;
 
-    --customer-shadow:
-        0 8px 28px rgba(166, 77, 107, 0.08);
-
-    --customer-shadow-hover:
-        0 12px 30px rgba(166, 77, 107, 0.15);
-
+    --customer-shadow: 0 8px 28px rgba(166, 77, 107, 0.08);
+    --customer-shadow-hover: 0 12px 30px rgba(166, 77, 107, 0.15);
     --customer-transition: 0.2s ease;
 
     --table-available: #17643F;
@@ -57,9 +50,8 @@
     --table-out-of-service-text: #50545A;
 }
 
-/* ==========================================================
-   02. GLOBAL CUSTOMER STYLES
-   ========================================================== */
+
+/* 02. GLOBAL CUSTOMER STYLES */
 
 body {
     --tf-primary: var(--customer-primary);
@@ -123,9 +115,8 @@ a {
     font-size: 14px;
 }
 
-/* ==========================================================
-   03. HEADER AND NAVIGATION
-   ========================================================== */
+
+/* 03. HEADER AND NAVIGATION */
 
 .customer-header {
     background-color: var(--customer-pink);
@@ -193,48 +184,117 @@ a {
     border-radius: 10px;
 }
 
-/* ==========================================================
-   04. MAIN BOOKING CONTAINER
-   ========================================================== */
+
+/* 04. MAIN BOOKING CONTAINER AND HERO */
 
 .booking-container {
     width: 100%;
     max-width: 1050px;
     flex: 1;
     margin: 0 auto;
-    padding: 48px 24px;
+    padding: 44px 24px 64px;
 }
 
 .booking-intro {
-    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+
+    padding: 56px 30px;
+    margin-bottom: 46px;
+
+    text-align: center;
+
+    border: 1px solid #edd9e2;
+    border-radius: 28px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255, 255, 255, 0.9),
+            transparent 42%
+        ),
+        linear-gradient(
+            135deg,
+            #fff1f6,
+            #f9e1eb
+        );
+}
+
+.booking-intro > * {
+    position: relative;
+    z-index: 1;
+}
+
+.booking-intro::before {
+    content: "";
+    position: absolute;
+
+    width: 260px;
+    height: 260px;
+
+    border-radius: 50%;
+    top: -160px;
+    right: -65px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
+}
+
+.booking-intro::after {
+    content: "";
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    border-radius: 50%;
+    bottom: -160px;
+    left: -80px;
+
+    background: rgba(166, 77, 107, 0.05);
+    pointer-events: none;
 }
 
 .booking-intro .eyebrow {
-    margin: 0 0 12px;
-    color: var(--customer-primary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    display: inline-block;
+
+    margin: 0;
+    padding: 8px 18px;
+
+    color: #a64d6b;
+    background: #ffffff;
+
+    border: 1px solid #edd9e2;
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
     text-transform: uppercase;
 }
 
 .booking-intro h1 {
-    margin: 0 0 14px;
-    color: var(--customer-primary-dark);
-    font-size: clamp(28px, 5vw, 44px);
-    font-weight: 750;
-    line-height: 1.25;
+    margin: 18px 0 14px;
+
+    color: #70364d;
+
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.8px;
 }
 
-.booking-intro p {
-    margin: 8px 0;
-    color: var(--customer-muted);
+.booking-intro p:not(.eyebrow) {
+    max-width: 650px;
+    margin: 0 auto;
+
+    color: #8b717e;
     font-size: 16px;
+    line-height: 1.8;
 }
 
-/* ==========================================================
-   05. BOOKING PROGRESS
-   ========================================================== */
+
+/* 05. BOOKING PROGRESS */
 
 .booking-progress {
     position: relative;
@@ -262,7 +322,6 @@ a {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-
     color: var(--customer-muted);
     font-size: 14px;
     font-weight: 500;
@@ -278,7 +337,6 @@ a {
 
     background-color: var(--customer-pink);
     color: var(--customer-primary);
-
     border: 2px solid var(--customer-background);
     border-radius: 50%;
 
@@ -307,9 +365,8 @@ a {
     color: #FFFFFF;
 }
 
-/* ==========================================================
-   06. CUSTOMER CARD COMPONENT
-   ========================================================== */
+
+/* 06. CUSTOMER CARD COMPONENT */
 
 .tf-card {
     min-width: 0;
@@ -329,9 +386,8 @@ a {
     line-height: 1.4;
 }
 
-/* ==========================================================
-   07. FORM ELEMENTS
-   ========================================================== */
+
+/* 07. FORM ELEMENTS */
 
 .branch-filter {
     width: 100%;
@@ -392,9 +448,8 @@ a {
     color: var(--customer-muted);
 }
 
-/* ==========================================================
-   08. BRANCH GRID
-   ========================================================== */
+
+/* 08. BRANCH GRID */
 
 .branch-grid {
     display: grid;
@@ -403,9 +458,8 @@ a {
     margin-top: 20px;
 }
 
-/* ==========================================================
-   09. BRANCH CARD
-   ========================================================== */
+
+/* 09. BRANCH CARD */
 
 .branch-card {
     position: relative;
@@ -459,9 +513,8 @@ a {
     margin-bottom: 22px;
 }
 
-/* ==========================================================
-   10. BUTTON COMPONENTS
-   ========================================================== */
+
+/* 10. BUTTON COMPONENTS */
 
 .tf-btn {
     min-height: 44px;
@@ -514,9 +567,8 @@ a {
     cursor: not-allowed;
 }
 
-/* ==========================================================
-   11. BRANCH AND AREA BUTTONS
-   ========================================================== */
+
+/* 11. BRANCH AND AREA BUTTONS */
 
 .branch-button,
 .area-button {
@@ -547,9 +599,8 @@ a {
     cursor: not-allowed;
 }
 
-/* ==========================================================
-   12. SELECTED BRANCH AND AREA SUMMARY
-   ========================================================== */
+
+/* 12. SELECTED BRANCH AND AREA SUMMARY */
 
 .selected-branch {
     margin-top: 28px;
@@ -585,9 +636,8 @@ a {
     font-size: 14px;
 }
 
-/* ==========================================================
-   13. LOADING, STATUS AND ERROR MESSAGES
-   ========================================================== */
+
+/* 13. LOADING, STATUS AND ERROR MESSAGES */
 
 #branch-message,
 #area-message,
@@ -631,9 +681,8 @@ a {
     color: var(--customer-danger);
 }
 
-/* ==========================================================
-   14. MULTI-STEP BOOKING NAVIGATION
-   ========================================================== */
+
+/* 14. MULTI-STEP BOOKING NAVIGATION */
 
 .booking-panel {
     min-width: 0;
@@ -666,9 +715,8 @@ a {
     opacity: 1;
 }
 
-/* ==========================================================
-   15. CURRENT BRANCH AND AREA CONTEXT
-   ========================================================== */
+
+/* 15. CURRENT BRANCH AND AREA CONTEXT */
 
 .branch-context {
     margin-bottom: 24px;
@@ -700,9 +748,8 @@ a {
     font-weight: 600;
 }
 
-/* ==========================================================
-   16. EXPLORE SPACE - AREA GRID
-   ========================================================== */
+
+/* 16. EXPLORE SPACE - AREA GRID */
 
 .area-grid {
     display: grid;
@@ -711,9 +758,8 @@ a {
     margin-top: 24px;
 }
 
-/* ==========================================================
-   17. EXPLORE SPACE - AREA CARD
-   ========================================================== */
+
+/* 17. EXPLORE SPACE - AREA CARD */
 
 .area-card {
     display: flex;
@@ -742,9 +788,8 @@ a {
     box-shadow: var(--customer-shadow);
 }
 
-/* ==========================================================
-   18. AREA VISUAL PLACEHOLDERS
-   ========================================================== */
+
+/* 18. AREA VISUAL PLACEHOLDERS */
 
 .area-visual {
     display: flex;
@@ -762,44 +807,27 @@ a {
 }
 
 .area-outdoor {
-    background: linear-gradient(
-        135deg,
-        #FCE8EF,
-        #E7F1E5
-    );
+    background: linear-gradient(135deg, #FCE8EF, #E7F1E5);
 }
 
 .area-indoor {
-    background: linear-gradient(
-        135deg,
-        #F8D7E3,
-        #FFF0DF
-    );
+    background: linear-gradient(135deg, #F8D7E3, #FFF0DF);
 }
 
 .area-vip {
-    background: linear-gradient(
-        135deg,
-        #EBC0D0,
-        #F5DFCD
-    );
+    background: linear-gradient(135deg, #EBC0D0, #F5DFCD);
 }
 
 .area-quiet {
-    background: linear-gradient(
-        135deg,
-        #F7E2EA,
-        #E8E2F2
-    );
+    background: linear-gradient(135deg, #F7E2EA, #E8E2F2);
 }
 
 .area-default {
     background-color: var(--customer-pink);
 }
 
-/* ==========================================================
-   19. AREA CARD CONTENT
-   ========================================================== */
+
+/* 19. AREA CARD CONTENT */
 
 .area-content {
     display: flex;
@@ -839,9 +867,8 @@ a {
     font-weight: 600;
 }
 
-/* ==========================================================
-   20. VIP SURCHARGE NOTICE
-   ========================================================== */
+
+/* 20. VIP SURCHARGE NOTICE */
 
 .vip-notice {
     margin: 0 0 16px;
@@ -854,21 +881,17 @@ a {
     font-weight: 600;
 }
 
-/* ==========================================================
-   21. SMART BRANCH ALTERNATIVES
-   ========================================================== */
+
+/* 21. SMART BRANCH ALTERNATIVES */
 
 .smart-alternatives {
     margin-top: 28px;
     padding: 24px;
-
     background-color: var(--customer-background);
     border: 1px solid var(--customer-border);
     border-left: 5px solid var(--customer-primary);
     border-radius: var(--customer-radius-lg);
-
     animation: customerFadeIn 0.25s ease;
-
     scroll-margin-top: 20px;
 }
 
@@ -890,23 +913,17 @@ a {
 
 .alternatives-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     margin-top: 20px;
 }
 
 .alternatives-group-title {
     grid-column: 1 / -1;
-
     margin: 12px 0 0;
     padding-bottom: 10px;
-
     color: var(--customer-primary-dark);
     border-bottom: 1px solid var(--customer-border);
-
     font-size: 16px;
     font-weight: 700;
 }
@@ -952,13 +969,10 @@ a {
 .alternative-type {
     align-self: flex-start;
     padding: 5px 12px;
-
     background-color: var(--customer-pink-soft);
     color: var(--customer-primary-dark);
-
     border: 1px solid var(--customer-border);
     border-radius: 20px;
-
     font-size: 12px;
     font-weight: 650;
 }
@@ -975,12 +989,10 @@ a {
     min-height: 44px;
     margin-top: auto;
     padding: 10px 14px;
-
     background-color: var(--customer-primary);
     color: #FFFFFF;
     border: 1px solid var(--customer-primary);
     border-radius: var(--customer-radius-sm);
-
     font-size: 14px;
     font-weight: 600;
 }
@@ -1012,9 +1024,8 @@ a {
     margin-top: 16px;
 }
 
-/* ==========================================================
-   22. TABLE MAP INTRODUCTION
-   ========================================================== */
+
+/* 22. TABLE MAP INTRODUCTION */
 
 .table-map-intro {
     margin: 24px 0 20px;
@@ -1033,9 +1044,8 @@ a {
     font-size: 14px;
 }
 
-/* ==========================================================
-   23. TABLE STATUS LEGEND
-   ========================================================== */
+
+/* 23. TABLE STATUS LEGEND */
 
 .table-legend {
     display: flex;
@@ -1044,7 +1054,6 @@ a {
     gap: 12px 20px;
     margin-bottom: 20px;
     padding: 16px;
-
     background-color: var(--customer-card);
     border: 1px solid var(--customer-border);
     border-radius: var(--customer-radius-md);
@@ -1087,9 +1096,8 @@ a {
     background-color: var(--table-out-of-service);
 }
 
-/* ==========================================================
-   24. RESTAURANT TABLE MAP
-   ========================================================== */
+
+/* 24. RESTAURANT TABLE MAP */
 
 .table-map {
     position: relative;
@@ -1102,25 +1110,16 @@ a {
     background-color: var(--customer-card);
 
     background-image:
-        linear-gradient(
-            #F2DFE6 1px,
-            transparent 1px
-        ),
-        linear-gradient(
-            90deg,
-            #F2DFE6 1px,
-            transparent 1px
-        );
+        linear-gradient(#F2DFE6 1px, transparent 1px),
+        linear-gradient(90deg, #F2DFE6 1px, transparent 1px);
 
     background-size: 25px 25px;
-
     border: 2px dashed var(--customer-pink-medium);
     border-radius: var(--customer-radius-lg);
 }
 
-/* ==========================================================
-   25. TABLE NODE
-   ========================================================== */
+
+/* 25. TABLE NODE */
 
 .table-node {
     position: absolute;
@@ -1182,9 +1181,8 @@ a {
     z-index: 3;
 }
 
-/* ==========================================================
-   26. TABLE STATUS COLORS
-   ========================================================== */
+
+/* 26. TABLE STATUS COLORS */
 
 .table-node.available {
     background-color: var(--table-available-bg);
@@ -1216,9 +1214,8 @@ a {
     color: var(--table-out-of-service-text);
 }
 
-/* ==========================================================
-   27. TABLE NODE TEXT
-   ========================================================== */
+
+/* 27. TABLE NODE TEXT */
 
 .table-number {
     display: block;
@@ -1243,9 +1240,8 @@ a {
     overflow-wrap: anywhere;
 }
 
-/* ==========================================================
-   28. TABLE MAP FALLBACK GRID
-   ========================================================== */
+
+/* 28. TABLE MAP FALLBACK GRID */
 
 .table-map.fallback-grid {
     display: grid;
@@ -1265,9 +1261,8 @@ a {
     transform: none;
 }
 
-/* ==========================================================
-   29. TABLE STATISTICS
-   ========================================================== */
+
+/* 29. TABLE STATISTICS */
 
 .table-statistics {
     display: grid;
@@ -1326,19 +1321,16 @@ a {
     color: var(--table-reserved-text);
 }
 
-/* ==========================================================
-   30. TABLE DETAIL INFORMATION
-   ========================================================== */
+
+/* 30. TABLE DETAIL INFORMATION */
 
 .table-detail {
     margin-top: 24px;
     padding: 22px;
     background-color: var(--customer-pink-soft);
-
     border: 1px solid var(--customer-border);
     border-left: 5px solid var(--customer-primary);
     border-radius: var(--customer-radius-md);
-
     animation: customerFadeIn 0.25s ease;
 }
 
@@ -1367,9 +1359,8 @@ a {
     color: var(--table-reserved-text);
 }
 
-/* ==========================================================
-   31. TABLE MAP NOTICE
-   ========================================================== */
+
+/* 31. TABLE MAP NOTICE */
 
 .table-map-note {
     margin: 24px 0 0;
@@ -1389,9 +1380,8 @@ a {
     color: var(--customer-muted);
 }
 
-/* ==========================================================
-   32. CUSTOMER FOOTER
-   ========================================================== */
+
+/* 32. CUSTOMER FOOTER */
 
 .customer-footer {
     margin-top: auto;
@@ -1404,9 +1394,8 @@ a {
     text-align: center;
 }
 
-/* ==========================================================
-   33. BOOKING FORM
-   ========================================================== */
+
+/* 33. BOOKING FORM */
 
 .booking-form {
     margin: 24px 0;
@@ -1477,19 +1466,16 @@ a {
     color: var(--customer-danger);
 }
 
-/* ==========================================================
-   34. SMART TABLE RECOMMENDATION
-   ========================================================== */
+
+/* 34. SMART TABLE RECOMMENDATION */
 
 .recommendation {
     margin: 20px 0;
     padding: 20px;
     background-color: var(--customer-pink-soft);
-
     border: 1px solid var(--customer-pink-medium);
     border-left: 5px solid var(--customer-primary);
     border-radius: var(--customer-radius-md);
-
     animation: customerFadeIn 0.25s ease;
 }
 
@@ -1512,9 +1498,8 @@ a {
     min-height: 42px;
 }
 
-/* ==========================================================
-   35. TABLE ELIGIBILITY AND SELECTION
-   ========================================================== */
+
+/* 35. TABLE ELIGIBILITY AND SELECTION */
 
 .table-node.not-eligible {
     background-color: var(--customer-card);
@@ -1551,9 +1536,8 @@ a {
     overflow-wrap: anywhere;
 }
 
-/* ==========================================================
-   36. RESERVATION CONFIRMATION SUMMARY
-   ========================================================== */
+
+/* 36. RESERVATION CONFIRMATION SUMMARY */
 
 #confirmation-summary {
     padding: 24px;
@@ -1579,15 +1563,10 @@ a {
 
 .summary-row {
     display: grid;
-
-    grid-template-columns:
-        minmax(110px, 1fr)
-        minmax(0, 1.6fr);
-
+    grid-template-columns: minmax(110px, 1fr) minmax(0, 1.6fr);
     align-items: start;
     gap: 16px;
     padding: 12px 0;
-
     border-bottom: 1px solid rgba(166, 77, 107, 0.12);
 }
 
@@ -1611,9 +1590,8 @@ a {
     white-space: pre-wrap;
 }
 
-/* ==========================================================
-   37. CUSTOMER INFORMATION FORM
-   ========================================================== */
+
+/* 37. CUSTOMER INFORMATION FORM */
 
 .reservation-form {
     margin-top: 28px;
@@ -1712,9 +1690,8 @@ a {
     font-size: 12px;
 }
 
-/* ==========================================================
-   38. RESERVATION NOTICE
-   ========================================================== */
+
+/* 38. RESERVATION NOTICE */
 
 .reservation-notice {
     margin-top: 24px;
@@ -1738,9 +1715,8 @@ a {
     line-height: 1.7;
 }
 
-/* ==========================================================
-   39. RESERVATION MESSAGES
-   ========================================================== */
+
+/* 39. RESERVATION MESSAGES */
 
 .reservation-message {
     margin: 22px 0 0;
@@ -1776,9 +1752,8 @@ a {
     outline-offset: 3px;
 }
 
-/* ==========================================================
-   40. RESERVATION SUBMIT AND LOADING STATE
-   ========================================================== */
+
+/* 40. RESERVATION SUBMIT AND LOADING STATE */
 
 .reservation-form .step-actions {
     margin-bottom: 0;
@@ -1805,11 +1780,9 @@ a {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-
     border: 2px solid rgba(121, 53, 78, 0.25);
     border-top-color: var(--customer-primary-dark);
     border-radius: 50%;
-
     animation: reservationSpin 0.8s linear infinite;
 }
 
@@ -1819,9 +1792,8 @@ a {
     }
 }
 
-/* ==========================================================
-   41. RESERVATION SUCCESS SCREEN
-   ========================================================== */
+
+/* 41. RESERVATION SUCCESS SCREEN */
 
 .reservation-success {
     max-width: 760px;
@@ -1840,7 +1812,6 @@ a {
     height: 80px;
     display: grid;
     place-items: center;
-
     margin: 0 auto 24px;
 
     background-color: var(--table-available-bg);
@@ -1850,7 +1821,6 @@ a {
 
     font-size: 40px;
     font-weight: 750;
-
     box-shadow: 0 0 0 9px rgba(56, 132, 92, 0.06);
 }
 
@@ -1870,9 +1840,8 @@ a {
     line-height: 1.8;
 }
 
-/* ==========================================================
-   42. RESERVATION CODE CARD
-   ========================================================== */
+
+/* 42. RESERVATION CODE CARD */
 
 .reservation-code-card {
     display: flex;
@@ -1927,9 +1896,8 @@ a {
     font-size: 12px;
 }
 
-/* ==========================================================
-   43. RESERVATION STATUS
-   ========================================================== */
+
+/* 43. RESERVATION STATUS */
 
 .reservation-status {
     display: inline-flex;
@@ -1957,18 +1925,15 @@ a {
     border: 1px solid #E6C78C;
 }
 
-/* ==========================================================
-   44. SUCCESS BOOKING DETAILS
-   ========================================================== */
+
+/* 44. SUCCESS BOOKING DETAILS */
 
 .success-booking-details {
     margin: 28px 0;
     padding: 24px;
-
     background-color: var(--customer-card);
     border: 1px solid var(--customer-border);
     border-radius: var(--customer-radius-md);
-
     text-align: left;
 }
 
@@ -1987,9 +1952,8 @@ a {
     min-height: 48px;
 }
 
-/* ==========================================================
-   45. ANIMATIONS
-   ========================================================== */
+
+/* 45. ANIMATIONS */
 
 @keyframes customerFadeIn {
     from {
@@ -2003,9 +1967,8 @@ a {
     }
 }
 
-/* ==========================================================
-   46. RESPONSIVE - TABLET
-   ========================================================== */
+
+/* 46. RESPONSIVE - TABLET */
 
 @media (max-width: 900px) {
 
@@ -2051,9 +2014,16 @@ a {
     }
 }
 
-/* ==========================================================
-   47. RESPONSIVE - MOBILE
-   ========================================================== */
+@media (max-width: 768px) {
+
+    .booking-intro {
+        padding: 40px 24px;
+        margin-bottom: 34px;
+    }
+}
+
+
+/* 47. RESPONSIVE - MOBILE */
 
 @media (max-width: 700px) {
 
@@ -2077,23 +2047,6 @@ a {
 
     .booking-container {
         padding: 28px 16px;
-    }
-
-    .booking-intro {
-        margin-bottom: 24px;
-    }
-
-    .booking-intro h1 {
-        font-size: 30px;
-    }
-
-    .booking-intro p {
-        font-size: 14px;
-    }
-
-    .booking-intro .eyebrow {
-        font-size: 10px;
-        letter-spacing: 2px;
     }
 
     .booking-progress {
@@ -2321,10 +2274,7 @@ a {
     .summary-row {
         gap: 10px;
         padding: 10px 0;
-
-        grid-template-columns:
-            minmax(90px, 1fr)
-            minmax(0, 1.5fr);
+        grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr);
     }
 
     .summary-label {
@@ -2390,9 +2340,8 @@ a {
     }
 }
 
-/* ==========================================================
-   48. RESPONSIVE - FORMS
-   ========================================================== */
+
+/* 48. RESPONSIVE - FORMS */
 
 @media (max-width: 600px) {
 
@@ -2469,9 +2418,33 @@ a {
     }
 }
 
-/* ==========================================================
-   49. RESPONSIVE - SMALL TABLE MAP
-   ========================================================== */
+
+/* HERO - MOBILE */
+
+@media (max-width: 576px) {
+
+    .booking-intro {
+        padding: 32px 18px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+    }
+
+    .booking-intro h1 {
+        font-size: 34px;
+        letter-spacing: -1px;
+    }
+
+    .booking-intro p:not(.eyebrow) {
+        font-size: 14px;
+    }
+
+    .booking-intro .eyebrow {
+        font-size: 10px;
+    }
+}
+
+
+/* 49. RESPONSIVE - SMALL TABLE MAP */
 
 @media (max-width: 480px) {
 
@@ -2594,9 +2567,8 @@ a {
     }
 }
 
-/* ==========================================================
-   50. RESPONSIVE - EXTRA SMALL MOBILE
-   ========================================================== */
+
+/* 50. RESPONSIVE - EXTRA SMALL MOBILE */
 
 @media (max-width: 380px) {
 
@@ -2605,7 +2577,7 @@ a {
     }
 
     .booking-intro h1 {
-        font-size: 26px;
+        font-size: 28px;
     }
 
     .tf-card {
@@ -2717,9 +2689,8 @@ a {
     }
 }
 
-/* ==========================================================
-   51. ACCESSIBILITY - REDUCED MOTION
-   ========================================================== */
+
+/* 51. ACCESSIBILITY - REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
 
