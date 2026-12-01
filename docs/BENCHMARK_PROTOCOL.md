@@ -203,7 +203,10 @@ Lưu tại `experiments/raw/<ngày>_<người đo>/`: `runs.csv`, HAR bản **sa
 | Phụ thuộc | Ảnh hưởng | Hiện trạng |
 |---|---|---|
 | Staff Flow và lõi Benchmark trên `main` | `reload.php`, `fetch.php` đã ở `main` nhưng cần `benchmark_page.php`, `bench-core.js` và Staff API của `staff-flow` mới chạy được | Chờ PR `staff-flow` → `main` |
-| HAR xuất từ Chrome thật | Chưa kiểm tra ghép `run_id` bằng file HAR; mới đối chiếu qua DevTools Protocol | Người đo làm khi đo thử |
+| HAR xuất từ Chrome thật, nhóm A | Không còn | **PASS 9/9 mẫu chạy thử** ngày 02/12/2026 (3 mẫu mỗi phương pháp, Chrome hồ sơ Khách): HAR sanitized, ghép đúng `run_id`, số request trong HAR bằng `request_count`, TTFB lệch DevTools tối đa 1,0 ms |
+| HAR xuất từ Chrome thật, nhóm B2/B3 | Chưa kiểm tra ghép `run_id` bằng file HAR ở cửa sổ 120 giây; mới đối chiếu qua DevTools Protocol và log Apache | **NOT TESTED**, người đo làm trước khi đo B2/B3 chính thức |
+
+Lượt HAR nhóm A ở trên là `phase=trial`, chạy trên bản ghép cục bộ trước khi merge, nên chỉ chứng minh quy trình đo đúng. Nó **không phải dữ liệu thực nghiệm chính thức**: không đưa vào bảng kết quả, không tính median, không gộp với 30 mẫu. File HAR và CSV của lượt này không đưa vào repo. Dữ liệu chính thức chỉ gồm các dòng `phase=measure`, đo trên commit đã merge sau khi `official_enabled` được bật.
 
 ## 11. Giới hạn
 
