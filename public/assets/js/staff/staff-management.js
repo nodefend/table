@@ -20,6 +20,11 @@
     const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
     });
+    const clock = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+    const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });   // dạng YYYY-MM-DD
+    const dayLabel = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric',
+    });
 
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
@@ -108,19 +113,31 @@
                 details.replaceChildren(element('p', 'Chọn một bàn để xem chi tiết.', 'tf-muted'));
                 return;
             }
+            // Mô hình thu nhỏ của bàn đang chọn: chỉ trang trí, trình đọc màn hình bỏ qua.
+            const stage = element('div', '', 'staff-table-stage');
+            stage.dataset.areaType = table.area_type;
+            stage.setAttribute('aria-hidden', 'true');
+            const model = element('div', '', 'staff-table-model');
+            model.dataset.capacity = table.capacity;
+            model.dataset.status = table.display_status;
+            stage.append(model);
             const title = element('h2', table.table_number);
             title.tabIndex = -1;
+            const facts = element('dl', '', 'staff-table-facts');
+            for (const [label, value] of [
+                ['Khu vực', table.area_name],
+                ['Sức chứa', `${table.capacity} chỗ`],
+                ['Phụ phí', table.vip_rate ? `${table.vip_rate}%` : 'Không'],
+            ]) {
+                facts.append(element('dt', label), element('dd', value));
+            }
             const shown = element('p', 'Theo thời điểm xem ');
             shown.append(badge(table.display_status));
             const physical = element('p', 'Trạng thái vật lý hiện tại ');
             physical.append(badge(table.physical_status));
             const actions = element('div', '', 'staff-management__actions');
             appendActions(actions, table.id, tableActions[table.physical_status], pending);
-            details.replaceChildren(
-                title,
-                element('p', `${table.area_name} · ${table.capacity} chỗ${table.vip_rate ? ` · Phụ phí ${table.vip_rate}%` : ''}`, 'tf-muted'),
-                shown, physical, actions,
-            );
+            details.replaceChildren(stage, title, facts, shown, physical, actions);
         }
 
         function renderMap(pending) {
@@ -231,6 +248,34 @@
         };
     }
 
+    // Một mốc trên timeline: cột giờ bên trái, thẻ lượt đặt bên phải. Lớp staff-reservation và h2 giữ nguyên cho test.
+    function reservationItem(row, start, now, pending) {
+        const item = element('li', '', 'staff-timeline__item');
+        item.dataset.status = row.status;
+        const minutes = (start.getTime() - now) / 60000;
+        const soon = (row.status === 'pending' || row.status === 'confirmed') && minutes >= 0 && minutes <= 60;
+        const when = element('p', '', 'staff-timeline__time');
+        const begin = element('time', clock.format(start));
+        begin.dateTime = row.start_at;
+        const end = element('time', `đến ${clock.format(new Date(row.end_at))}`);
+        end.dateTime = row.end_at;
+        when.append(begin, end);
+        const article = element('article', '', 'staff-reservation');
+        const header = element('header', '', 'staff-reservation__header');
+        header.append(element('h2', row.reservation_code), badge(row.status));
+        if (soon) header.append(element('span', `Còn ${Math.round(minutes)} phút`, 'staff-timeline__soon'));
+        const contact = element('p', `${row.customer_name} · ${row.phone}`, 'staff-reservation__guest');
+        const party = element('p', `Bàn ${row.table_number} · ${row.area_name} · ${row.party_size} khách`, 'tf-muted');
+        const range = element('p', `${vietnamTime.format(start)} – ${vietnamTime.format(new Date(row.end_at))}`, 'tf-sr-only');
+        article.append(header, contact, party, range);
+        if (row.note) article.append(element('p', `Ghi chú: ${row.note}`, 'staff-reservation__note'));
+        const actions = element('div', '', 'staff-management__actions');
+        appendActions(actions, row.id, reservationActions[row.status], pending);
+        if (actions.childElementCount) article.append(actions);
+        item.append(when, article);
+        return item;
+    }
+
     function reservationView(panel) {
         const content = panel.querySelector('[data-staff-content]');
         const date = panel.querySelector('input[name="date"]');
@@ -243,23 +288,38 @@
             resetBranch: () => fillOptions(table, 'Tất cả bàn', []),
             setTables: rows => fillOptions(table, 'Tất cả bàn', rows.map(row => [row.id, row.table_number])),
             clear: () => content.replaceChildren(),
+            // Timeline: nhóm theo ngày (giờ Việt Nam), mỗi lượt một mốc giờ; vạch "Bây giờ" chỉ có ở ngày hôm nay.
             render(rows, pending) {
-                const entries = [];
+                const now = Date.now();
+                const today = dayKey.format(now);
+                const days = new Map();
                 for (const row of rows) {
-                    const article = element('article', '', 'staff-reservation');
-                    const header = element('header', '', 'staff-reservation__header');
-                    header.append(element('h2', row.reservation_code), badge(row.status));
-                    const contact = element('p', `${row.customer_name} · ${row.phone}`);
-                    const time = element('p', `${vietnamTime.format(new Date(row.start_at))} – ${vietnamTime.format(new Date(row.end_at))}`, 'tf-muted');
-                    const party = element('p', `Bàn ${row.table_number} · ${row.area_name} · ${row.party_size} khách`, 'tf-muted');
-                    article.append(header, contact, time, party);
-                    if (row.note) article.append(element('p', `Ghi chú: ${row.note}`));
-                    const actions = element('div', '', 'staff-management__actions');
-                    appendActions(actions, row.id, reservationActions[row.status], pending);
-                    if (actions.childElementCount) article.append(actions);
-                    entries.push(article);
+                    const key = dayKey.format(new Date(row.start_at));
+                    if (!days.has(key)) days.set(key, []);
+                    days.get(key).push(row);
                 }
-                content.replaceChildren(...(entries.length ? entries : [empty('Không có lượt đặt phù hợp với bộ lọc.')]));
+                const sections = [];
+                for (const [key, dayRows] of days) {
+                    const section = element('section', '', 'staff-timeline');
+                    const label = element('p', '', 'staff-timeline__day');
+                    const date = element('time', dayLabel.format(new Date(dayRows[0].start_at)));
+                    date.dateTime = key;
+                    label.append(date, element('span', ` · ${dayRows.length} lượt${key === today ? ' · Hôm nay' : ''}`));
+                    const list = element('ol', '', 'staff-timeline__list');
+                    let nowShown = key !== today;
+                    for (const row of dayRows) {
+                        const start = new Date(row.start_at);
+                        if (!nowShown && start.getTime() > now) {
+                            list.append(element('li', `Bây giờ · ${clock.format(now)}`, 'staff-timeline__now'));
+                            nowShown = true;
+                        }
+                        list.append(reservationItem(row, start, now, pending));
+                    }
+                    if (!nowShown) list.append(element('li', `Bây giờ · ${clock.format(now)}`, 'staff-timeline__now'));
+                    section.append(label, list);
+                    sections.push(section);
+                }
+                content.replaceChildren(...(sections.length ? sections : [empty('Không có lượt đặt phù hợp với bộ lọc.')]));
             },
         };
     }

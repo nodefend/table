@@ -637,12 +637,6 @@ body {
     margin-block-start: .75rem;
 }
 
-.staff-reservation + .staff-reservation {
-    margin-block-start: 1rem;
-    padding-block-start: 1rem;
-    border-block-start: 1px solid var(--tf-border);
-}
-
 .staff-reservation__header {
     display: flex;
     align-items: center;
@@ -749,6 +743,410 @@ body {
     background: var(--tf-selected);
 }
 
+/* ---- Lượt đặt bàn: timeline theo ngày ---- */
+
+.staff-reservation-list {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border-color: #fff;
+    border-radius: 20px;
+    box-shadow: var(--lift-2);
+}
+
+.staff-timeline + .staff-timeline {
+    margin-block-start: 1.75rem;
+}
+
+.staff-timeline__day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem;
+    margin: 0 0 1rem;
+    color: var(--tf-muted);
+}
+
+.staff-timeline__day time {
+    color: var(--tf-heading);
+    font-family: var(--staff-display);
+    font-size: 1.375rem;
+}
+
+.staff-timeline__day time::first-letter {
+    text-transform: uppercase;
+}
+
+.staff-timeline__list {
+    --time-col: 4.75rem;
+    position: relative;
+    display: grid;
+    gap: .875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Trục thời gian chạy qua tâm các chấm trạng thái. */
+.staff-timeline__list::before {
+    content: "";
+    position: absolute;
+    inset-block: .75rem;
+    inset-inline-start: calc(var(--time-col) + .75rem - 1px);
+    inline-size: 2px;
+    border-radius: 2px;
+    background: linear-gradient(var(--staff-gold), var(--tf-border));
+}
+
+.staff-timeline__item {
+    --dot: var(--tf-reserved);
+    display: grid;
+    grid-template-columns: var(--time-col) 1.5rem minmax(0, 1fr);
+    align-items: start;
+}
+
+.staff-timeline__item[data-status="confirmed"] { --dot: var(--tf-cleaning); }
+.staff-timeline__item[data-status="checked_in"] { --dot: var(--staff-plum); }
+.staff-timeline__item[data-status="completed"] { --dot: var(--tf-available); }
+.staff-timeline__item[data-status="cancelled"] { --dot: var(--tf-occupied); }
+
+.staff-timeline__item::before {
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    position: relative;
+    inline-size: .875rem;
+    aspect-ratio: 1;
+    margin-block-start: .875rem;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 3px var(--tf-surface), 0 2px 6px #49243640;
+}
+
+.staff-timeline__time {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    justify-items: end;
+    margin: .5rem 0 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.staff-timeline__time time:first-child {
+    color: var(--tf-heading);
+    font-family: var(--staff-display);
+    font-size: 1.375rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.1;
+}
+
+.staff-timeline__time time + time {
+    color: var(--tf-muted);
+    font-size: .8125rem;
+}
+
+.staff-timeline__item .staff-reservation {
+    grid-column: 3;
+    grid-row: 1;
+    padding: .875rem 1rem;
+    border: 1px solid #fff;
+    border-inline-start: 4px solid var(--dot);
+    border-radius: 16px;
+    background: var(--tf-surface);
+    box-shadow: var(--lift-1);
+}
+
+/* Lượt đã xong hoặc đã hủy lùi xuống nền: phẳng, không nổi. */
+.staff-timeline__item[data-status="completed"] .staff-reservation,
+.staff-timeline__item[data-status="cancelled"] .staff-reservation {
+    background: var(--tf-bg);
+    box-shadow: none;
+}
+
+.staff-reservation__header h2 {
+    font-family: var(--staff-display);
+}
+
+.staff-reservation__guest {
+    color: var(--tf-heading);
+    font-weight: 600;
+}
+
+.staff-reservation__note {
+    padding: .5rem .75rem;
+    border-radius: 10px;
+    background: var(--staff-gold-wash);
+}
+
+.staff-timeline__soon {
+    padding: .125rem .625rem;
+    border-radius: 999px;
+    background: #FFF0CE;
+    color: var(--tf-reserved);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.staff-timeline__now {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-inline-start: calc(var(--time-col) + .375rem);
+    color: var(--tf-occupied);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.staff-timeline__now::before {
+    content: "";
+    order: -1;
+    inline-size: .75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px #FCE8E8;
+}
+
+.staff-timeline__now::after {
+    content: "";
+    flex: 1;
+    block-size: 2px;
+    background: currentColor;
+}
+
+/* ---- Đơn gọi món: phiếu in ---- */
+
+.staff-ticket {
+    --ticket-ink: var(--staff-gold-ink);
+    padding: 1.125rem 1.25rem;
+    border-color: #fff;
+    border-block-start: 6px solid var(--ticket-ink);
+    border-radius: 18px;
+    box-shadow: var(--lift-2);
+}
+
+.staff-ticket[data-status="completed"] { --ticket-ink: var(--tf-available); }
+.staff-ticket[data-status="cancelled"] { --ticket-ink: var(--tf-occupied); }
+
+.staff-ticket h2 {
+    font-family: var(--staff-display);
+}
+
+.staff-ticket .staff-ticket__table {
+    margin-block: .5rem 0;
+    color: var(--tf-heading);
+    font-family: var(--staff-display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+}
+
+.staff-ticket .staff-order-items {
+    display: grid;
+    gap: .5rem;
+    margin: .875rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.staff-ticket__line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .75rem;
+}
+
+.staff-ticket__qty {
+    min-inline-size: 2.5rem;
+    padding: .125rem .375rem;
+    border-radius: 8px;
+    background: var(--staff-gold-wash);
+    color: var(--tf-heading);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.staff-ticket__dish {
+    font-weight: 600;
+}
+
+.staff-ticket__dish small {
+    display: block;
+    color: var(--tf-muted);
+    font-size: .8125rem;
+    font-weight: 400;
+}
+
+.staff-ticket__amount {
+    font-variant-numeric: tabular-nums;
+}
+
+.staff-ticket[data-status="cancelled"] .staff-ticket__dish,
+.staff-ticket[data-status="cancelled"] .staff-ticket__amount {
+    text-decoration: line-through;
+}
+
+/* Đường xé: nét đứt và hai khuyết tròn ở mép, cùng màu nền trang. */
+.staff-ticket__tear {
+    position: relative;
+    margin: 1rem -1.25rem .75rem;
+    border-block-start: 2px dashed var(--tf-border);
+}
+
+.staff-ticket__tear::before,
+.staff-ticket__tear::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -.75rem;
+    inline-size: 1.375rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tf-bg);
+    box-shadow: inset 0 2px 3px #4924361f;
+}
+
+.staff-ticket__tear::before { inset-inline-start: -.75rem; }
+.staff-ticket__tear::after { inset-inline-end: -.75rem; }
+
+.staff-ticket .staff-order-totals {
+    padding-block-start: 0;
+    border: 0;
+}
+
+.staff-ticket .staff-order-totals :nth-last-child(-n+2) {
+    font-family: var(--staff-display);
+    font-size: 1.25rem;
+}
+
+/* ---- Thực đơn: món nổi trên đĩa ---- */
+
+[data-staff-catalog="menu"] .staff-catalog-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 3.5rem 1.25rem;   /* khoảng hàng lớn hơn phần đĩa nhô lên khỏi thẻ */
+    padding-block-start: 2.5rem;
+}
+
+.staff-dish {
+    display: grid;
+    align-content: start;
+    padding-block-start: 0;
+    border-color: #fff;
+    border-radius: 22px;
+    box-shadow: var(--lift-2);
+    transition: translate .2s, box-shadow .2s;
+}
+
+.staff-dish:hover {
+    translate: 0 -4px;
+    box-shadow: var(--lift-3);
+}
+
+.staff-dish__plate {
+    display: grid;
+    place-items: center;
+    inline-size: min(9.5rem, 72%);
+    aspect-ratio: 1;
+    margin: -2.5rem auto .875rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 56%, #EFE4DD 57% 63%, #fff 64% 72%, #E7D9D1 73%);
+    box-shadow: 0 16px 22px -10px #49243666, 0 3px 6px #4924361f;
+}
+
+/* Không có ảnh: nắp chuông phục vụ trên đĩa. Có ảnh thì ảnh phủ lên đúng chỗ đó. */
+.staff-dish__plate::before {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 58%;
+    aspect-ratio: 1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='24' cy='7' r='3' fill='%237A5A22'/%3E%3Cpath d='M5 31a19 19 0 0 1 38 0z' fill='url(%23g)' stroke='%237A5A22' stroke-width='1.5'/%3E%3Cpath d='M14 20a12 12 0 0 1 8-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' opacity='.8'/%3E%3Crect x='2' y='31' width='44' height='4' rx='2' fill='%237A5A22'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 3px 3px #49243633);
+}
+
+.staff-dish__plate .staff-menu-image {
+    position: relative;   /* nằm trên nắp chuông, vốn có lớp vẽ riêng do filter */
+    z-index: 1;
+    grid-area: 1 / 1;
+    inline-size: 82%;
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.staff-dish[data-available="false"] {
+    background: var(--tf-bg);
+}
+
+.staff-dish[data-available="false"] .staff-dish__plate {
+    filter: grayscale(.85);
+}
+
+.staff-dish .staff-dish__price {
+    margin-block: .25rem .5rem;
+    font-family: var(--staff-display);
+    font-size: 1.375rem;
+}
+
+.staff-dish .tf-btn {
+    justify-self: start;
+}
+
+/* ---- Thông báo nổi ---- */
+
+.staff-toasts {
+    position: fixed;
+    z-index: 6;
+    inset-block-end: 1.5rem;   /* góc dưới: không che nút Thông báo và Đăng xuất ở header */
+    inset-inline-end: 1.5rem;
+    display: grid;
+    gap: .5rem;
+    inline-size: min(21rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.staff-toast {
+    --icon: var(--icon-dashboard);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: .75rem;
+    padding: .75rem 1rem;
+    border: 1px solid #C9A36B66;
+    border-inline-start: 4px solid var(--staff-gold);
+    border-radius: 16px;
+    background: var(--staff-burgundy);
+    color: #FFF8EE;
+    box-shadow: inset 0 1px 0 #ffffff33, 0 6px 12px #2A0F1C59, 0 20px 36px #2A0F1C4d;
+}
+
+.staff-toast[data-kind="reservation"] { --icon: var(--icon-reservations); }
+.staff-toast[data-kind="table"] { --icon: var(--icon-tables); }
+.staff-toast[data-kind="order"] { --icon: var(--icon-orders); }
+
+.staff-toast::before {
+    content: "";
+    grid-row: 1 / 3;
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--icon) center / 1.25rem no-repeat, var(--staff-plum);
+    box-shadow: inset 0 1px 0 #ffffff4d;
+}
+
+.staff-toast span {
+    color: #F3E3D3;
+    font-size: .8125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .staff-toast {
+        animation: staff-toast-in .35s cubic-bezier(.2, .9, .3, 1.2) both;
+    }
+}
+
+@keyframes staff-toast-in {
+    from { opacity: 0; translate: 0 -.75rem; scale: .96; }
+}
+
 @media (min-width: 1100px) {
     /* Menu là cột riêng. Hàng cuối 1fr nhận phần cao dư, nên menu cao không kéo giãn các hàng nội dung. */
     .staff-dashboard {
@@ -834,7 +1232,8 @@ body {
     .staff-task,
     .staff-shortcut,
     .staff-dashboard .tf-btn,
-    .staff-login .tf-btn {
+    .staff-login .tf-btn,
+    .staff-dish {
         transition: none;
     }
 }
@@ -921,5 +1320,28 @@ body {
 
     .staff-order-line .tf-label:first-child {
         grid-column: 1 / -1;
+    }
+
+    .staff-timeline__list {
+        --time-col: 3.25rem;
+    }
+
+    .staff-timeline__item {
+        grid-template-columns: var(--time-col) 1.25rem minmax(0, 1fr);
+    }
+
+    .staff-timeline__time time:first-child {
+        font-size: 1.125rem;
+    }
+
+    .staff-timeline__item .staff-reservation {
+        padding: .75rem;
+    }
+
+    /* Đáy màn hình là thanh điều hướng, nên toast lên trên cùng. */
+    .staff-toasts {
+        inset-block: .75rem auto;
+        inset-inline: .75rem;
+        inline-size: auto;
     }
 }
