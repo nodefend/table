@@ -47,7 +47,23 @@ function api_run(callable $handler): void
         api_error($e->status, $e->errorCode, $e->getMessage(), $e->details);
     } catch (Throwable $e) {
         // Không ghi body, SQL, password, phone hoặc stack trace vào log chung.
-        error_log('TableFlow API failure: ' . get_class($e));
+        error_log(sprintf(
+            'TableFlow API failure: %s at %s:%d',
+            get_class($e),
+            $e->getFile(),
+            $e->getLine()
+        ));
+        if (api_database_unavailable($e)) {
+            header('Retry-After: 5');
+            api_error(503, 'SERVICE_UNAVAILABLE', 'Hệ thống tạm thời không khả dụng. Vui lòng thử lại sau.');
+        }
         api_error(500, 'INTERNAL_ERROR', 'Máy chủ gặp lỗi.');
     }
+}
+
+// Chỉ lỗi ở tầng kết nối mới là "không khả dụng": 2002/2003 không kết nối được, 2006/2013 mất kết nối, 1040 hết kết nối.
+// Lỗi SQL thường (ràng buộc, trigger, cú pháp) vẫn là lỗi của máy chủ nên giữ 500.
+function api_database_unavailable(Throwable $e): bool
+{
+    return $e instanceof PDOException && in_array((int)($e->errorInfo[1] ?? 0), [2002, 2003, 2006, 2013, 1040], true);
 }

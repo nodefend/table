@@ -1,0 +1,36 @@
+# Cấu hình Apache dùng để đo (docs/BENCHMARK_PROTOCOL.md mục 9). Không dùng cho trang chạy hằng ngày.
+#
+# 1. Chép file này thành tableflow-bench.conf ở ngoài repo, sửa TF_ROOT và TF_PORT cho đúng máy đo.
+# 2. Thêm vào cuối apache/conf/extra/httpd-vhosts.conf:  Include "<đường dẫn>/tableflow-bench.conf"
+# 3. Kiểm tra bằng "httpd -t" rồi khởi động lại Apache.
+# Cần mod_alias, mod_env, mod_headers (XAMPP bật sẵn). User và mật khẩu MySQL vẫn đọc từ .env.
+
+Define TF_ROOT "C:/duong-dan/toi/TableFlow"
+Define TF_PORT 8090
+
+Listen 127.0.0.1:${TF_PORT}
+
+<VirtualHost 127.0.0.1:${TF_PORT}>
+    ServerName localhost
+    DocumentRoot "${TF_ROOT}/public"
+    Alias /tableflow "${TF_ROOT}/public"
+
+    # Biến môi trường được ưu tiên hơn .env.
+    SetEnv DB_NAME tableflow_bench
+    SetEnv LONG_POLL_TIMEOUT_SECONDS 20
+
+    <Directory "${TF_ROOT}/public">
+        Require local
+        AllowOverride None
+    </Directory>
+
+    # Cùng một chính sách cho Reload, Fetch và Long Polling. Chỉ file tĩnh;
+    # trang PHP và API vẫn là no-store do code PHP đặt.
+    <Directory "${TF_ROOT}/public/assets">
+        Header set Cache-Control "max-age=86400"
+    </Directory>
+
+    # Mốc đối chiếu độc lập với trình duyệt: thời điểm nhận (ms), request, mã, byte của body.
+    LogFormat "%{msec}t|%r|%>s|%B" tableflow_bench
+    CustomLog "logs/tableflow-bench-access.log" tableflow_bench
+</VirtualHost>

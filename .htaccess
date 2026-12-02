@@ -1,0 +1,14 @@
+# TableFlow — dùng khi đặt cả repo trong htdocs của XAMPP (không cần sửa httpd.conf).
+# Chỉ thư mục public/ được truy cập qua web. .env, backend/, cache/, database/ bị chặn.
+# Nếu Apache đã trỏ DocumentRoot/Alias thẳng vào public/ thì file này không được dùng tới.
+Options -Indexes
+RewriteEngine On
+
+# Chặn mọi file hoặc thư mục bắt đầu bằng dấu chấm: .env, .git, .gitignore...
+RewriteRule (^|/)\. - [F]
+
+# Mọi request chưa nằm trong public/ được chuyển vào public/.
+# Ví dụ /tableflow/staff/login.php -> public/staff/login.php,
+#        /tableflow/backend/config/database.php -> public/backend/... -> 404.
+RewriteCond %{REQUEST_URI} !/public/
+RewriteRule ^(.*)$ public/$1 [L]
