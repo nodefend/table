@@ -32,7 +32,7 @@ Phạm vi: một thương hiệu, 10 chi nhánh giả lập ở 5 địa phươn
 
 | Thành phần | Yêu cầu |
 |---|---|
-| PHP | 8.x, extension `pdo_mysql` (thêm `curl` để chạy test) |
+| PHP | 8.x, extensions `pdo_mysql`, `mbstring` (thêm `curl` để chạy test) |
 | Database | MySQL 8.0.16+ (thiết kế) hoặc MariaDB 10.4 của XAMPP |
 | Web server | Apache có `mod_rewrite`. PHP built-in server chỉ đủ để xem nhanh |
 | Frontend | HTML5, CSS3, JavaScript thuần, Fetch API |
@@ -86,6 +86,7 @@ mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/s
 mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/schema.sql"
 
 mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/seed.sql"
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/migrations/customer_auth.sql"
 ```
 
 Chỉ chạy **một** trong hai file schema. Kiểm tra kết quả, phải ra `10 40 290 36`:
@@ -106,6 +107,9 @@ Dữ liệu là giả lập; không chạy `seed.sql` hay `demo-today.sql` trên
 
 Sau khi lấy bản mã nguồn có đủ ảnh, chạy lệnh từ thư mục gốc dự án. Thay `tableflow`
 bằng giá trị `DB_NAME` của máy bạn.
+
+Nếu database đang dùng chưa có Customer Login, chạy thêm
+`database/migrations/customer_auth.sql` để tạo bảng tài khoản và bảng liên kết lượt đặt.
 
 ```powershell
 mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/update-menu-image-urls.sql"

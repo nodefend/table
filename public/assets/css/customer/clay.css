@@ -222,7 +222,9 @@ textarea:focus:where(:not([aria-invalid="true"])),
     box-shadow: var(--clay-dent), 0 0 0 4px #A64D6B33;
 }
 
-.form-group input::placeholder {
+.form-group input::placeholder,
+.auth-field input::placeholder,
+.account-form-group input::placeholder {
     color: var(--clay-muted);
 }
 
@@ -230,7 +232,7 @@ textarea:focus:where(:not([aria-invalid="true"])),
     border-color: var(--danger);
 }
 
-:is(.form-group, .reservation-field) [aria-invalid="true"]:focus-visible {
+:is(.form-group, .reservation-field, .auth-field, .account-form-group) [aria-invalid="true"]:focus-visible {
     outline: 2px solid var(--clay-heading);
     outline-offset: 2px;
 }
@@ -314,7 +316,30 @@ textarea:focus:where(:not([aria-invalid="true"])),
     box-shadow: var(--clay-dent);
 }
 
-/* Màn hình hẹp: chữ menu xuống hai dòng, viên thuốc bo tối đa sẽ thành hình bầu dục. */
+.auth-card,
+.account-card,
+.account-state-card,
+.tf-cart-dialog,
+.tf-cart-booking-panel {
+    box-shadow: var(--clay-2);
+}
+
+@media (max-width: 700px) {
+    .customer-header .header-content,
+    .customer-header .customer-nav,
+    .tf-topbar__inner,
+    .tf-topbar__nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .customer-header .customer-nav {
+        width: 100%;
+    }
+}
+
+/* Màn hình hẹp: giảm bo góc khi chữ menu xuống hai dòng. */
 @media (max-width: 600px) {
     .tf-topbar__link,
     .customer-nav a {
