@@ -78,6 +78,13 @@ function staff_page_head(string $title, string $page, ?array $session = null): v
     <title><?= staff_page_escape($title) ?> | TableFlow</title>
     <link rel="stylesheet" href="../assets/css/common.css">
     <link rel="stylesheet" href="../assets/css/staff/staff.css">
+    <?php if ($session !== null): ?>
+        <?php // Phải nội tuyến: đặt trong file CSS ngoài thì lúc được lúc không. login.php không có thẻ này. ?>
+        <style data-staff-motion>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <?php endif; ?>
+    <?php if ($page === 'tables'): ?>
+        <link rel="stylesheet" href="../assets/css/staff/staff-floor.css">
+    <?php endif; ?>
     <script defer src="../assets/js/api.js"></script>
     <?php if ($page === 'dashboard'): ?>
         <script defer src="../assets/js/staff/long-polling.js"></script>

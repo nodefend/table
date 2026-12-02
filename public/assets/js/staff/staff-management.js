@@ -59,8 +59,48 @@
         const details = panel.querySelector('[data-staff-table-details]');
         const area = panel.querySelector('select[name="area_id"]');
         const time = panel.querySelector('input[name="start_at"]');
+        const statusFilters = panel.querySelector('[data-status-filters]');
+        // Thứ tự hiển thị khu vực; loại lạ xếp cuối.
+        const areaOrder = ['outdoor', 'indoor', 'vip', 'quiet'];
         let tables = [];
         let selectedId = null;
+        let statusFilter = '';
+        let shownStatus = new Map();   // trạng thái lần vẽ trước, để chỉ nhấn bàn vừa đổi
+
+        const pins = () => [...map.querySelectorAll('[data-table-id]')];
+
+        // Mỗi khu vực chỉ có một điểm dừng Tab; trong khu vực di chuyển bằng phím mũi tên.
+        function setTabStop(floor, preferred) {
+            const items = [...floor.querySelectorAll('[data-table-id]')];
+            const stop = items.includes(preferred) ? preferred
+                : items.find(pin => pin.getAttribute('aria-pressed') === 'true') ?? items[0];
+            for (const pin of items) pin.tabIndex = pin === stop ? 0 : -1;
+        }
+
+        // Bàn gần nhất theo hướng phím; lệch ngang hướng bị phạt gấp đôi để ưu tiên bàn thẳng hàng.
+        function neighbour(pin, key) {
+            const axis = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+            let best = null;
+            let bestScore = Infinity;
+            for (const other of pin.parentElement.children) {
+                const dx = other.offsetLeft - pin.offsetLeft;
+                const dy = other.offsetTop - pin.offsetTop;
+                const along = dx * axis[0] + dy * axis[1];
+                const score = along + 2 * Math.abs(dx * axis[1] + dy * axis[0]);
+                if (along > 0 && score < bestScore) [best, bestScore] = [other, score];
+            }
+            return best;
+        }
+
+        // Làm nổi bật bàn theo trạng thái. Bàn không khớp vẫn bấm được và vẫn đủ tương phản.
+        function applyStatusFilter() {
+            for (const button of statusFilters.querySelectorAll('[data-status-filter]')) {
+                const status = button.dataset.statusFilter;
+                button.setAttribute('aria-pressed', String(status === statusFilter));
+                button.querySelector('[data-status-count]').textContent = pins().filter(pin => pin.dataset.status === status).length;
+            }
+            for (const pin of pins()) pin.toggleAttribute('data-muted', statusFilter !== '' && pin.dataset.status !== statusFilter);
+        }
 
         function renderDetails(pending) {
             const table = tables.find(row => row.id === selectedId);
@@ -78,7 +118,7 @@
             appendActions(actions, table.id, tableActions[table.physical_status], pending);
             details.replaceChildren(
                 title,
-                element('p', `${table.area_name} · ${table.capacity} chỗ`, 'tf-muted'),
+                element('p', `${table.area_name} · ${table.capacity} chỗ${table.vip_rate ? ` · Phụ phí ${table.vip_rate}%` : ''}`, 'tf-muted'),
                 shown, physical, actions,
             );
         }
@@ -92,13 +132,20 @@
             }
             const focusedId = map.contains(document.activeElement) ? document.activeElement.dataset.tableId : null;
             const sections = [];
-            for (const group of groups.values()) {
+            const rank = group => (areaOrder.indexOf(group[0].area_type) + 1) || areaOrder.length + 1;
+            for (const group of [...groups.values()].sort((a, b) => rank(a) - rank(b))) {
                 const section = element('section', '', 'tf-card staff-floor-map');
+                section.dataset.areaType = group[0].area_type;
+                const seats = group.reduce((sum, table) => sum + table.capacity, 0);
                 const floor = element('div', '', 'staff-floor-map__surface');
                 for (const table of group) {
                     const pin = element('button', table.table_number, `tf-status tf-status--${table.display_status} staff-floor-map__pin`);
                     pin.type = 'button';
                     pin.dataset.tableId = table.id;
+                    pin.dataset.capacity = table.capacity;
+                    pin.dataset.status = table.display_status;
+                    const previous = shownStatus.get(table.id);
+                    if (previous && previous !== table.display_status) pin.classList.add('staff-floor-map__pin--changed');
                     pin.append(element('span', labels[table.display_status], 'staff-floor-map__label'));
                     pin.setAttribute('aria-label', `${table.table_number}, ${table.capacity} chỗ, ${labels[table.display_status]}`);
                     pin.setAttribute('aria-pressed', String(table.id === selectedId));
@@ -106,11 +153,16 @@
                     pin.style.setProperty('--table-y', `${table.position_y}%`);
                     floor.append(pin);
                 }
-                section.append(element('h2', group[0].area_name), floor);
+                section.append(element('h2', group[0].area_name),
+                    element('p', `${group.length} bàn · ${seats} chỗ`, 'tf-muted'), floor);
                 sections.push(section);
             }
             map.replaceChildren(...(sections.length ? sections : [empty('Không có bàn trong khu vực đã chọn.')]));
-            if (focusedId) map.querySelector(`[data-table-id="${focusedId}"]`)?.focus({ preventScroll: true });
+            shownStatus = new Map(tables.map(table => [table.id, table.display_status]));
+            const focused = focusedId && map.querySelector(`[data-table-id="${focusedId}"]`);
+            for (const floor of map.querySelectorAll('.staff-floor-map__surface')) setTabStop(floor, focused);
+            focused?.focus({ preventScroll: true });
+            applyStatusFilter();
             renderDetails(pending);
         }
 
@@ -126,7 +178,9 @@
             },
             clear() {
                 tables = [];
+                shownStatus = new Map();
                 map.replaceChildren();
+                applyStatusFilter();
                 details.replaceChildren(element('p', 'Chọn một bàn để xem chi tiết.', 'tf-muted'));
             },
             render(data, pending) {
@@ -139,6 +193,29 @@
                 area.addEventListener('change', () => {
                     selectedId = null;
                     renderMap(isPending());
+                });
+                statusFilters.addEventListener('click', event => {
+                    const button = event.target.closest('[data-status-filter]');
+                    if (!button) return;
+                    statusFilter = statusFilter === button.dataset.statusFilter ? '' : button.dataset.statusFilter;
+                    applyStatusFilter();
+                });
+                map.addEventListener('keydown', event => {
+                    const pin = event.target.closest('[data-table-id]');
+                    if (!pin || !event.key.startsWith('Arrow')) return;
+                    event.preventDefault();
+                    neighbour(pin, event.key)?.focus();
+                });
+                map.addEventListener('focusin', event => {
+                    const pin = event.target.closest('[data-table-id]');
+                    if (!pin) return;
+                    setTabStop(pin.parentElement, pin);
+                    // focus() không tính scroll-margin, nên bàn có thể nằm dưới khung chi tiết ghim đáy.
+                    if (pin.matches(':focus-visible')) pin.scrollIntoView({ block: 'nearest' });
+                });
+                // Chọn bàn đưa focus sang khung chi tiết; Esc đưa về lại bàn đó.
+                details.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') map.querySelector(`[data-table-id="${selectedId}"]`)?.focus();
                 });
                 map.addEventListener('click', event => {
                     const button = event.target.closest('[data-table-id]');

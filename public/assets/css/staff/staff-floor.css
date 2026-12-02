@@ -1,0 +1,217 @@
+/* Sơ đồ bàn (tables.php). Hình bàn theo data-capacity, khu vực theo data-area-type từ API. */
+
+.staff-status-list button {
+    min-block-size: 2.75rem;
+    padding-inline: .875rem;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.staff-status-list button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--tf-surface), 0 0 0 4px currentColor;
+}
+
+.staff-status-list b {
+    font-variant-numeric: tabular-nums;
+}
+
+.staff-table-layout {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 1.25rem;
+}
+
+.staff-floor-maps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+}
+
+/* ---- Khu vực ---- */
+
+.staff-floor-map {
+    --zone-ink: var(--tf-heading);
+    --zone-wash: var(--tf-bg);
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    border-block-start: 3px solid var(--zone-ink);
+}
+
+.staff-floor-map[data-area-type="outdoor"] {
+    --zone-ink: #2F5A3C;
+    --zone-wash: #EEF6EE;
+}
+
+.staff-floor-map[data-area-type="vip"] {
+    --zone-ink: var(--staff-gold-ink);
+    --zone-wash: var(--staff-gold-wash);
+}
+
+.staff-floor-map[data-area-type="quiet"] {
+    --zone-ink: #3F4A6B;
+    --zone-wash: #EEF1F8;
+}
+
+.staff-floor-map h2 {
+    color: var(--zone-ink);
+    font-family: var(--staff-display);
+    font-size: 1.25rem;
+}
+
+.staff-floor-map > p {
+    margin-block: .125rem 0;
+    font-size: .875rem;
+}
+
+/* 3 hàng bàn ở 20%, 50%, 80%: 21rem đủ để bàn và ghế không chồng lên nhau. */
+.staff-floor-map__surface {
+    min-block-size: 21rem;
+    border-color: var(--zone-ink);
+    border-radius: .75rem;
+    background-color: var(--zone-wash);
+}
+
+/* ---- Bàn ---- */
+
+.staff-floor-map__pin {
+    --chair: radial-gradient(circle, currentColor 3px, transparent 3.5px);
+    z-index: 0;
+    width: 4.5rem;
+    min-block-size: 4.5rem;
+    border-radius: .75rem;
+    border-width: 1.5px;
+    inset-inline-start: clamp(2.75rem, var(--table-x), calc(100% - 2.75rem));
+    inset-block-start: clamp(2.75rem, var(--table-y), calc(100% - 2.75rem));
+    font-size: .8125rem;
+    scroll-margin-block: 1rem;
+    transition: box-shadow .15s;
+}
+
+.staff-floor-map__pin[data-capacity="2"] {
+    border-radius: 50%;
+}
+
+.staff-floor-map__pin[data-capacity="6"],
+.staff-floor-map__pin[data-capacity="8"] {
+    width: 4.75rem;
+    min-block-size: 3.75rem;
+}
+
+/* Ghế: các chấm quanh mép, nằm dưới chữ và không nhận chuột. */
+.staff-floor-map__pin::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -.5rem;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 8px 8px;
+}
+
+.staff-floor-map__pin[data-capacity="2"]::before {
+    background-image: var(--chair), var(--chair);
+    background-position: 50% 0, 50% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="4"]::before {
+    background-image: var(--chair), var(--chair), var(--chair), var(--chair);
+    background-position: 30% 0, 70% 0, 30% 100%, 70% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="6"]::before {
+    background-image: var(--chair), var(--chair), var(--chair), var(--chair), var(--chair), var(--chair);
+    background-position: 22% 0, 50% 0, 78% 0, 22% 100%, 50% 100%, 78% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="8"]::before {
+    background-image: var(--chair), var(--chair), var(--chair), var(--chair), var(--chair), var(--chair), var(--chair), var(--chair);
+    background-position: 14% 0, 38% 0, 62% 0, 86% 0, 14% 100%, 38% 100%, 62% 100%, 86% 100%;
+}
+
+.staff-floor-map__pin:hover {
+    box-shadow: 0 2px 10px #3A1A2838;
+}
+
+.staff-floor-map__pin[aria-pressed="true"] {
+    outline: 3px solid var(--staff-burgundy);
+    outline-offset: 3px;
+}
+
+/* Bàn không thuộc trạng thái đang chọn: nhạt đi nhưng chữ vẫn đạt 4,5:1, không dùng opacity. */
+.staff-floor-map__pin[data-muted] {
+    border-style: dashed;
+    background: var(--tf-selected);
+    color: var(--tf-muted);
+}
+
+.staff-floor-map__pin--changed {
+    animation: staff-pin-changed .6s ease-out 1;
+}
+
+@keyframes staff-pin-changed {
+    from { box-shadow: 0 0 0 10px var(--staff-gold); }
+    to { box-shadow: 0 0 0 0 var(--staff-gold); }
+}
+
+/* ---- Khung chi tiết ---- */
+
+.staff-table-details {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    border-block-start: 3px solid var(--staff-gold-ink);
+}
+
+.staff-table-details h2 {
+    font-family: var(--staff-display);
+    font-size: 1.75rem;
+}
+
+.staff-table-details .tf-btn {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 1250px) {
+    .staff-table-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-floor-map__pin {
+        scroll-margin-block-end: calc(45svh + 6rem);   /* chiều cao tối đa của khung chi tiết và thanh đáy */
+    }
+
+    /* Ghim đáy màn hình: chọn bàn xong thấy ngay chi tiết mà không phải cuộn. */
+    .staff-table-details {
+        order: 0;
+        z-index: 1;
+        inset-block: auto .75rem;
+        max-block-size: 45svh;
+        overflow: auto;
+        box-shadow: 0 -4px 24px #3A1A2826;
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-table-details {
+        inset-block-end: calc(var(--staff-dock) + .25rem);
+    }
+
+    .staff-floor-map__pin,
+    .staff-floor-map__pin[data-capacity="6"],
+    .staff-floor-map__pin[data-capacity="8"] {
+        width: 4.25rem;
+    }
+
+    .staff-floor-map__pin[data-capacity="2"] {
+        min-block-size: 4.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .staff-floor-map__pin {
+        transition: none;
+    }
+
+    .staff-floor-map__pin--changed {
+        animation: none;
+    }
+}
