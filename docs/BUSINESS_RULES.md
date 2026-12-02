@@ -1,6 +1,6 @@
 # Business Rules — TableFlow v2
 
-Phạm vi nhóm chốt: một thương hiệu, nhiều chi nhánh, 4 khu vực, 29 bàn/chi nhánh, thực đơn chung và VIP 5%. Quy tắc triển khai dưới đây là thiết kế dự án, không phải tất cả là yêu cầu giảng viên. Chưa triển khai backend.
+Phạm vi nhóm chốt: một thương hiệu, nhiều chi nhánh, 4 khu vực, 29 bàn/chi nhánh, thực đơn chung và VIP 5%. Quy tắc triển khai dưới đây là thiết kế dự án, không phải tất cả là yêu cầu giảng viên. Phần Staff đã triển khai; phần Customer đang phát triển.
 
 ## 1. Phạm vi và phân quyền
 
@@ -59,7 +59,7 @@ Occasion Mode tích hợp tùy chọn vào Smart Table, không trang riêng; Dig
 - Timeout 20s; 200 events rỗng khi không đổi. Một request in-flight mỗi client; backoff khi lỗi; dừng logout/401. Đọc cursor trước snapshot rồi poll từ cursor; idempotent, không ghi đè response cũ. Không giữ PHP session lock/DB transaction khi chờ. Xem API Contract.
 - Loading/empty/error/success rõ; màu trạng thái kèm nhãn, responsive và keyboard-accessible. Không gửi dữ liệu demo như availability thật. Dữ liệu hiển thị là dữ liệu MySQL khi ứng dụng chạy.
 
-## 7. Acceptance tests (kỳ vọng, chưa chạy)
+## 7. Acceptance tests (kỳ vọng; case đã chạy xem `tests/staff/README.md`)
 
 | Case | Kỳ vọng |
 |---|---|

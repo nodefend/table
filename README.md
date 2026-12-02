@@ -2,54 +2,213 @@
 
 Restaurant Reservation and Table Management System Using AJAX with Comparative Performance Evaluation.
 
-Môn Web Programming & Applications (503073), HK1 2026–2027, Topic 2 AJAX. Nhóm 2 thành viên.
+Môn Web Programming & Applications (503073), HK1 2026–2027, Topic 2 — AJAX. Nhóm 2 thành viên.
 
-**Trạng thái:** tài liệu thiết kế v2; chưa xác minh repository thực tế hoặc chạy ứng dụng. Các bước cài đặt dưới đây là quy trình dự kiến sau khi nhóm hoàn thiện code nền tảng; không phải bằng chứng hệ thống đã chạy.
+## Thành viên và phân công
 
-## Chức năng dự kiến
+| Thành viên | Họ tên | MSSV | Phụ trách |
+|---|---|---|---|
+| TV1 | `[điền]` | `[điền]` | Customer Flow; benchmark Full-Page Reload và AJAX Fetch |
+| TV2 | `[điền]` | `[điền]` | Staff Flow; benchmark Long Polling, lõi đo và trang điều khiển |
+| Cả hai | | | Database, API Contract, Business Rules, helper, `api.js`, `common.css`, kiểm thử tích hợp, thực nghiệm, báo cáo, video |
 
-- Customer: chọn địa phương/chi nhánh, xem sơ đồ, tìm/đặt bàn, tra cứu, xem thực đơn; Explore Space, Smart Table, Smart Menu, Smart Branch, Reservation Journey.
-- Staff: đăng nhập, quản lý bàn/đặt chỗ/orders theo chi nhánh, admin quản lý thực đơn chung; Live Dashboard, Live Notification, Live Table Management, hóa đơn VIP 5%, cập nhật trạng thái đặt bàn qua Long Polling.
-- Benchmark: so sánh Full-Page Reload, AJAX Fetch, Long Polling bằng Browser DevTools (Network payload size, TTFB, DOM update behavior).
+Repository: https://github.com/nodefend/table
 
-## Phạm vi v2
+| Nhánh | Nội dung |
+|---|---|
+| `main` | Nền tảng chung và phần đã review |
+| `customer-flow` | TV1 phát triển |
+| `staff-flow` | TV2 phát triển |
 
-Một thương hiệu, 5 địa phương (TP. Hồ Chí Minh, Hà Nội, Đà Nẵng, Đà Lạt, Phú Quốc), 10 chi nhánh giả lập; 4 khu vực/chi nhánh, 29 bàn/chi nhánh, 122 chỗ/chi nhánh; toàn hệ thống 40 khu vực, 290 bàn, 1.220 chỗ. 36 món/đồ uống dùng chung; 11 bảng. Không ghép bàn, không thanh toán online, không QR, không phân tích doanh thu, không đặt món trước. Phụ phí VIP 5% tiền món và nước, không tính thuế/khuyến mãi trong MVP. Xem quy tắc chi tiết và các giả định trong docs.
+## Chức năng
 
-## Stack và tài liệu
+- **Customer** (nhánh `customer-flow`): chọn chi nhánh, sơ đồ bàn, tìm và đặt bàn, tra cứu lượt đặt, xem thực đơn; Explore Space, Smart Table, Smart Menu, Smart Branch, Reservation Journey.
+- **Staff** (nhánh `staff-flow`): đăng nhập; Live Dashboard; Live Notification; Live Table Management; quản lý lượt đặt; đơn gọi món và phụ phí VIP 5%; Admin quản lý thực đơn chung.
+- **Benchmark:** so sánh Full-Page Reload, AJAX Fetch và Long Polling bằng Browser DevTools theo Network payload size, TTFB và DOM update behavior.
 
-PHP 8.x (PDO MySQL), MySQL 8.x, HTML/CSS/JavaScript, Git. Không cần Node.js cho thiết kế hiện tại. Apache/XAMPP hoặc PHP local server thích hợp; MySQL phải đúng phiên bản hỗ trợ schema (kiểm tra XAMPP có thể đi kèm MariaDB thay vì MySQL).
+Phạm vi: một thương hiệu, 10 chi nhánh giả lập ở 5 địa phương, 40 khu vực, 290 bàn, 36 món, 11 bảng. Không có thanh toán online, QR, ghép bàn, đặt món trước hay phân tích doanh thu.
 
-- [Database schema](docs/DATABASE_SCHEMA.md)
-- [Business rules](docs/BUSINESS_RULES.md)
-- [API contract](docs/API_CONTRACT.md)
-- [Development instructions](AGENTS.md)
+## Công nghệ
 
-## Cài đặt dự kiến
+| Thành phần | Yêu cầu |
+|---|---|
+| PHP | 8.x, extension `pdo_mysql` (thêm `curl` để chạy test) |
+| Database | MySQL 8.0.16+ (thiết kế) hoặc MariaDB 10.4 của XAMPP |
+| Web server | Apache có `mod_rewrite`. PHP built-in server chỉ đủ để xem nhanh |
+| Frontend | HTML5, CSS3, JavaScript thuần, Fetch API |
+| Thư viện ngoài | Không có. Dự án không dùng Composer hay npm nên không có dependency manifest |
+| Chỉ cho test giao diện | Python 3, gói `websocket-client`, Chrome hoặc Edge |
 
-1. Clone repository từ URL thực tế của nhóm: `git clone <REPOSITORY_URL>`; `cd TableFlow` (đổi tên thư mục nếu clone khác tên). Chưa cung cấp URL repo trong tài liệu này.
-2. Kiểm tra `php -v`, `php -m` (pdo_mysql), `mysql --version`. Bật MySQL server; tạo DB local và user chỉ có quyền phù hợp. Chọn tên DB, host, port theo máy.
-3. Copy `.env.example` thành `.env` bằng `Copy-Item .env.example .env` trên PowerShell hoặc `cp .env.example .env` trên Linux/macOS. Điền `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` và `DB_PASSWORD`. Loader `tf_config()` đọc `.env` ở gốc repo và ưu tiên biến môi trường hệ điều hành nếu đã đặt. `RESERVATION_DURATION_MINUTES` mặc định là 90, nhận số nguyên từ 1 đến 1440. Toàn bộ lượt đặt vẫn phải nằm trong giờ mở cửa của chi nhánh theo giờ `Asia/Ho_Chi_Minh`. Không commit `.env`.
-4. Import vào DB đã chọn bằng MySQL client. Ví dụ trong mysql shell: `USE tableflow;` (thay bằng tên DB đã tạo), `SOURCE database/schema.sql;`, `SOURCE database/seed.sql;` (chạy từ root repo, hoặc dùng đường dẫn tuyệt đối). Kiểm tra các bảng và dữ liệu mẫu. Không chạy seed trên DB thật. Bản v2 không phải migration; tạo DB rỗng mới, không chạy đè bản v1.
-5. Cấu hình Apache document root tới `public/`, hoặc local PHP server nếu chỉ smoke test. Long Polling cần server xử lý đồng thời nhiều request; PHP built-in server mặc định trên Windows không phù hợp benchmark nhiều client. Khuyến nghị Apache cho demo/benchmark. Đảm bảo timeout PHP/web server lớn hơn timeout polling. Không expose backend, database, .env hoặc tests qua web.
-6. Khi các trang đã được tạo, mở `<BASE_URL>/customer/index.php`, `<BASE_URL>/staff/login.php`, `<BASE_URL>/benchmark/index.php`. BASE_URL là địa chỉ triển khai thực tế, không hardcode trong source. Các trang chưa được xác nhận tồn tại.
-7. Tài khoản test/admin: `staff_demo` / `StaffDemo@123` (HCM01); các chi nhánh khác `staff_<branch_code viết thường>` (ví dụ `staff_dl01`) cùng mật khẩu; `admin_demo` / `AdminDemo@123` (toàn hệ thống). Hash đã được tạo và kiểm tra bằng PHP; chưa import MySQL. Không dùng thông tin đăng nhập thật.
+Môi trường đã dùng để phát triển và kiểm thử: Windows 11, XAMPP, Apache 2.4.58, PHP 8.2.12, MariaDB 10.4.32.
 
-## Phát triển
+## Cài đặt
 
-- `main`: nền tảng chung, tích hợp đã review.
-- `feature/customer-flow`: TV1 phát triển Customer và Reload/Fetch.
-- `feature/staff-flow`: TV2 phát triển Staff và Long Polling.
+Các lệnh dưới đây chạy trong PowerShell, từ thư mục gốc của repo. Nếu `php` hoặc `mysql` chưa có trong PATH, dùng đường dẫn đầy đủ trong thư mục XAMPP, ví dụ `C:\xampp\mysql\bin\mysql.exe`.
 
-Khi nền tảng đã được merge, mỗi thành viên dùng branch của mình. Nếu chưa có branch: `git switch main`, `git pull origin main`, `git switch -c feature/customer-flow` (TV2 thay bằng feature/staff-flow), `git push -u origin HEAD`. Nếu branch đã tồn tại, checkout branch đó, không tạo trùng. Đồng bộ bằng `git fetch origin` và `git merge origin/main` khi working tree sạch. Commit từng chức năng bằng tiếng Việt, mở PR và review chéo.
+### 1. Lấy mã nguồn
 
-## Kiểm thử và thực nghiệm
+```powershell
+git clone https://github.com/nodefend/table.git tableflow
+cd tableflow
+```
 
-`tests/customer/`, `tests/staff/`, `tests/integration/` chứa test scripts tạo dần khi phát triển. Chưa có lệnh test runner được xác nhận; cập nhật README khi chọn cách chạy test. Dùng DB test riêng. Kiểm tra đặt trùng, validation, quyền theo chi nhánh, phụ phí VIP, CSRF, state transitions, polling reconnect và đồng bộ hai browser.
+Để dùng cách cấu hình A ở bước 4, clone thẳng vào thư mục `htdocs` của XAMPP.
 
-`experiments/` lưu raw data, screenshots, charts, methodology. Không có kết quả đo ở giai đoạn này. Benchmark đủ ba phương pháp trên cùng dynamic feature; lưu bằng chứng DevTools và phân tích nguyên nhân, phân biệt thời gian long-poll chờ event với thời gian phản hồi/xử lý.
+### 2. Cấu hình
 
-## Deliverables và hoàn thiện
+```powershell
+Copy-Item .env.example .env
+```
 
-Theo Essay & Practical Project Guidelines v2.0 (19/11/2026): báo cáo PDF tiếng Anh theo Faculty template, Git repo có lịch sử incremental, source/database/dependencies/README và test credentials, video tối đa 10–15 phút, độ phân giải 1080p trở lên, Live Defense, AI Usage Log trong Appendix. Nhóm sẽ tổng hợp AI_USAGE_LOG.md cuối dự án, nhưng ghi bằng chứng sử dụng AI ngay khi làm. Thành viên và MSSV thực tế, URL repo, phiên bản môi trường, lệnh test, tài khoản mẫu và kết quả benchmark cần cập nhật khi xác minh.
+| Biến trong `.env` | Ý nghĩa | Mặc định |
+|---|---|---|
+| `DB_HOST`, `DB_PORT` | Máy chủ và cổng database | `localhost`, `3306` |
+| `DB_NAME` | Tên database | `tableflow` |
+| `DB_USER`, `DB_PASSWORD` | Tài khoản database | `root`, trống |
+| `DB_CHARSET` | Phải là `utf8mb4` | `utf8mb4` |
+| `RESERVATION_DURATION_MINUTES` | Thời lượng một lượt đặt, 1–1440 | 90 |
+| `IMMEDIATE_BOOKING_WINDOW_MINUTES` | Khoảng thời gian sắp tới mà bàn `occupied`/`cleaning` không nhận khách, 0–1440 | 15 |
+| `LONG_POLL_TIMEOUT_SECONDS` | Thời gian giữ một request Long Polling, 1–20 | 20 |
 
+Các biến `APP_*` hiện chưa được mã nguồn đọc. Biến môi trường của hệ điều hành hoặc Apache (`SetEnv`) được ưu tiên hơn `.env`. Không commit `.env`.
+
+### 3. Database
+
+Bật MySQL/MariaDB rồi tạo database **rỗng** và import theo đúng thứ tự:
+
+```powershell
+mysql -u root -p -e "CREATE DATABASE tableflow CHARACTER SET utf8mb4"
+
+# MariaDB của XAMPP
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/schema-xampp.sql"
+
+# hoặc MySQL 8.0.16+
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/schema.sql"
+
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/seed.sql"
+```
+
+Chỉ chạy **một** trong hai file schema. Kiểm tra kết quả, phải ra `10 40 290 36`:
+
+```powershell
+mysql -u root -p tableflow -e "SELECT (SELECT COUNT(*) FROM branches) b, (SELECT COUNT(*) FROM restaurant_areas) a, (SELECT COUNT(*) FROM restaurant_tables) t, (SELECT COUNT(*) FROM menu_items) m"
+```
+
+Trước khi demo Staff, tạo 3 lượt đặt check-in được ngay ở HCM01 (hiệu lực 80 phút, chạy lại được nhiều lần):
+
+```powershell
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/demo-today.sql"
+```
+
+Dữ liệu là giả lập; không chạy `seed.sql` hay `demo-today.sql` trên database thật.
+
+### 4. Apache
+
+**Cách A: đặt repo trong `htdocs`.** Không cần sửa cấu hình. File `.htaccess` ở gốc chỉ cho truy cập `public/` (cần `mod_rewrite` và `AllowOverride All`, XAMPP bật sẵn). Địa chỉ: `http://localhost/tableflow/`.
+
+**Cách B: Alias.** Thêm vào `httpd.conf`, thay đường dẫn theo máy, rồi khởi động lại Apache:
+
+```apache
+Alias /tableflow "C:/duong-dan/tableflow/public"
+<Directory "C:/duong-dan/tableflow/public">
+    AllowOverride All
+    Require all granted
+</Directory>
+```
+
+Không trỏ DocumentRoot hoặc Alias vào thư mục gốc của repo khi `.htaccess` không có hiệu lực, vì sẽ làm lộ `.env`, `backend/` và `database/`.
+
+### 5. Chạy
+
+| Trang | Địa chỉ |
+|---|---|
+| Staff | `http://localhost/tableflow/staff/login.php` |
+| Customer | `http://localhost/tableflow/customer/index.php` (có sau khi `customer-flow` được merge) |
+| Benchmark | `http://localhost/tableflow/benchmark/control.php` (cần đăng nhập Staff trước) |
+
+### 6. Tài khoản dùng thử
+
+| Vai trò | Tài khoản | Mật khẩu | Phạm vi |
+|---|---|---|---|
+| Staff | `staff_demo` | `StaffDemo@123` | HCM01 |
+| Staff | `staff_hcm02`, `staff_hn01`, `staff_hn02`, `staff_dn01`, `staff_dn02`, `staff_dl01`, `staff_dl02`, `staff_pq01`, `staff_pq02` | `StaffDemo@123` | Chi nhánh tương ứng |
+| Admin | `admin_demo` | `AdminDemo@123` | Toàn hệ thống |
+
+Khách không cần tài khoản.
+
+### Lỗi thường gặp
+
+| Hiện tượng | Nguyên nhân và cách xử lý |
+|---|---|
+| Trang Staff báo "Hệ thống tạm thời không khả dụng", hoặc API trả 500 | MySQL chưa bật hoặc `.env` sai |
+| Import báo lỗi collation `utf8mb4_0900_ai_ci` | Đang dùng MariaDB: import `schema-xampp.sql` |
+| Đăng nhập trả 429 | Sai mật khẩu quá 10 lần trong 5 phút: chờ theo `Retry-After` |
+| Trang tự cập nhật chậm hoặc đứng | Đang chạy `php -S`, chỉ xử lý một request mỗi lúc: dùng Apache |
+| Không check-in được lượt demo | Đã quá 80 phút: chạy lại `demo-today.sql` |
+| Trang điều khiển benchmark bị khóa | `DB_NAME` phải kết thúc bằng `_bench` hoặc `_test` |
+
+## Kiểm thử
+
+```powershell
+php tests/staff/run.php              # API, trường hợp biên, thao tác đồng thời (khoảng 30 giây)
+php tests/staff/run.php --browser    # thêm giao diện và trang benchmark (hơn 10 phút, đừng để máy ngủ)
+```
+
+Script tự tạo lại database `tableflow_test`, không đụng database trong `.env`. Yêu cầu, nội dung và giới hạn: [tests/staff/README.md](tests/staff/README.md).
+
+Test của Customer do TV1 viết nằm trong `tests/` trên nhánh `customer-flow`; cách chạy: `[TV1 điền]`.
+
+### Trạng thái kiểm thử
+
+Cập nhật ngày 01/12/2026. **PASS**: đã chạy và đạt. **BLOCKED**: chưa chạy được vì thiếu điều kiện. **NOT TESTED**: chưa chạy.
+
+| Nội dung | Môi trường, commit | Kết quả |
+|---|---|---|
+| Staff API, trường hợp biên, rollback, SQL Injection, thao tác đồng thời | PHP 8.2 + MariaDB 10.4, mã nguồn của `6fa87b6` | **PASS** 306/306 |
+| Giao diện Staff trên Chrome headless, PHP built-in server | Như trên | 96/97 ở lượt chạy đầy đủ gần nhất. Case FAIL do test chờ cứng 1 giây; đã sửa test và chạy riêng phần A4: **PASS**. Chưa chạy lại cả bộ |
+| Giao diện Staff trên Apache 2.4.58, Long Polling 20 giây | `d9b0cf4`, `dd2a0b0` | **PASS** 74/74. **NOT TESTED** với `6fa87b6` |
+| Trang benchmark: kiểm tra chức năng, không phải số đo | `ca31de7` | **PASS** 7/7 trên `staff-flow`; 27/27 khi ghép tạm với `customer-flow` (`e9f9af7`) |
+| Merge thử `customer-flow` (`200c9e4`) với `staff-flow` | Trong bộ nhớ, không tạo commit | **PASS**, không xung đột |
+| Thay đổi cách đếm request của lõi benchmark | Chưa commit | Đang chờ TV1 xác nhận; chưa nghiệm thu bằng bộ test đầy đủ |
+| Live Notification khi event xảy ra đúng lúc chuyển trang | Cần `initialCursor` trong `api.js` dùng chung | **BLOCKED** (lỗi đã biết) |
+| API trả 503 khi mất kết nối database | Cần sửa `response.php` dùng chung; hiện trả 500 | **BLOCKED** (lỗi đã biết) |
+| Khách đặt bàn thật → Staff nhận `reservation.created`; đặt trùng bằng Customer API | Cần tích hợp hai nhánh | **BLOCKED** |
+| Đo benchmark chính thức ba phương pháp | Cần `reload.php`, `fetch.php` và protocol được chốt | **BLOCKED**, chưa có số liệu |
+| Customer Flow và test của TV1 | – | **NOT TESTED** trong tài liệu này |
+| MySQL 8 | – | **NOT TESTED** |
+| Firefox, Safari, điện thoại thật, hai máy khác nhau | – | **NOT TESTED** |
+| File HAR xuất từ DevTools | – | **NOT TESTED** |
+| Cài đặt từ bản clone sạch trên máy khác | – | **NOT TESTED** |
+
+## Benchmark
+
+Kịch bản, định nghĩa số đo, quy tắc loại mẫu và cách chạy: [docs/BENCHMARK_PROTOCOL.md](docs/BENCHMARK_PROTOCOL.md). Benchmark phải chạy trên Apache với database riêng `tableflow_bench` (schema + seed, không chạy `demo-today.sql`). Đo chính thức đang bị khóa trong `backend/config/benchmark.php`; số sinh ra ở chế độ chạy thử không được đưa vào báo cáo. Dữ liệu thô, ảnh DevTools và biểu đồ sẽ lưu trong `experiments/`.
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Ngữ cảnh và định hướng sản phẩm |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Hợp đồng API |
+| [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) | Quy tắc nghiệp vụ |
+| [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Thiết kế database |
+| [docs/BENCHMARK_PROTOCOL.md](docs/BENCHMARK_PROTOCOL.md) | Quy trình thực nghiệm |
+| [docs/LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md) | Bản nháp Literature Review (tiếng Anh) |
+| [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | Nhật ký sử dụng AI (tiếng Anh) |
+| [docs/AGENTS.md](docs/AGENTS.md) | Quy ước làm việc của nhóm |
+| [tests/staff/README.md](tests/staff/README.md) | Test Staff Flow |
+
+## Cấu trúc thư mục
+
+```text
+backend/     cấu hình, helper, middleware, view dùng chung (không truy cập qua web)
+database/    schema, dữ liệu mẫu, dữ liệu demo
+docs/        tài liệu thiết kế và báo cáo
+experiments/ mẫu và dữ liệu thực nghiệm
+public/      document root: api/, assets/, staff/, customer/, benchmark/
+tests/       test tự động
+```
+
+## Quy trình phát triển
+
+Mỗi thành viên làm trên nhánh của mình, đồng bộ bằng `git fetch origin` và `git merge origin/main` khi cây làm việc sạch. Commit từng chức năng, mở Pull Request để người còn lại review trước khi merge vào `main`. Thay đổi file dùng chung phải báo trước. Không force push, không commit `.env`.

@@ -47,7 +47,12 @@ function api_run(callable $handler): void
         api_error($e->status, $e->errorCode, $e->getMessage(), $e->details);
     } catch (Throwable $e) {
         // Không ghi body, SQL, password, phone hoặc stack trace vào log chung.
-        error_log('TableFlow API failure: ' . get_class($e));
+        error_log(sprintf(
+            'TableFlow API failure: %s at %s:%d',
+            get_class($e),
+            $e->getFile(),
+            $e->getLine()
+        ));
         api_error(500, 'INTERNAL_ERROR', 'Máy chủ gặp lỗi.');
     }
 }

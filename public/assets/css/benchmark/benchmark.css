@@ -1,0 +1,77 @@
+/* Không dùng animation/transition để không cộng thêm thời gian vẽ vào phép đo. */
+.bench-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+}
+
+.bench-page h1,
+.bench-page h2,
+.bench-page p {
+    margin: 0;
+}
+
+.bench-page .tf-btn {
+    transition: none;
+}
+
+.bench-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+}
+
+.bench-tools > .tf-label {
+    flex: 1 1 14rem;
+    margin: 0;
+}
+
+.bench-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: .75rem;
+    margin: 0;
+}
+
+.bench-facts dt {
+    color: var(--tf-muted);
+    font-size: .875rem;
+}
+
+.bench-facts dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.bench-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bench-table {
+    display: grid;
+    gap: .25rem;
+    justify-items: start;
+    padding: .75rem;
+}
+
+.bench-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+}
+
+.bench-log {
+    max-block-size: 14rem;
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    overflow: auto;
+}

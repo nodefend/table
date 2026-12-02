@@ -13,3 +13,7 @@
 /cache/
 /tmp/
 /logs/
+
+# Bytecode Python sinh ra khi chạy test
+__pycache__/
+*.pyc
