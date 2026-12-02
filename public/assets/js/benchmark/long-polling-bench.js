@@ -69,8 +69,9 @@
             performance.measure('bench:update', { start: eventEntry.responseEnd, end: update.dom.ended });
             const row = {
                 trigger: 'event',
-                request_count: 2,
-                resource_bytes: eventTiming.resource_bytes + snapshotTiming.resource_bytes,
+                // Nếu có lần timeout rỗng kết thúc giữa lúc arm và lúc đổi bàn, khoảng đo bắt đầu từ request chờ
+                // đã mang event về. Nhờ đó lõi đếm đúng event + snapshot.
+                start_epoch_ms: bench.round(bench.epoch(eventEntry.startTime)),
                 doc_or_snapshot_ttfb_ms: snapshotTiming.ttfb_ms,
                 // event_ttfb_raw = hold + server_react; không so ngang với TTFB của Reload/Fetch.
                 event_ttfb_raw_ms: eventTiming.ttfb_ms,
