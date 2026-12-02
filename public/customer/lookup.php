@@ -30,6 +30,11 @@ header('X-Content-Type-Options: nosniff');
         href="../assets/css/customer/lookup.css"
     >
 
+    <link
+        rel="stylesheet"
+        href="../assets/css/customer/clay.css"
+    >
+
     <script
         defer
         src="../assets/js/api.js"
