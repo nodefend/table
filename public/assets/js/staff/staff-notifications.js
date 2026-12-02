@@ -12,7 +12,7 @@
         timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
     });
 
-    const emptyState = () => ({ items: [], unread: 0, readThrough: 0 });
+    const emptyState = () => ({ items: [], unread: 0, readThrough: 0, cursor: null });
 
     window.createStaffNotifications = function (root, userId) {
         const count = root.querySelector('[data-notification-count]');
@@ -32,7 +32,8 @@
                     && saved.unread >= 0 && Number.isSafeInteger(saved.readThrough)) {
                     const items = saved.items.filter(item => Number.isSafeInteger(item?.id)
                         && messages.has(item.type) && Number.isFinite(Date.parse(item.createdAt))).slice(0, 30);
-                    return { items, unread: items.length ? saved.unread : 0, readThrough: saved.readThrough };
+                    return { items, unread: items.length ? saved.unread : 0, readThrough: saved.readThrough,
+                        cursor: Number.isSafeInteger(saved.cursor) && saved.cursor >= 0 ? saved.cursor : null };
                 }
             } catch {
                 // Nếu trình duyệt chặn sessionStorage, vẫn hiển thị trong trang hiện tại.
@@ -132,6 +133,17 @@
             root.querySelector('summary').focus();
         });
 
-        return { selectBranch, receive, resync, clear };
+        // Cursor sự kiện đã xác nhận của chi nhánh đang xem, để trang kế tiếp tiếp tục từ đó.
+        function getCursor() {
+            return branch ? state.cursor : null;
+        }
+
+        function setCursor(id) {
+            if (!branch || !Number.isSafeInteger(id) || id < 0 || id === state.cursor) return;
+            state.cursor = id;
+            saveState();
+        }
+
+        return { selectBranch, receive, resync, clear, getCursor, setCursor };
     };
 })();

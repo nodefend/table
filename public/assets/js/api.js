@@ -111,8 +111,11 @@
     // Long Polling: bootstrap cursor -> snapshot -> chờ event -> cập nhật UI.
     // Mỗi luồng chỉ có một request poll đang chạy; caller stop() khi đổi branch.
     // onEvents phải hoàn thành cập nhật/refetch trước khi cursor được xác nhận.
+    // initialCursor (tùy chọn): tiếp tục từ cursor đã lưu thay vì lấy cursor mới nhất, để sự kiện xảy ra giữa hai
+    // lần mở trang vẫn được trả ở request chờ đầu tiên. Cursor vượt high-water mark (DB bị import lại) trả 422
+    // và luồng tự bootstrap như cũ.
     function startPolling({ branchId, onSnapshot, onEvents, onError = () => {},
-        onState = () => {}, maxRetries = 5 } = {}) {
+        onState = () => {}, maxRetries = 5, initialCursor = null } = {}) {
         if (typeof onSnapshot !== 'function' || typeof onEvents !== 'function') {
             throw new TypeError('Cần onSnapshot và onEvents.');
         }
@@ -120,6 +123,7 @@
         const controller = new AbortController();
         const signal = controller.signal;
         let cursor = null;
+        let resume = Number.isSafeInteger(initialCursor) && initialCursor >= 0 ? initialCursor : null;
         let failures = 0;
         let waitTimer, wake;
         const stop = () => {
@@ -157,7 +161,13 @@
             try {
                 while (!signal.aborted) {
                     try {
-                        if (cursor === null) {
+                        if (cursor === null && resume !== null) {
+                            onState('connecting');
+                            await onSnapshot({ signal, branchId });
+                            if (signal.aborted) break;
+                            cursor = resume;
+                            resume = null;
+                        } else if (cursor === null) {
                             onState('connecting');
                             const initial = await poll({ bootstrap: 1 });
                             validate(initial, null);
@@ -182,7 +192,7 @@
                         failures++;
                         onError(error);
                         // Cursor vượt high-water mark: bootstrap + snapshot lại.
-                        if (error.status === 422) cursor = null;
+                        if (error.status === 422) { cursor = null; resume = null; }
                         const retryable = error.status === 422 || error.status === 429 || error.status >= 500 ||
                             ['NETWORK_ERROR', 'TIMEOUT'].includes(error.code);
                         if (!retryable || failures > maxRetries) break;

@@ -29,6 +29,31 @@ Exit code `0` nghĩa là toàn bộ test đạt. Mọi giá trị khác `0` là 
 
 DB chính trong `.env` không bị đọc hay ghi.
 
+## Test chạy riêng (không nằm trong `run.php`)
+
+Các script này kiểm tra lỗi nghiệp vụ U1 (mất thông báo khi chuyển trang) và B1 (database mất kết nối). Cần DB test đã nạp `schema-xampp.sql`/`schema.sql`, `seed.sql` và `demo-today.sql` (ví dụ sau khi chạy `run.php`), tên DB kết thúc bằng `_test`. Các script giao diện cần Python 3, `websocket-client`, Chrome/Edge (`CHROME_PATH` nếu không tự tìm thấy) và server chạy được nhiều request song song (Apache); `BASE_URL` có thêm `/tableflow` nếu dùng Alias. Chúng dùng chung khung `cdp_harness.py`.
+
+```powershell
+# B1, phía server: DB mất kết nối trả 503, sai mật khẩu hoặc DB không tồn tại vẫn 500 (tự bật 4 PHP server tạm)
+$env:TEST_DB_NAME = 'tableflow_test'
+php tests/staff/b1_db_unavailable.php
+
+# U1: không mất thông báo khi chuyển trang Staff
+python tests/staff/u1_cursor_regression.py http://127.0.0.1:8095/tableflow
+
+# U1 mở rộng: 120 sự kiện trong khoảng gián đoạn, lỗi xử lý thông báo (một lần, nhiều lần, liên tục, sau khi lưu một phần),
+# đăng xuất và hết phiên khi đang thử lại, Admin qua trang thực đơn
+python tests/staff/u1_cursor_extended.py http://127.0.0.1:8095/tableflow
+
+# B1 trên trình duyệt: dừng rồi khởi động lại DATABASE TEST thật. Chỉ chạy khi đặt hai lệnh dưới đây, nếu không sẽ bỏ qua.
+# Đừng trỏ vào database đang dùng thật. Ví dụ một MariaDB tạm cổng 3399 có datadir riêng:
+$env:TF_DB_STOP_CMD  = 'mysqladmin --no-defaults -h127.0.0.1 -P3399 -uroot -p<mật khẩu> shutdown'
+$env:TF_DB_START_CMD = 'start /B "" mysqld --no-defaults --datadir=<thư mục datadir> --port=3399 --bind-address=127.0.0.1'
+python tests/staff/b1_outage_e2e.py http://127.0.0.1:8095/tableflow
+```
+
+Mỗi script giao diện làm thay đổi trạng thái bàn QT-03 và tạo thêm event (`u1_cursor_extended.py` khoảng 130 event); nạp lại DB test trước khi chạy script kế tiếp.
+
 ## Yêu cầu
 
 - PHP 8.x có extension `pdo_mysql` và `curl` (XAMPP có sẵn).

@@ -252,6 +252,7 @@
                 if (state === 'connected' && bootstrapped) {
                     bootstrapped = false;
                     notifications?.resync(polling.cursor());
+                    notifications?.setCursor(polling.cursor());
                 }
                 if (state === 'connecting' || state === 'connected') failure = null;
                 showConnection();
@@ -295,11 +296,19 @@
                         stream = api.startPolling({
                             branchId,
                             maxRetries: Number.MAX_SAFE_INTEGER,   // mất mạng lâu vẫn giữ cursor, nghỉ tối đa 15 giây
+                            initialCursor: notifications?.getCursor() ?? null,   // tiếp tục từ trang trước, không bỏ sót lúc chuyển trang
                             onSnapshot: guard(snapshot),
                             onEvents: guard(async (events, eventContext) => {
                                 // Lô sự kiện của luồng cũ bị bỏ; lô gửi lại sau lỗi được khử trùng theo event.id.
                                 if (current !== version) return;
-                                notifications?.receive(events);
+                                try {
+                                    notifications?.receive(events);
+                                    notifications?.setCursor(events.at(-1).id);
+                                } catch {
+                                    // Không phải phản hồi của server: lỗi xử lý ở trình duyệt được đổi thành lỗi có thể thử lại
+                                    // (status >= 500) để api.js gửi lại lô với cursor cũ. Không đưa nội dung exception ra giao diện.
+                                    throw new api.ApiError('Không xử lý được thông báo mới.', 500, 'NOTIFICATION_FAILED');
+                                }
                                 await onEvents(events, eventContext);
                             }),
                             onState,
