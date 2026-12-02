@@ -57,6 +57,108 @@ body {
     box-shadow: var(--clay-1);
 }
 
+.customer-shared-topbar {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.customer-shared-topbar .tf-topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 100px;
+    margin: 0 auto;
+    padding: 22px 28px;
+}
+
+.customer-shared-topbar .tf-brand {
+    display: inline-flex;
+    align-items: center;
+    color: var(--clay-heading);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.customer-shared-topbar .tf-topbar__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+}
+
+.customer-shared-topbar .tf-topbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 4px;
+    color: var(--clay-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.customer-shared-topbar .tf-topbar__link.is-active {
+    color: var(--clay-heading);
+}
+
+.customer-shared-topbar .tf-topbar__link.is-active::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--clay-primary);
+}
+
+@media (max-width: 900px) {
+    .customer-shared-topbar .tf-topbar__inner {
+        min-height: 82px;
+        padding: 18px 20px;
+    }
+
+    .customer-shared-topbar .tf-brand {
+        font-size: 30px;
+    }
+
+    .customer-shared-topbar .tf-topbar__nav {
+        gap: 24px;
+    }
+
+    .customer-shared-topbar .tf-topbar__link {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 700px) {
+    .customer-shared-topbar .tf-topbar__inner {
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .customer-shared-topbar .tf-topbar__nav {
+        justify-content: center;
+        width: 100%;
+        gap: 10px 16px;
+    }
+
+    .customer-shared-topbar .tf-topbar__link {
+        justify-content: center;
+        padding: 7px 3px;
+        font-size: 14px;
+    }
+}
+
 /* ---- Hero ---- */
 
 .menu-hero,

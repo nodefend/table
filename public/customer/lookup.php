@@ -67,57 +67,10 @@ header('X-Content-Type-Options: nosniff');
 
     <!-- 05. Header -->
 
-    <header class="tf-topbar">
-
-        <div class="tf-topbar__inner">
-
-            <a
-                href="index.php"
-                class="tf-brand"
-                aria-label="TableFlow - Trang đặt bàn"
-            >
-                TableFlow.
-            </a>
-
-            <nav
-                class="tf-topbar__nav"
-                aria-label="Điều hướng khách hàng"
-            >
-
-                <a
-                    href="index.php"
-                    class="tf-topbar__link"
-                >
-                    Đặt bàn
-                </a>
-
-                <a
-                    href="menu.php"
-                    class="tf-topbar__link"
-                >
-                    Thực đơn
-                </a>
-
-                <a
-                    href="lookup.php"
-                    class="tf-topbar__link is-active"
-                    aria-current="page"
-                >
-                    Tra cứu đặt bàn
-                </a>
-
-                <a
-                    href="login.php"
-                    class="tf-topbar__link"
-                >
-                    Đăng nhập
-                </a>
-
-            </nav>
-
-        </div>
-
-    </header>
+    <?php
+    $customerPage = basename(__FILE__);
+    require __DIR__ . '/../../backend/views/customer_topbar.php';
+    ?>
 
 
     <!-- 06. Main content -->

@@ -23,39 +23,10 @@ declare(strict_types=1);
 
     <!-- HEADER -->
 
-    <header class="customer-header">
-
-        <div class="tf-container header-content">
-
-            <a href="./index.php" class="brand">
-                TableFlow.
-            </a>
-
-            <nav class="customer-nav">
-
-                <a href="./index.php" class="active">
-                    Đặt bàn
-                </a>
-
-                <a href="./menu.php">
-                    Thực đơn
-                </a>
-
-                <a href="./lookup.php">
-                    Tra cứu đặt bàn
-                </a>
-
-                <!-- CUSTOMER LOGIN -->
-
-                <a href="./login.php">
-                    Đăng nhập
-                </a>
-
-            </nav>
-
-        </div>
-
-    </header>
+    <?php
+    $customerPage = basename(__FILE__);
+    require __DIR__ . '/../../backend/views/customer_topbar.php';
+    ?>
 
 
     <main class="tf-container booking-container">
