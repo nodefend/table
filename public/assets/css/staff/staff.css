@@ -1,43 +1,43 @@
-/* Bảng màu Soft 3D chỉ dùng cho Staff: ghi đè token của common.css, trang Customer và Benchmark không nạp file này.
-   Vàng #C9A36B chỉ làm chữ và icon trên nền Burgundy; trên nền sáng dùng --staff-gold-ink. */
+/* Pastel pink + clay cho Staff: ghi đè token của common.css, trang Customer và Benchmark không nạp file này.
+   Dùng đúng bảng màu của Customer; Staff chỉ khác ở độ nổi gọn hơn và thanh điều hướng dạng pill. */
 :root {
-    --tf-bg: #F9F3ED;
-    --tf-pastel-pink: #ECD4DE;
-    --tf-selected: #F6E9EC;
-    --tf-primary: #763C56;
-    --tf-heading: #492436;
-    --tf-text: #30252B;
-    --tf-surface: #FFFDFA;
-    --tf-border: #E5D3CC;
-    --tf-muted: #6B5560;
-    --tf-radius: 16px;
+    --tf-bg: #FFF5F8;
+    --tf-pastel-pink: #F8D7E3;
+    --tf-selected: #FCE8EF;
+    --tf-primary: #A64D6B;
+    --tf-heading: #79354E;
+    --tf-text: #49343C;
+    --tf-surface: #FFFFFF;
+    --tf-border: #EBCBD7;
+    --tf-muted: #80616C;
+    --tf-radius: 22px;
     --tf-reserved: #6E4600;
     --tf-occupied: #8F2129;
     --tf-cleaning: #1B4F82;
-    --staff-plum: #763C56;
-    --staff-burgundy: #492436;
-    --staff-gold: #C9A36B;
-    --staff-gold-ink: #7A5A22;
-    --staff-gold-wash: #F8EBD3;
+    --staff-plum: #A64D6B;
+    --staff-burgundy: #79354E;
+    --staff-gold: #F8D7E3;
+    --staff-gold-ink: #A64D6B;
+    --staff-gold-wash: #FCE8EF;
     --staff-display: "Palatino Linotype", Palatino, Cambria, Georgia, serif;
 
-    /* Ba độ nổi: viền sáng phía trên, bóng sát vật, bóng xa. */
-    --lift-1: inset 0 1px 0 #fff, 0 1px 2px #4924361f, 0 4px 10px #49243612;
-    --lift-2: inset 0 1px 0 #fff, 0 2px 4px #4924361f, 0 12px 24px #4924361f;
-    --lift-3: inset 0 1px 0 #fff, 0 4px 8px #49243626, 0 20px 36px #49243633;
-    --pressed: inset 0 2px 5px #49243629;
+    /* Ba độ nổi kiểu clay: viền sáng phía trên, bóng trong ở đáy, bóng sát và bóng xa. */
+    --lift-1: inset 0 2px 0 #fff, inset 0 -3px 6px #A64D6B14, 0 2px 4px #79354E1a, 0 10px 18px -8px #79354E33;
+    --lift-2: inset 0 2px 0 #fff, inset 0 -4px 10px #A64D6B1a, 0 4px 8px #79354E1f, 0 18px 30px -10px #79354E40;
+    --lift-3: inset 0 2px 0 #fff, inset 0 -5px 12px #A64D6B1f, 0 6px 12px #79354E24, 0 26px 40px -12px #79354E4d;
+    --pressed: inset 0 3px 8px #79354E33, inset 0 -1px 0 #fff;
     --tf-shadow: var(--lift-1);
 
     /* Icon bán 3D: cùng một hình vẽ hai lần, lớp tối lệch xuống làm cạnh, lớp sáng là mặt. */
-    --icon-dashboard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M3 3h8v8H3zm10 0h8v5h-8zM3 13h8v8H3zm10-3h8v11h-8z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%237A5A22'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
-    --icon-tables: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M6 8h12v8H6zM8 3h3v3H8zm5 0h3v3h-3zM8 18h3v3H8zm5 0h3v3h-3zM2 9h2v6H2zm18 0h2v6h-2z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%237A5A22'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
-    --icon-reservations: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M7 2h2v2h6V2h2v2h4v18H3V4h4zm12 7H5v11h14zM7 11h4v4H7z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%237A5A22'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
-    --icon-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M3 4h7a2 2 0 0 1 2 2 2 2 0 0 1 2-2h7v15h-7a2 2 0 0 0-2 2 2 2 0 0 0-2-2H3zm2 2v11h5V6zm9 0v11h5V6z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%237A5A22'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
-    --icon-orders: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M5 2l2 2 2-2 3 2 3-2 2 2 2-2v20l-2-2-2 2-3-2-3 2-2-2-2 2zm3 6v2h8V8zm0 4v2h8v-2z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%237A5A22'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
+    --icon-dashboard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FFE3EE'/%3E%3Cstop offset='1' stop-color='%23F29AB9'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M3 3h8v8H3zm10 0h8v5h-8zM3 13h8v8H3zm10-3h8v11h-8z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%234A1A2C'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
+    --icon-tables: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FFE3EE'/%3E%3Cstop offset='1' stop-color='%23F29AB9'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M6 8h12v8H6zM8 3h3v3H8zm5 0h3v3h-3zM8 18h3v3H8zm5 0h3v3h-3zM2 9h2v6H2zm18 0h2v6h-2z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%234A1A2C'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
+    --icon-reservations: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FFE3EE'/%3E%3Cstop offset='1' stop-color='%23F29AB9'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M7 2h2v2h6V2h2v2h4v18H3V4h4zm12 7H5v11h14zM7 11h4v4H7z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%234A1A2C'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
+    --icon-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FFE3EE'/%3E%3Cstop offset='1' stop-color='%23F29AB9'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M3 4h7a2 2 0 0 1 2 2 2 2 0 0 1 2-2h7v15h-7a2 2 0 0 0-2 2 2 2 0 0 0-2-2H3zm2 2v11h5V6zm9 0v11h5V6z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%234A1A2C'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
+    --icon-orders: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FFE3EE'/%3E%3Cstop offset='1' stop-color='%23F29AB9'/%3E%3C/linearGradient%3E%3Cpath id='p' d='M5 2l2 2 2-2 3 2 3-2 2 2 2-2v20l-2-2-2 2-3-2-3 2-2-2-2 2zm3 6v2h8V8zm0 4v2h8v-2z'/%3E%3C/defs%3E%3Cuse href='%23p' y='2' fill='%234A1A2C'/%3E%3Cuse href='%23p' fill='url(%23g)'/%3E%3C/svg%3E");
 }
 
 body {
-    background: radial-gradient(60rem 30rem at 85% -5rem, #F3DFE4, transparent) no-repeat var(--tf-bg);
+    background: radial-gradient(48rem 26rem at 90% -6rem, #F8D7E3aa, transparent), radial-gradient(40rem 24rem at -8% 36rem, #FCE8EF, transparent) no-repeat var(--tf-bg);
 }
 
 .staff-dashboard {
@@ -52,7 +52,7 @@ body {
 
 .staff-dashboard .tf-btn,
 .staff-login .tf-btn {
-    box-shadow: inset 0 1px 0 #ffffff59, 0 2px 0 #4924364d, 0 5px 10px #4924362e;
+    box-shadow: inset 0 1px 0 #ffffff59, 0 2px 0 #79354E4d, 0 5px 10px #79354E2e;
     transition: background-color .15s, translate .1s, box-shadow .1s;
 }
 
@@ -73,10 +73,9 @@ body {
     gap: 1rem;
     margin-block-end: 1rem;
     padding: clamp(.875rem, 2.5vw, 1.5rem);
-    background: linear-gradient(160deg, #F6E6EC, var(--tf-pastel-pink)) var(--tf-pastel-pink);
+    background: linear-gradient(160deg, #FDEAF1, var(--tf-pastel-pink)) var(--tf-pastel-pink);
     border: 1px solid #fff;
-    border-block-end: 4px double var(--staff-gold-ink);
-    border-radius: 20px;
+    border-radius: 28px;
     box-shadow: var(--lift-2);
 }
 
@@ -90,7 +89,7 @@ body {
 /* confirmed, checked_in và cleaning cùng màu xanh trong common.css; tách checked_in để phân biệt. */
 .staff-dashboard .tf-status--checked_in {
     color: var(--staff-plum);
-    background: #F9E9F0;
+    background: #FCE8EF;
 }
 
 .staff-dashboard__header .tf-btn {
@@ -270,7 +269,7 @@ body {
     aspect-ratio: 1;
     border-radius: 1rem;
     background: var(--icon) center / 1.625rem no-repeat, linear-gradient(160deg, var(--staff-plum), var(--staff-burgundy));
-    box-shadow: inset 0 1px 0 #ffffff4d, 0 4px 8px #49243640;
+    box-shadow: inset 0 1px 0 #ffffff4d, 0 4px 8px #79354E40;
 }
 
 .staff-shortcut strong {
@@ -322,7 +321,7 @@ body {
 }
 
 .staff-task[data-active] {
-    border-color: var(--staff-gold-ink);
+    border-color: var(--tf-primary);
     background: var(--staff-gold-wash);
 }
 
@@ -343,7 +342,7 @@ body {
     aspect-ratio: 1;
     margin: .25rem auto 1.25rem;
     border-radius: 50%;
-    box-shadow: 0 0 0 6px var(--tf-surface), 0 2px 5px 6px #4924362e, 0 14px 24px #49243633;
+    box-shadow: 0 0 0 6px var(--tf-surface), 0 2px 5px 6px #79354E2e, 0 14px 24px #79354E33;
     background-color: var(--tf-surface);
     background-image: conic-gradient(
         var(--tf-occupied) 0 calc(var(--occupied) * 1%),
@@ -360,7 +359,7 @@ body {
     border-radius: 50%;
     margin: 0;
     background: var(--tf-surface);
-    box-shadow: inset 0 3px 8px #49243633;
+    box-shadow: inset 0 3px 8px #79354E33;
     color: var(--tf-text);
     font-size: .875rem;
     text-align: center;
@@ -491,8 +490,9 @@ body {
     margin-block-end: 1rem;
     padding: .375rem;
     border-radius: 20px;
-    background: linear-gradient(165deg, #5C3046, var(--staff-burgundy) 45%, #3A1A2B) var(--staff-burgundy);
-    box-shadow: inset 0 1px 0 #ffffff40, 0 4px 8px #49243640, 0 16px 28px #49243640;
+    background: linear-gradient(165deg, #FDEAF1, var(--tf-pastel-pink)) var(--tf-pastel-pink);
+    border: 1px solid #fff;
+    box-shadow: var(--lift-2);
 }
 
 .staff-nav a {
@@ -504,7 +504,7 @@ body {
     min-block-size: 3.5rem;
     padding: .375rem .25rem;
     border-radius: 14px;
-    color: var(--tf-bg);
+    color: var(--tf-heading);
     font-size: .875rem;
     font-weight: 600;
     line-height: 1.2;
@@ -528,7 +528,7 @@ body {
 .staff-nav a[href="orders.php"] { --icon: var(--icon-orders); }
 
 .staff-nav a:hover {
-    background: #ffffff14;
+    background: #ffffffb3;
 }
 
 .staff-nav a:hover::before {
@@ -536,8 +536,9 @@ body {
 }
 
 .staff-nav a[aria-current="page"] {
-    background: linear-gradient(170deg, #854A66, var(--staff-plum)) var(--staff-plum);
-    box-shadow: inset 0 1px 0 #ffffff4d, 0 2px 3px #2A0F1C80, 0 8px 14px #2A0F1C66;
+    background: linear-gradient(180deg, #AE5473, var(--tf-primary)) var(--tf-primary);
+    color: #fff;
+    box-shadow: inset 0 2px 0 #ffffff59, inset 0 -4px 6px #5A223559, 0 4px 0 #79354E55, 0 12px 18px -6px #79354E66;
 }
 
 /* Vạch vàng: view-transition-name giúp trình duyệt trượt vạch từ mục cũ sang mục mới khi đổi trang. */
@@ -558,7 +559,7 @@ body {
 ::view-transition-group(*) { animation-duration: .16s; }
 
 .staff-nav a:focus-visible {
-    outline-color: var(--staff-gold);
+    outline-color: var(--tf-heading);
     outline-offset: -3px;
 }
 
@@ -819,7 +820,7 @@ body {
     margin-block-start: .875rem;
     border-radius: 50%;
     background: var(--dot);
-    box-shadow: 0 0 0 3px var(--tf-surface), 0 2px 6px #49243640;
+    box-shadow: 0 0 0 3px var(--tf-surface), 0 2px 6px #79354E40;
 }
 
 .staff-timeline__time {
@@ -1001,7 +1002,7 @@ body {
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--tf-bg);
-    box-shadow: inset 0 2px 3px #4924361f;
+    box-shadow: inset 0 2px 3px #79354E1f;
 }
 
 .staff-ticket__tear::before { inset-inline-start: -.75rem; }
@@ -1048,7 +1049,7 @@ body {
     margin: -2.5rem auto .875rem;
     border-radius: 50%;
     background: radial-gradient(circle, #fff 0 56%, #EFE4DD 57% 63%, #fff 64% 72%, #E7D9D1 73%);
-    box-shadow: 0 16px 22px -10px #49243666, 0 3px 6px #4924361f;
+    box-shadow: 0 16px 22px -10px #79354E66, 0 3px 6px #79354E1f;
 }
 
 /* Không có ảnh: nắp chuông phục vụ trên đĩa. Có ảnh thì ảnh phủ lên đúng chỗ đó. */
@@ -1058,7 +1059,7 @@ body {
     inline-size: 58%;
     aspect-ratio: 1;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23FBEBCB'/%3E%3Cstop offset='1' stop-color='%23C9A36B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='24' cy='7' r='3' fill='%237A5A22'/%3E%3Cpath d='M5 31a19 19 0 0 1 38 0z' fill='url(%23g)' stroke='%237A5A22' stroke-width='1.5'/%3E%3Cpath d='M14 20a12 12 0 0 1 8-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' opacity='.8'/%3E%3Crect x='2' y='31' width='44' height='4' rx='2' fill='%237A5A22'/%3E%3C/svg%3E") center / contain no-repeat;
-    filter: drop-shadow(0 3px 3px #49243633);
+    filter: drop-shadow(0 3px 3px #79354E33);
 }
 
 .staff-dish__plate .staff-menu-image {
@@ -1110,12 +1111,12 @@ body {
     align-items: center;
     column-gap: .75rem;
     padding: .75rem 1rem;
-    border: 1px solid #C9A36B66;
+    border: 1px solid #F8D7E366;
     border-inline-start: 4px solid var(--staff-gold);
     border-radius: 16px;
     background: var(--staff-burgundy);
     color: #FFF8EE;
-    box-shadow: inset 0 1px 0 #ffffff33, 0 6px 12px #2A0F1C59, 0 20px 36px #2A0F1C4d;
+    box-shadow: inset 0 1px 0 #ffffff33, 0 6px 12px #79354E59, 0 20px 36px #79354E4d;
 }
 
 .staff-toast[data-kind="reservation"] { --icon: var(--icon-reservations); }
@@ -1133,7 +1134,7 @@ body {
 }
 
 .staff-toast span {
-    color: #F3E3D3;
+    color: #FDE9F0;
     font-size: .8125rem;
 }
 
@@ -1180,13 +1181,13 @@ body {
     .staff-nav::after {
         content: "";
         margin: 1rem .5rem 0;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23C9A36B' stroke-opacity='.18'%3E%3Cpath d='M24 0L48 24 24 48 0 24zM24 12L36 24 24 36 12 24z'/%3E%3C/svg%3E");
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23A64D6B' stroke-opacity='.16'%3E%3Cpath d='M24 0L48 24 24 48 0 24zM24 12L36 24 24 36 12 24z'/%3E%3C/svg%3E");
     }
 
     .staff-nav::before {
         content: "TableFlow";
         padding-block: .25rem .75rem;
-        color: var(--staff-gold);
+        color: var(--tf-heading);
         font-family: var(--staff-display);
         font-size: 1.125rem;
         text-align: center;
@@ -1343,5 +1344,86 @@ body {
         inset-block: .75rem auto;
         inset-inline: .75rem;
         inline-size: auto;
+    }
+}
+
+/* ---- Clay: nút, ô nhập, chip điều hướng ---- */
+
+.staff-dashboard .tf-btn,
+.staff-login .tf-btn {
+    border-radius: 999px;
+}
+
+.staff-dashboard .tf-btn:not(.tf-btn--outline),
+.staff-login .tf-btn {
+    background: linear-gradient(180deg, #AE5473, var(--tf-primary)) var(--tf-primary);
+    border-color: #8F3F5B;
+    color: #fff;
+    box-shadow: inset 0 2px 0 #ffffff59, inset 0 -4px 6px #5A223559, 0 4px 0 #79354E55, 0 12px 18px -6px #79354E66;
+}
+
+.staff-dashboard .tf-btn:not(.tf-btn--outline):hover:not(:disabled),
+.staff-login .tf-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #B25879, #A04866) #A04866;
+    translate: 0 -2px;
+}
+
+.staff-dashboard .tf-btn--outline {
+    background: linear-gradient(180deg, #fff, var(--tf-selected)) var(--tf-selected);
+    border-color: var(--tf-border);
+    color: var(--tf-heading);
+    box-shadow: var(--lift-1);
+}
+
+.staff-dashboard .tf-btn--outline:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fff, var(--tf-pastel-pink)) var(--tf-pastel-pink);
+    translate: 0 -2px;
+    box-shadow: var(--lift-2);
+}
+
+.staff-dashboard .tf-btn:active:not(:disabled),
+.staff-login .tf-btn:active:not(:disabled) {
+    translate: 0 2px;
+    box-shadow: var(--pressed);
+}
+
+.staff-dashboard .tf-btn:disabled {
+    box-shadow: none;
+}
+
+.staff-dashboard .tf-input,
+.staff-login .tf-input {
+    border-color: var(--tf-border);
+    border-radius: 18px;
+    box-shadow: inset 0 2px 5px #79354E1a, inset 0 -1px 0 #ffffffcc;
+}
+
+.staff-dashboard .tf-input:focus,
+.staff-login .tf-input:focus {
+    border-color: var(--tf-primary);
+    outline: none;
+    box-shadow: inset 0 2px 5px #79354E1a, 0 0 0 4px #A64D6B33;
+}
+
+.staff-nav {
+    border-radius: 28px;
+}
+
+/* Chip biểu tượng: ô tối nổi, icon hồng sáng; mục đang chọn dùng ô đậm hơn. */
+.staff-nav a::before {
+    inline-size: 1.75rem;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--icon) center / 1rem no-repeat, linear-gradient(160deg, #B4607E, var(--tf-heading));
+    box-shadow: inset 0 1px 0 #ffffff59, 0 3px 6px #79354E40;
+}
+
+.staff-nav a[aria-current="page"]::before {
+    background: var(--icon) center / 1rem no-repeat, linear-gradient(160deg, #79354E, #5A2237);
+}
+
+@media (min-width: 1100px) {
+    .staff-nav::before {
+        color: var(--tf-heading);
     }
 }
