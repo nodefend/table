@@ -301,8 +301,14 @@
                             onEvents: guard(async (events, eventContext) => {
                                 // Lô sự kiện của luồng cũ bị bỏ; lô gửi lại sau lỗi được khử trùng theo event.id.
                                 if (current !== version) return;
-                                notifications?.receive(events);
-                                notifications?.setCursor(events.at(-1).id);
+                                try {
+                                    notifications?.receive(events);
+                                    notifications?.setCursor(events.at(-1).id);
+                                } catch {
+                                    // Không phải phản hồi của server: lỗi xử lý ở trình duyệt được đổi thành lỗi có thể thử lại
+                                    // (status >= 500) để api.js gửi lại lô với cursor cũ. Không đưa nội dung exception ra giao diện.
+                                    throw new api.ApiError('Không xử lý được thông báo mới.', 500, 'NOTIFICATION_FAILED');
+                                }
                                 await onEvents(events, eventContext);
                             }),
                             onState,
