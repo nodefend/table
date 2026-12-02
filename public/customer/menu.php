@@ -39,6 +39,7 @@ header('X-Content-Type-Options: nosniff');
         rel="stylesheet"
         href="../assets/css/customer/customer-nav.css"
     >
+    <link rel="stylesheet" href="../assets/css/customer/clay.css">
 
 
     <!-- 02. Shared API client -->

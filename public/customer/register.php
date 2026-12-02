@@ -45,6 +45,7 @@ header('X-Content-Type-Options: nosniff');
         rel="stylesheet"
         href="../assets/css/customer/auth.css"
     >
+    <link rel="stylesheet" href="../assets/css/customer/clay.css">
 
 
     <!-- SHARED API CLIENT -->

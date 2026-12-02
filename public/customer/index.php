@@ -16,6 +16,7 @@ declare(strict_types=1);
     <link rel="stylesheet" href="../assets/css/customer/booking.css">
     <link rel="stylesheet" href="../assets/css/customer/cart.css">
     <link rel="stylesheet" href="../assets/css/customer/customer-nav.css">
+    <link rel="stylesheet" href="../assets/css/customer/clay.css">
 </head>
 
 <body>

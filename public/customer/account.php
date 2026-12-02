@@ -24,6 +24,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="../assets/css/customer/lookup.css">
     <link rel="stylesheet" href="../assets/css/customer/account.css">
     <link rel="stylesheet" href="../assets/css/customer/customer-nav.css">
+    <link rel="stylesheet" href="../assets/css/customer/clay.css">
 
     <!-- 03. JavaScript dependencies -->
 

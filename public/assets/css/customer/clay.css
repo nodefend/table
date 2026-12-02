@@ -1,0 +1,354 @@
+/* Claymorphism nhẹ cho trang Customer. File ghi đè, nạp SAU booking.css, menu.css hoặc lookup.css.
+   Không đổi bố cục, class hay hook: chỉ đổi bóng, bo góc, độ nổi. Bỏ thẻ <link> là trở về giao diện cũ.
+   Bảng màu giữ đúng bảng pastel pink hiện có của Customer. */
+
+:root {
+    --clay-bg: #FFF5F8;
+    --clay-surface: #FFFFFF;
+    --clay-pink: #F8D7E3;
+    --clay-selected: #FCE8EF;
+    --clay-primary: #A64D6B;
+    --clay-primary-top: #AE5473;
+    --clay-heading: #79354E;
+    --clay-text: #49343C;
+    --clay-muted: #80616C;
+    --clay-border: #EBCBD7;
+
+    /* Ba độ nổi: viền sáng phía trên, bóng trong ở đáy, bóng sát và bóng xa. */
+    --clay-1: inset 0 2px 0 #fff, inset 0 -3px 6px #A64D6B14, 0 2px 4px #79354E1a, 0 10px 18px -8px #79354E33;
+    --clay-2: inset 0 2px 0 #fff, inset 0 -4px 10px #A64D6B1a, 0 4px 8px #79354E1f, 0 18px 30px -10px #79354E40;
+    --clay-3: inset 0 2px 0 #fff, inset 0 -5px 12px #A64D6B1f, 0 6px 12px #79354E24, 0 26px 40px -12px #79354E4d;
+    --clay-press: inset 0 3px 8px #79354E33, inset 0 -1px 0 #fff;
+    --clay-dent: inset 0 2px 5px #79354E1a, inset 0 -1px 0 #ffffffcc;
+}
+
+body {
+    background:
+        radial-gradient(48rem 26rem at 90% -6rem, #F8D7E3aa, transparent),
+        radial-gradient(40rem 24rem at -8% 30rem, #FCE8EF, transparent) no-repeat,
+        var(--clay-bg);
+}
+
+/* ---- Header và điều hướng ---- */
+
+.tf-topbar,
+.customer-header {
+    background: linear-gradient(180deg, #FDE9F0, var(--clay-pink));
+    border-bottom: 1px solid #fff;
+    box-shadow: inset 0 -2px 0 #EBCBD7, 0 10px 20px -14px #79354E66;
+}
+
+.tf-topbar__link,
+.customer-nav a {
+    border-radius: 999px;
+    transition: background-color .15s, box-shadow .15s, translate .1s;
+}
+
+.tf-topbar__link:hover,
+.customer-nav a:hover {
+    background: #ffffff99;
+}
+
+/* Mục đang chọn là một viên thuốc nổi; vạch gạch chân cũ giữ nguyên. */
+.tf-topbar__link.is-active,
+.customer-nav a.active {
+    background: var(--clay-surface);
+    color: var(--clay-heading);
+    box-shadow: var(--clay-1);
+}
+
+/* ---- Hero ---- */
+
+.menu-hero,
+.lookup-hero,
+.booking-intro {
+    border: 1px solid #fff;
+    border-radius: 32px;
+    box-shadow: var(--clay-3);
+}
+
+.hero-label,
+.booking-intro .eyebrow {
+    background: var(--clay-surface);
+    box-shadow: var(--clay-1);
+}
+
+/* ---- Thẻ và khối nội dung ---- */
+
+.menu-card,
+.lookup-card,
+.support-card,
+.tf-card,
+.booking-panel,
+.branch-card,
+.area-card,
+.alternative-card,
+.table-detail,
+.table-stat-card,
+.reservation-code-card,
+.journey-card,
+.smart-result-card {
+    border: 1px solid #fff;
+    border-radius: 26px;
+    background-color: var(--clay-surface);
+    box-shadow: var(--clay-2);
+}
+
+.branch-card,
+.area-card,
+.alternative-card,
+.table-stat-card,
+.journey-card {
+    border-radius: 22px;
+    box-shadow: var(--clay-1);
+    transition: translate .15s, box-shadow .15s;
+}
+
+.branch-card:hover,
+.area-card:hover,
+.alternative-card:hover {
+    translate: 0 -3px;
+    box-shadow: var(--clay-3);
+}
+
+.branch-card.selected,
+.area-card.selected {
+    border-color: var(--clay-primary);
+    box-shadow: var(--clay-2), 0 0 0 3px #A64D6B40;
+}
+
+/* ---- Nút ---- */
+
+.menu-button,
+.lookup-button,
+.tf-btn,
+.next-button,
+.branch-button,
+.area-button,
+.alternative-button,
+.area-alternative-button {
+    border-radius: 999px;
+    transition: translate .1s, box-shadow .15s, background-color .15s;
+}
+
+.primary-button,
+.lookup-button.primary-button,
+.tf-btn:not(.tf-btn--outline),
+.next-button,
+.branch-button,
+.area-button {
+    background: linear-gradient(180deg, var(--clay-primary-top), var(--clay-primary)) var(--clay-primary);
+    border-color: #8F3F5B;
+    color: #fff;
+    box-shadow: inset 0 2px 0 #ffffff59, inset 0 -4px 6px #5A223559, 0 4px 0 #79354E55, 0 12px 18px -6px #79354E66;
+}
+
+.primary-button:hover:not(:disabled),
+.lookup-button.primary-button:hover:not(:disabled),
+.tf-btn:not(.tf-btn--outline):hover:not(:disabled),
+.next-button:hover:not(:disabled),
+.branch-button:hover:not(:disabled),
+.area-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #B25879, #A04866) #A04866;
+    translate: 0 -2px;
+    box-shadow: inset 0 2px 0 #ffffff59, inset 0 -4px 6px #5A223559, 0 6px 0 #79354E55, 0 16px 22px -6px #79354E73;
+}
+
+.outline-button,
+.secondary-button,
+.tf-btn--outline,
+.alternative-button,
+.area-alternative-button {
+    background: linear-gradient(180deg, #fff, var(--clay-selected)) var(--clay-selected);
+    border-color: var(--clay-border);
+    color: var(--clay-heading);
+    box-shadow: var(--clay-1);
+}
+
+.outline-button:hover:not(:disabled),
+.secondary-button:hover:not(:disabled),
+.tf-btn--outline:hover:not(:disabled),
+.alternative-button:hover:not(:disabled),
+.area-alternative-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fff, #F8D7E3) #F8D7E3;
+    translate: 0 -2px;
+    box-shadow: var(--clay-2);
+}
+
+/* Ấn xuống: nút lún vào mặt giấy. */
+.menu-button:active:not(:disabled),
+.lookup-button:active:not(:disabled),
+.tf-btn:active:not(:disabled),
+.next-button:active:not(:disabled),
+.branch-button:active:not(:disabled),
+.area-button:active:not(:disabled),
+.alternative-button:active:not(:disabled),
+.area-alternative-button:active:not(:disabled) {
+    translate: 0 2px;
+    box-shadow: var(--clay-press);
+}
+
+button:disabled,
+.tf-btn:disabled {
+    box-shadow: none;
+}
+
+/* ---- Ô nhập ---- */
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.tf-input {
+    border-radius: 18px;
+    box-shadow: var(--clay-dent);
+    transition: box-shadow .15s, border-color .15s;
+}
+
+/* Màu của trường không hợp lệ lấy từ CSS riêng của từng trang. */
+input:not([type="checkbox"]):not([type="radio"]):where(:not([aria-invalid="true"])),
+select:where(:not([aria-invalid="true"])),
+textarea:where(:not([aria-invalid="true"])),
+.tf-input:where(:not([aria-invalid="true"])) {
+    border: 1px solid var(--clay-border);
+    background-color: var(--clay-surface);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus:where(:not([aria-invalid="true"])),
+select:focus:where(:not([aria-invalid="true"])),
+textarea:focus:where(:not([aria-invalid="true"])),
+.tf-input:focus:where(:not([aria-invalid="true"])) {
+    border-color: var(--clay-primary);
+    outline: none;
+    box-shadow: var(--clay-dent), 0 0 0 4px #A64D6B33;
+}
+
+.form-group input::placeholder {
+    color: var(--clay-muted);
+}
+
+.form-group :is(input, select)[aria-invalid="true"]:hover {
+    border-color: var(--danger);
+}
+
+:is(.form-group, .reservation-field) [aria-invalid="true"]:focus-visible {
+    outline: 2px solid var(--clay-heading);
+    outline-offset: 2px;
+}
+
+/* ---- Thẻ món ăn ---- */
+
+.menu-item-card {
+    border: 1px solid #fff;
+    border-radius: 28px;
+    box-shadow: var(--clay-2);
+}
+
+.menu-item-card:hover {
+    translate: 0 -4px;
+    box-shadow: var(--clay-3);
+}
+
+/* Ảnh món nổi trên thẻ: bo tròn, có viền sáng và bóng riêng. */
+.menu-item-image-wrapper {
+    margin: 10px 10px 0;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--clay-1);
+}
+
+.menu-item-placeholder {
+    background: linear-gradient(160deg, #fff, var(--clay-pink));
+    color: var(--clay-heading);
+}
+
+.menu-item-price {
+    color: var(--clay-heading);
+}
+
+/* ---- Nhãn, bước, bản đồ bàn ---- */
+
+.status-badge,
+.menu-item-category,
+.menu-item-cuisine,
+.menu-item-availability {
+    border-radius: 999px;
+    box-shadow: var(--clay-1);
+}
+
+.step span {
+    box-shadow: var(--clay-1);
+}
+
+/* Nền loang hồng làm chữ xám nhạt đi; nhãn bước dùng tông đậm hơn để giữ tương phản. */
+.step {
+    color: #6B4A58;
+}
+
+.step.active {
+    color: var(--clay-heading);
+}
+
+.step.active span {
+    box-shadow: var(--clay-2), 0 0 0 4px #A64D6B33;
+}
+
+.table-map {
+    border-radius: 24px;
+    box-shadow: var(--clay-dent);
+}
+
+.table-node {
+    border-radius: 18px;
+    box-shadow: var(--clay-1);
+    transition: translate .15s, box-shadow .15s;
+}
+
+.table-node:hover:not(:disabled) {
+    translate: 0 -3px;
+    box-shadow: var(--clay-3);
+}
+
+.reservation-code,
+.reservation-code-box {
+    border-radius: 20px;
+    box-shadow: var(--clay-dent);
+}
+
+/* Màn hình hẹp: chữ menu xuống hai dòng, viên thuốc bo tối đa sẽ thành hình bầu dục. */
+@media (max-width: 600px) {
+    .tf-topbar__link,
+    .customer-nav a {
+        border-radius: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tf-topbar__link,
+    .customer-nav a,
+    .branch-card,
+    .area-card,
+    .alternative-card,
+    .menu-button,
+    .lookup-button,
+    .tf-btn,
+    .next-button,
+    .branch-button,
+    .area-button,
+    .menu-item-card,
+    .table-node {
+        transition: none;
+    }
+
+    .branch-card:hover,
+    .area-card:hover,
+    .alternative-card:hover,
+    .menu-item-card:hover,
+    .table-node:hover:not(:disabled),
+    .primary-button:hover:not(:disabled),
+    .outline-button:hover:not(:disabled),
+    .secondary-button:hover:not(:disabled),
+    .tf-btn:hover:not(:disabled),
+    .next-button:hover:not(:disabled) {
+        translate: none;
+    }
+}
