@@ -102,6 +102,22 @@ mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/d
 
 Dữ liệu là giả lập; không chạy `seed.sql` hay `demo-today.sql` trên database thật.
 
+#### Cập nhật ảnh món trên database đã cài
+
+Sau khi lấy bản mã nguồn có đủ ảnh, chạy lệnh từ thư mục gốc dự án. Thay `tableflow`
+bằng giá trị `DB_NAME` của máy bạn.
+
+```powershell
+mysql -u root -p --default-character-set=utf8mb4 tableflow -e "source database/update-menu-image-urls.sql"
+```
+
+Trên XAMPP, có thể chọn database đang dùng trong phpMyAdmin rồi import
+`database/update-menu-image-urls.sql`. Script chỉ cập nhật cột `menu_items.image_url`
+khi ID và tên món khớp với dữ liệu mẫu. `updated_menu_images` là số dòng thực sự đổi.
+Với seed cũ chưa gán ảnh, kết quả dự kiến là 36 ở lần chạy đầu và 0 khi chạy lại.
+
+Thông tin nguồn hiện có được ghi trong [ghi chú ảnh món](docs/MENU_IMAGE_CREDITS.md).
+
 ### 4. Apache
 
 **Cách A: đặt repo trong `htdocs`.** Không cần sửa cấu hình. File `.htaccess` ở gốc chỉ cho truy cập `public/` (cần `mod_rewrite` và `AllowOverride All`, XAMPP bật sẵn). Địa chỉ: `http://localhost/tableflow/`.
