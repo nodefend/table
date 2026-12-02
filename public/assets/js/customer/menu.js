@@ -712,18 +712,10 @@
     }
 
 
-    function renderMenuImage(card, item) {
-
-        const image = card.querySelector(
-            ".menu-item-image"
-        );
-
-        const placeholder = card.querySelector(
-            ".menu-item-placeholder"
-        );
+    function renderMenuImage(image, placeholder, rawUrl) {
 
         const imageUrl =
-            resolveMenuImageUrl(item.image_url);
+            resolveMenuImageUrl(rawUrl);
 
         image.hidden = true;
         placeholder.hidden = false;
@@ -732,22 +724,6 @@
 
             return;
         }
-
-        image.alt = item.name;
-
-        // Keep the placeholder until the image loads.
-
-        image.addEventListener(
-            "load",
-            () => {
-
-                image.hidden = false;
-                placeholder.hidden = true;
-            },
-            {
-                once: true
-            }
-        );
 
         image.addEventListener(
             "error",
@@ -825,7 +801,9 @@
             "Đang phục vụ"
         );
 
-        renderMenuImage(card, item);
+        const image = card.querySelector(".menu-item-image");
+        image.alt = item.name;
+        renderMenuImage(image, card.querySelector(".menu-item-placeholder"), item.image_url);
 
         return fragment;
     }
@@ -2079,10 +2057,27 @@
             meta.textContent =
                 `${item.category_name} · ${item.cuisine_name}`;
 
-            nameCell.append(
-                name,
-                meta
-            );
+            const thumbnail = document.createElement("span");
+            thumbnail.className = "smart-item-thumbnail";
+            thumbnail.setAttribute("aria-hidden", "true");
+
+            const image = document.createElement("img");
+            image.alt = "";
+            image.loading = "lazy";
+
+            const placeholder = document.createElement("span");
+            placeholder.className = "smart-item-thumbnail-placeholder";
+            placeholder.textContent = "—";
+            thumbnail.append(image, placeholder);
+            renderMenuImage(image, placeholder, item.image_url);
+
+            const details = document.createElement("div");
+            details.append(name, meta);
+
+            const display = document.createElement("div");
+            display.className = "smart-item-display";
+            display.append(thumbnail, details);
+            nameCell.append(display);
 
             row.append(
 
