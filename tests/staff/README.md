@@ -29,6 +29,21 @@ Exit code `0` nghĩa là toàn bộ test đạt. Mọi giá trị khác `0` là 
 
 DB chính trong `.env` không bị đọc hay ghi.
 
+## Test chạy riêng (không nằm trong `run.php`)
+
+Hai script này kiểm tra lỗi nghiệp vụ U1 và B1. Cần DB test đã nạp `schema-xampp.sql`/`schema.sql`, `seed.sql` và `demo-today.sql` (ví dụ sau khi chạy `run.php`), tên DB kết thúc bằng `_test`.
+
+```powershell
+# B1: DB mất kết nối trả 503, sai mật khẩu/DB không tồn tại vẫn 500 (tự bật 4 PHP server tạm)
+$env:TEST_DB_NAME = 'tableflow_test'
+php tests/staff/b1_db_unavailable.php
+
+# U1: không mất thông báo khi chuyển trang Staff. Cần Apache hoặc server nhiều worker; thêm /tableflow nếu dùng Alias
+python tests/staff/u1_cursor_regression.py http://127.0.0.1:8095/tableflow
+```
+
+Mỗi lần chạy `u1_cursor_regression.py` làm thay đổi trạng thái bàn QT-03 và tạo event; nạp lại DB test trước khi chạy lại.
+
 ## Yêu cầu
 
 - PHP 8.x có extension `pdo_mysql` và `curl` (XAMPP có sẵn).

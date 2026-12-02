@@ -252,6 +252,7 @@
                 if (state === 'connected' && bootstrapped) {
                     bootstrapped = false;
                     notifications?.resync(polling.cursor());
+                    notifications?.setCursor(polling.cursor());
                 }
                 if (state === 'connecting' || state === 'connected') failure = null;
                 showConnection();
@@ -295,11 +296,13 @@
                         stream = api.startPolling({
                             branchId,
                             maxRetries: Number.MAX_SAFE_INTEGER,   // mất mạng lâu vẫn giữ cursor, nghỉ tối đa 15 giây
+                            initialCursor: notifications?.getCursor() ?? null,   // tiếp tục từ trang trước, không bỏ sót lúc chuyển trang
                             onSnapshot: guard(snapshot),
                             onEvents: guard(async (events, eventContext) => {
                                 // Lô sự kiện của luồng cũ bị bỏ; lô gửi lại sau lỗi được khử trùng theo event.id.
                                 if (current !== version) return;
                                 notifications?.receive(events);
+                                notifications?.setCursor(events.at(-1).id);
                                 await onEvents(events, eventContext);
                             }),
                             onState,
