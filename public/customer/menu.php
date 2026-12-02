@@ -18,17 +18,30 @@ header('X-Content-Type-Options: nosniff');
         content="width=device-width, initial-scale=1.0"
     >
 
-    <meta
-        name="referrer"
-        content="no-referrer"
-    >
+    <meta name="referrer" content="no-referrer">
 
     <title>Thực đơn | TableFlow</title>
+
+
+    <!-- 01. Menu styles -->
 
     <link
         rel="stylesheet"
         href="../assets/css/customer/menu.css"
     >
+
+    <link
+        rel="stylesheet"
+        href="../assets/css/customer/cart.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="../assets/css/customer/customer-nav.css"
+    >
+
+
+    <!-- 02. Shared API client -->
 
     <script
         defer
@@ -36,18 +49,40 @@ header('X-Content-Type-Options: nosniff');
         data-api-base="../../api/"
     ></script>
 
+
+    <!-- 03. Customer cart -->
+
+    <script
+        defer
+        src="../assets/js/customer/cart.js"
+    ></script>
+
+    <script
+        defer
+        src="../assets/js/customer/menu-cart.js"
+    ></script>
+
+
+    <!-- 04. Menu logic -->
+
     <script
         defer
         src="../assets/js/customer/menu.js"
+    ></script>
+
+
+    <!-- 05. Customer account navigation -->
+
+    <script
+        defer
+        src="../assets/js/customer/customer-nav.js"
     ></script>
 
 </head>
 
 <body>
 
-    <!-- ==================================================
-         1. HEADER
-         ================================================== -->
+    <!-- 06. Header -->
 
     <header class="tf-topbar">
 
@@ -88,6 +123,13 @@ header('X-Content-Type-Options: nosniff');
                     Tra cứu đặt bàn
                 </a>
 
+                <a
+                    href="login.php"
+                    class="tf-topbar__link"
+                >
+                    Đăng nhập
+                </a>
+
             </nav>
 
         </div>
@@ -95,13 +137,12 @@ header('X-Content-Type-Options: nosniff');
     </header>
 
 
-    <!-- ==================================================
-         2. MAIN CONTENT
-         ================================================== -->
+    <!-- 07. Main content -->
 
     <main class="menu-container">
 
-        <!-- MENU HERO -->
+
+        <!-- 08. Menu hero -->
 
         <section class="menu-hero">
 
@@ -137,9 +178,7 @@ header('X-Content-Type-Options: nosniff');
         </section>
 
 
-        <!-- ==================================================
-             3. MENU EXPLORATION
-             ================================================== -->
+        <!-- 09. Menu exploration -->
 
         <section
             id="menu-exploration"
@@ -165,9 +204,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 3.1 MENU FILTERS
-                 ============================================== -->
+            <!-- 09.1. Menu filters -->
 
             <section
                 class="menu-card filter-card"
@@ -183,7 +220,8 @@ header('X-Content-Type-Options: nosniff');
 
                         <div class="filter-grid">
 
-                            <!-- SEARCH -->
+
+                            <!-- 09.1.1. Search -->
 
                             <div class="form-group search-group">
 
@@ -203,7 +241,7 @@ header('X-Content-Type-Options: nosniff');
                             </div>
 
 
-                            <!-- CATEGORY FILTER -->
+                            <!-- 09.1.2. Category filter -->
 
                             <div class="form-group">
 
@@ -227,7 +265,7 @@ header('X-Content-Type-Options: nosniff');
                             </div>
 
 
-                            <!-- CUISINE FILTER -->
+                            <!-- 09.1.3. Cuisine filter -->
 
                             <div class="form-group">
 
@@ -253,7 +291,7 @@ header('X-Content-Type-Options: nosniff');
                         </div>
 
 
-                        <!-- FILTER ACTIONS -->
+                        <!-- 09.1.4. Filter actions -->
 
                         <div class="filter-actions">
 
@@ -299,9 +337,7 @@ header('X-Content-Type-Options: nosniff');
             </section>
 
 
-            <!-- ==============================================
-                 3.2 MENU RESULT TOOLBAR
-                 ============================================== -->
+            <!-- 09.2. Menu result toolbar -->
 
             <div class="menu-result-toolbar">
 
@@ -332,9 +368,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 3.3 LOADING STATE
-                 ============================================== -->
+            <!-- 09.3. Loading state -->
 
             <div
                 id="menu-loading"
@@ -353,9 +387,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 3.4 ERROR STATE
-                 ============================================== -->
+            <!-- 09.4. Error state -->
 
             <div
                 id="menu-message"
@@ -376,9 +408,7 @@ header('X-Content-Type-Options: nosniff');
             </button>
 
 
-            <!-- ==============================================
-                 3.5 EMPTY STATE
-                 ============================================== -->
+            <!-- 09.5. Empty state -->
 
             <div
                 id="menu-empty"
@@ -411,9 +441,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 3.6 MENU GRID
-                 ============================================== -->
+            <!-- 09.6. Menu grid -->
 
             <div
                 id="menu-grid"
@@ -430,9 +458,7 @@ header('X-Content-Type-Options: nosniff');
         </section>
 
 
-        <!-- ==================================================
-             4. SMART MENU
-             ================================================== -->
+        <!-- 10. Smart Menu -->
 
         <section
             id="smart-menu"
@@ -459,9 +485,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 4.1 SMART MENU INTRODUCTION
-                 ============================================== -->
+            <!-- 10.1. Smart Menu introduction -->
 
             <div class="smart-introduction">
 
@@ -507,9 +531,7 @@ header('X-Content-Type-Options: nosniff');
             </div>
 
 
-            <!-- ==============================================
-                 4.2 SMART MENU FORM
-                 ============================================== -->
+            <!-- 10.2. Smart Menu form -->
 
             <section
                 class="menu-card smart-form-card"
@@ -538,7 +560,8 @@ header('X-Content-Type-Options: nosniff');
 
                         <div class="smart-form-grid">
 
-                            <!-- BUDGET -->
+
+                            <!-- 10.2.1. Budget -->
 
                             <div class="form-group">
 
@@ -588,7 +611,7 @@ header('X-Content-Type-Options: nosniff');
                             </div>
 
 
-                            <!-- PARTY SIZE -->
+                            <!-- 10.2.2. Party size -->
 
                             <div class="form-group">
 
@@ -634,7 +657,7 @@ header('X-Content-Type-Options: nosniff');
                             </div>
 
 
-                            <!-- CUISINE PREFERENCE -->
+                            <!-- 10.2.3. Cuisine preference -->
 
                             <div class="form-group">
 
@@ -662,7 +685,7 @@ header('X-Content-Type-Options: nosniff');
                             </div>
 
 
-                            <!-- AREA TYPE -->
+                            <!-- 10.2.4. Area type -->
 
                             <div class="form-group">
 
@@ -696,7 +719,7 @@ header('X-Content-Type-Options: nosniff');
                         </div>
 
 
-                        <!-- VIP NOTICE -->
+                        <!-- 10.2.5. VIP notice -->
 
                         <div
                             id="smart-vip-notice"
@@ -718,7 +741,7 @@ header('X-Content-Type-Options: nosniff');
                         </div>
 
 
-                        <!-- RECOMMENDATION RULES -->
+                        <!-- 10.2.6. Recommendation rules -->
 
                         <div class="smart-rules">
 
@@ -751,7 +774,7 @@ header('X-Content-Type-Options: nosniff');
                         </div>
 
 
-                        <!-- SMART MENU ACTIONS -->
+                        <!-- 10.2.7. Smart Menu actions -->
 
                         <div class="smart-form-actions">
 
@@ -790,7 +813,7 @@ header('X-Content-Type-Options: nosniff');
                 </form>
 
 
-                <!-- SMART MENU MESSAGE -->
+                <!-- 10.2.8. Smart Menu message -->
 
                 <div
                     id="smart-message"
@@ -804,9 +827,7 @@ header('X-Content-Type-Options: nosniff');
             </section>
 
 
-            <!-- ==============================================
-                 4.3 SMART MENU RESULT
-                 ============================================== -->
+            <!-- 10.3. Smart Menu result -->
 
             <section
                 id="smart-result"
@@ -842,9 +863,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.4 RECOMMENDATION CONTEXT
-                     ========================================== -->
+                <!-- 10.4. Recommendation context -->
 
                 <dl class="smart-context-grid">
 
@@ -883,9 +902,7 @@ header('X-Content-Type-Options: nosniff');
                 </dl>
 
 
-                <!-- ==========================================
-                     4.5 RECOMMENDED MENU ITEMS
-                     ========================================== -->
+                <!-- 10.5. Recommended menu items -->
 
                 <div class="recommended-menu">
 
@@ -932,9 +949,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.6 COST SUMMARY
-                     ========================================== -->
+                <!-- 10.6. Cost summary -->
 
                 <div class="cost-summary">
 
@@ -989,9 +1004,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.7 BUDGET UTILIZATION
-                     ========================================== -->
+                <!-- 10.7. Budget utilization -->
 
                 <div class="budget-utilization">
 
@@ -1018,9 +1031,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.8 RECOMMENDATION EXPLANATION
-                     ========================================== -->
+                <!-- 10.8. Recommendation explanation -->
 
                 <div class="recommendation-explanation">
 
@@ -1037,9 +1048,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.9 DISCLAIMER
-                     ========================================== -->
+                <!-- 10.9. Disclaimer -->
 
                 <div class="smart-disclaimer">
 
@@ -1065,9 +1074,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- ==========================================
-                     4.10 RESULT ACTIONS
-                     ========================================== -->
+                <!-- 10.10. Result actions -->
 
                 <div class="smart-result-actions">
 
@@ -1093,9 +1100,7 @@ header('X-Content-Type-Options: nosniff');
         </section>
 
 
-        <!-- ==================================================
-             5. BOOKING CALL TO ACTION
-             ================================================== -->
+        <!-- 11. Booking call to action -->
 
         <section class="booking-cta">
 
@@ -1124,9 +1129,7 @@ header('X-Content-Type-Options: nosniff');
     </main>
 
 
-    <!-- ==================================================
-         6. MENU ITEM TEMPLATE
-         ================================================== -->
+    <!-- 12. Menu item template -->
 
     <template id="menu-item-template">
 
@@ -1160,8 +1163,11 @@ header('X-Content-Type-Options: nosniff');
                     >
 
                         <path d="M3 2v7c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2V2"/>
+
                         <path d="M6 2v20"/>
+
                         <path d="M18 2c-2 2-3 5-3 9h5"/>
+
                         <path d="M20 2v20"/>
 
                     </svg>
@@ -1199,9 +1205,7 @@ header('X-Content-Type-Options: nosniff');
     </template>
 
 
-    <!-- ==================================================
-         7. FOOTER
-         ================================================== -->
+    <!-- 13. Footer -->
 
     <footer class="menu-footer">
 

@@ -827,6 +827,10 @@
 
         renderMenuImage(card, item);
 
+        if (window.TableFlowMenuCart) {
+            window.TableFlowMenuCart.attachItemButton(card, item);
+        }
+
         return fragment;
     }
 
@@ -2145,6 +2149,66 @@
        27. RENDER SMART MENU RESULT
        ========================================================== */
 
+    // 27.1. Smart Menu cart integration
+
+    function attachSmartMenuCartButton(result) {
+
+        document.getElementById("smart-add-to-cart")?.remove();
+
+        const menuCart = window.TableFlowMenuCart;
+
+        if (
+            typeof menuCart?.addSmartMenu !== "function" ||
+            !result.success ||
+            !Array.isArray(result.items) ||
+            result.items.length === 0
+        ) {
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.id = "smart-add-to-cart";
+        button.type = "button";
+        button.className = "tf-cart-primary-button";
+        button.textContent = "Thêm tất cả vào giỏ hàng";
+
+        button.addEventListener("click", () => {
+
+            if (
+                state.smartResult !== result ||
+                state.smartLoading ||
+                button.disabled
+            ) {
+                return;
+            }
+
+            button.disabled = true;
+
+            const saved = menuCart.addSmartMenu(result.items);
+
+            if (saved) {
+
+                button.textContent = "Đã thêm vào giỏ hàng";
+
+                menuCart.openCart();
+
+            } else {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+        DOM.editPreferences.insertAdjacentElement(
+            "afterend",
+            button
+        );
+
+    }
+
+
     function renderSmartMenuResult(result) {
 
         const { preferences, statistics } =
@@ -2275,6 +2339,8 @@
 
         state.smartResult = result;
 
+        attachSmartMenuCartButton(result);
+
         DOM.smartResult.hidden = false;
 
         DOM.smartResult.scrollIntoView({
@@ -2296,6 +2362,8 @@
        ========================================================== */
 
     function clearSmartResult() {
+
+        document.getElementById("smart-add-to-cart")?.remove();
 
         state.smartResult = null;
 

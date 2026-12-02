@@ -14,6 +14,8 @@ declare(strict_types=1);
 
     <link rel="stylesheet" href="../assets/css/common.css">
     <link rel="stylesheet" href="../assets/css/customer/booking.css">
+    <link rel="stylesheet" href="../assets/css/customer/cart.css">
+    <link rel="stylesheet" href="../assets/css/customer/customer-nav.css">
 </head>
 
 <body>
@@ -21,16 +23,39 @@ declare(strict_types=1);
     <!-- HEADER -->
 
     <header class="customer-header">
+
         <div class="tf-container header-content">
-            <a href="./index.php" class="brand">TableFlow.</a>
+
+            <a href="./index.php" class="brand">
+                TableFlow.
+            </a>
 
             <nav class="customer-nav">
-                <a href="./index.php" class="active">Đặt bàn</a>
-                <a href="./menu.php">Thực đơn</a>
-                <a href="./lookup.php">Tra cứu đặt bàn</a>
+
+                <a href="./index.php" class="active">
+                    Đặt bàn
+                </a>
+
+                <a href="./menu.php">
+                    Thực đơn
+                </a>
+
+                <a href="./lookup.php">
+                    Tra cứu đặt bàn
+                </a>
+
+                <!-- CUSTOMER LOGIN -->
+
+                <a href="./login.php">
+                    Đăng nhập
+                </a>
+
             </nav>
+
         </div>
+
     </header>
+
 
     <main class="tf-container booking-container">
 
@@ -42,13 +67,14 @@ declare(strict_types=1);
                 TABLEFLOW RESTAURANT
             </p>
 
-             <h1>Đặt bàn tại nhà hàng</h1>
+            <h1>Đặt bàn tại nhà hàng</h1>
 
             <p>
                 Lựa chọn không gian phù hợp cho những khoảnh khắc đáng nhớ.
             </p>
 
         </section>
+
 
         <!-- BOOKING PROGRESS -->
 
@@ -78,6 +104,7 @@ declare(strict_types=1);
             </div>
 
         </section>
+
 
         <!-- =====================================
              STEP 1: BRANCH SELECTION
@@ -152,6 +179,7 @@ declare(strict_types=1);
             </div>
 
         </div>
+
 
         <!-- =====================================
              STEP 2: BOOKING FORM & EXPLORE SPACE
@@ -314,6 +342,7 @@ declare(strict_types=1);
                 <div id="area-list"
                      class="area-grid"></div>
 
+
                 <!-- SMART BRANCH ALTERNATIVES -->
 
                 <section id="smart-alternatives"
@@ -385,6 +414,7 @@ declare(strict_types=1);
 
         </div>
 
+
         <!-- =====================================
              STEP 3: SMART TABLE AND TABLE MAP
              ===================================== -->
@@ -404,7 +434,9 @@ declare(strict_types=1);
                     </p>
 
                     <h3 id="table-branch-name"></h3>
+
                     <p id="table-area-name"></p>
+
                     <p id="table-booking-context"></p>
 
                 </div>
@@ -421,41 +453,58 @@ declare(strict_types=1);
 
                 </div>
 
+
                 <!-- TABLE STATUS LEGEND -->
 
                 <div class="table-legend">
 
                     <div class="legend-item">
+
                         <span class="legend-dot available"
                               aria-hidden="true"></span>
+
                         Bàn trống
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-dot reserved"
                               aria-hidden="true"></span>
+
                         Đã đặt
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-dot occupied"
                               aria-hidden="true"></span>
+
                         Đang sử dụng
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-dot cleaning"
                               aria-hidden="true"></span>
+
                         Đang dọn dẹp
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-dot out-of-service"
                               aria-hidden="true"></span>
+
                         Ngừng phục vụ
+
                     </div>
 
                 </div>
+
 
                 <!-- SMART TABLE -->
 
@@ -496,6 +545,7 @@ declare(strict_types=1);
                      aria-label="Sơ đồ bàn nhà hàng"
                      hidden></div>
 
+
                 <!-- TABLE STATISTICS -->
 
                 <div id="table-statistics"
@@ -503,21 +553,37 @@ declare(strict_types=1);
                      hidden>
 
                     <div class="table-stat-card">
-                        <strong id="total-table-count">0</strong>
+
+                        <strong id="total-table-count">
+                            0
+                        </strong>
+
                         <span>Tổng số bàn</span>
+
                     </div>
 
                     <div class="table-stat-card available-stat">
-                        <strong id="available-table-count">0</strong>
+
+                        <strong id="available-table-count">
+                            0
+                        </strong>
+
                         <span>Phù hợp yêu cầu</span>
+
                     </div>
 
                     <div class="table-stat-card unavailable-stat">
-                        <strong id="unavailable-table-count">0</strong>
+
+                        <strong id="unavailable-table-count">
+                            0
+                        </strong>
+
                         <span>Không khả dụng</span>
+
                     </div>
 
                 </div>
+
 
                 <!-- TABLE DETAILS -->
 
@@ -529,7 +595,9 @@ declare(strict_types=1);
                     <h3>Thông tin bàn</h3>
 
                     <p id="detail-table-number"></p>
+
                     <p id="detail-table-capacity"></p>
+
                     <p id="detail-table-status"></p>
 
                     <p id="detail-table-vip"
@@ -544,12 +612,15 @@ declare(strict_types=1);
                      hidden></div>
 
                 <p class="muted table-map-note">
+
                     Trạng thái trên sơ đồ chỉ mang tính
                     tham khảo tại thời điểm kiểm tra.
 
                     Bàn chưa được giữ chỗ.
+
                     Hệ thống phải kiểm tra lại
                     khi xác nhận đặt bàn.
+
                 </p>
 
             </section>
@@ -572,6 +643,7 @@ declare(strict_types=1);
             </div>
 
         </div>
+
 
         <!-- =====================================
              STEP 4: RESERVATION CONFIRMATION
@@ -606,11 +678,19 @@ declare(strict_types=1);
                         <fieldset id="reservation-fields"
                                   class="reservation-fields">
 
+
+                            <!-- CUSTOMER NAME -->
+
                             <div class="reservation-field">
 
                                 <label for="customer-name">
+
                                     Họ và tên
-                                    <span class="required-mark">*</span>
+
+                                    <span class="required-mark">
+                                        *
+                                    </span>
+
                                 </label>
 
                                 <input id="customer-name"
@@ -629,11 +709,19 @@ declare(strict_types=1);
 
                             </div>
 
+
+                            <!-- CUSTOMER PHONE -->
+
                             <div class="reservation-field">
 
                                 <label for="customer-phone">
+
                                     Số điện thoại
-                                    <span class="required-mark">*</span>
+
+                                    <span class="required-mark">
+                                        *
+                                    </span>
+
                                 </label>
 
                                 <input id="customer-phone"
@@ -653,13 +741,19 @@ declare(strict_types=1);
 
                             </div>
 
+
+                            <!-- CUSTOMER NOTE -->
+
                             <div class="reservation-field full-width">
 
                                 <label for="customer-note">
+
                                     Ghi chú
+
                                     <span class="optional-label">
                                         (Không bắt buộc)
                                     </span>
+
                                 </label>
 
                                 <textarea id="customer-note"
@@ -671,9 +765,11 @@ declare(strict_types=1);
                                           aria-describedby="customer-note-count customer-note-error"></textarea>
 
                                 <div class="character-counter">
+
                                     <span id="customer-note-count">
                                         0/500
                                     </span>
+
                                 </div>
 
                                 <p id="customer-note-error"
@@ -683,6 +779,9 @@ declare(strict_types=1);
                             </div>
 
                         </fieldset>
+
+
+                        <!-- RESERVATION NOTICE -->
 
                         <div class="reservation-notice">
 
@@ -738,6 +837,7 @@ declare(strict_types=1);
 
             </div>
 
+
             <!-- =================================
                  RB13: BOOKING SUCCESS
                  ================================= -->
@@ -750,7 +850,9 @@ declare(strict_types=1);
 
                 <div class="success-icon"
                      aria-hidden="true">
+
                     ✓
+
                 </div>
 
                 <h2>Đã tiếp nhận yêu cầu đặt bàn!</h2>
@@ -781,7 +883,9 @@ declare(strict_types=1);
 
                     <span id="reservation-status"
                           class="reservation-status pending">
+
                         Chờ xác nhận
+
                     </span>
 
                 </div>
@@ -790,20 +894,27 @@ declare(strict_types=1);
                      class="success-booking-details"></div>
 
                 <p class="reservation-success-notice">
+
                     Yêu cầu của bạn chưa phải là xác nhận cuối cùng.
+
                     Hãy giữ mã đặt bàn và số điện thoại đã sử dụng
                     để đối chiếu với nhà hàng.
+
                 </p>
 
                 <button id="new-reservation"
                         class="tf-btn"
                         type="button">
+
                     Đặt bàn mới
+
                 </button>
 
                 <a href="./lookup.php"
                    class="tf-btn tf-btn--outline">
+
                     Theo dõi đặt bàn
+
                 </a>
 
             </section>
@@ -812,20 +923,39 @@ declare(strict_types=1);
 
     </main>
 
+
     <!-- FOOTER -->
 
     <footer class="customer-footer">
+
         TableFlow — Restaurant Reservation System
+
     </footer>
 
-    <!-- SHARED API CLIENT -->
+
+    <!-- Shared API client -->
 
     <script src="../assets/js/api.js"
-            data-api-base="../../api/"></script>
+        data-api-base="../../api/"></script>
 
-    <!-- CUSTOMER BOOKING LOGIC -->
+    <!-- 02. Customer cart -->
+
+    <script src="../assets/js/customer/cart.js"></script>
+    <script src="../assets/js/customer/booking-cart.js"></script>
+
+
+    <!-- 03. Customer booking logic -->
 
     <script src="../assets/js/customer/booking.js"></script>
+
+
+    <!-- 04. Customer account navigation -->
+
+    <script src="../assets/js/customer/customer-nav.js"></script>
+
+</body>
+
+</html>
 
 </body>
 

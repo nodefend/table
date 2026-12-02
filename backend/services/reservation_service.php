@@ -10,22 +10,22 @@ require_once __DIR__ . '/../helpers/events.php';
 
 require_once __DIR__ . '/../repositories/table_repository.php';
 require_once __DIR__ . '/../repositories/reservation_repository.php';
+require_once __DIR__ . '/../repositories/customer_auth_repository.php';
 
 require_once __DIR__ . '/availability_service.php';
 
 
-/* ==========================================================
-   01. VALIDATE RESERVATION INPUT
-   ========================================================== */
+/* 01. Validate reservation input */
 
 /**
  * Validate and normalize customer reservation data.
  *
  * No database writes are performed in this function.
  */
+
 function validate_reservation_input(array $input): array
 {
-    // Define supported request fields.
+    // 01.1. Define supported request fields
 
     $allowedFields = [
         'branch_id',
@@ -37,8 +37,7 @@ function validate_reservation_input(array $input): array
         'note'
     ];
 
-
-    // Define required request fields.
+    // 01.2. Define required request fields
 
     $requiredFields = [
         'branch_id',
@@ -49,8 +48,7 @@ function validate_reservation_input(array $input): array
         'start_at'
     ];
 
-
-    // Reject unsupported or missing fields.
+    // 01.3. Reject unsupported or missing fields
 
     validate_fields(
         $input,
@@ -58,24 +56,21 @@ function validate_reservation_input(array $input): array
         $requiredFields
     );
 
-
-    // Validate the selected branch.
+    // 01.4. Validate selected branch
 
     $branchId = validate_id(
         $input['branch_id'],
         'branch_id'
     );
 
-
-    // Validate the selected table.
+    // 01.5. Validate selected table
 
     $tableId = validate_id(
         $input['table_id'],
         'table_id'
     );
 
-
-    // Validate the customer name.
+    // 01.6. Validate customer name
 
     $customerName = validate_text(
         $input['customer_name'],
@@ -83,30 +78,26 @@ function validate_reservation_input(array $input): array
         120
     );
 
-
-    // Normalize and validate the phone number.
+    // 01.7. Normalize and validate phone number
 
     $phone = validate_phone(
         $input['phone']
     );
 
-
-    // Validate the number of guests.
+    // 01.8. Validate number of guests
 
     $partySize = validate_party_size(
         $input['party_size']
     );
 
-
-    // Validate and normalize datetime to UTC.
+    // 01.9. Validate and normalize datetime to UTC
 
     $startAt = validate_datetime(
         $input['start_at'],
         'start_at'
     );
 
-
-    // Validate optional customer notes.
+    // 01.10. Validate optional customer notes
 
     $note = null;
 
@@ -114,7 +105,6 @@ function validate_reservation_input(array $input): array
         array_key_exists('note', $input) &&
         $input['note'] !== null
     ) {
-
         $note = validate_text(
             $input['note'],
             'note',
@@ -125,11 +115,9 @@ function validate_reservation_input(array $input): array
         if ($note === '') {
             $note = null;
         }
-
     }
 
-
-    // Return normalized booking data.
+    // 01.11. Return normalized booking data
 
     return [
         'branch_id' => $branchId,
@@ -140,13 +128,10 @@ function validate_reservation_input(array $input): array
         'start_at' => $startAt,
         'note' => $note
     ];
-
 }
 
 
-/* ==========================================================
-   02. GENERATE RESERVATION CODE
-   ========================================================== */
+/* 02. Generate reservation code */
 
 /**
  * Generate an unpredictable reservation code.
@@ -154,6 +139,7 @@ function validate_reservation_input(array $input): array
  * The database UNIQUE constraint provides
  * the final uniqueness guarantee.
  */
+
 function generate_reservation_code(): string
 {
     return 'TF-' . strtoupper(
@@ -162,9 +148,7 @@ function generate_reservation_code(): string
 }
 
 
-/* ==========================================================
-   03. VALIDATE BOOKING CONTEXT
-   ========================================================== */
+/* 03. Validate booking context */
 
 /**
  * Validate the locked booking context.
@@ -172,53 +156,45 @@ function generate_reservation_code(): string
  * All business decisions must use current
  * database values rather than frontend data.
  */
+
 function validate_reservation_booking_context(
     array $context,
     array $data,
     DateTimeImmutable $now
 ): DateTimeImmutable {
 
-    // Verify that the table belongs to
-    // the requested branch.
+    // 03.1. Verify table belongs to requested branch
 
     if (
-        $context['branch_id'] !== $data['branch_id']
+        $context['branch_id'] !==
+        $data['branch_id']
     ) {
-
         invalid_field(
             'table_id',
             'Bàn không thuộc chi nhánh đã chọn.'
         );
-
     }
 
-
-    // Verify that the branch is active.
+    // 03.2. Verify branch is active
 
     if (!$context['branch_is_active']) {
-
         throw new ApiException(
             409,
             'BRANCH_UNAVAILABLE',
             'Chi nhánh hiện không hoạt động.'
         );
-
     }
 
-
-    // Verify that the restaurant area is active.
+    // 03.3. Verify restaurant area is active
 
     if (!$context['area_is_active']) {
-
         invalid_field(
             'table_id',
             'Khu vực của bàn hiện không hoạt động.'
         );
-
     }
 
-
-    // Validate seating capacity and quiet-area rules.
+    // 03.4. Validate seating capacity and quiet-area rules
 
     validate_table_fit(
         $data['party_size'],
@@ -226,15 +202,12 @@ function validate_reservation_booking_context(
         $context['area_type']
     );
 
-
-    // Validate the booking window.
+    // 03.5. Validate booking window
     //
-    // This helper checks:
-    // - The requested time is not in the past.
-    // - The configured reservation duration.
-    // - Local branch opening and closing hours.
+    // Checks the requested time, reservation duration,
+    // and local branch opening and closing hours.
     //
-    // It returns the calculated end time in UTC.
+    // Returns the calculated end time in UTC.
 
     $endAt = validate_booking_window(
         $data['start_at'],
@@ -243,27 +216,19 @@ function validate_reservation_booking_context(
         $now
     );
 
-
-    // Evaluate physical table status.
+    // 03.6. Evaluate physical table status
     //
     // Reservation overlap is checked separately
     // using a locking database query.
 
     $displayStatus = calculate_customer_table_status(
-
         $context['physical_status'],
-
         false,
-
         $data['start_at'],
-
         $now
-
     );
 
-
-    // Reject tables that cannot currently
-    // accept the requested booking.
+    // 03.7. Reject unavailable tables
 
     if (
         in_array(
@@ -276,28 +241,20 @@ function validate_reservation_booking_context(
             true
         )
     ) {
-
         throw new ApiException(
-
             409,
-
             'TABLE_UNAVAILABLE',
-
             'Bàn hiện không khả dụng cho khung giờ đã chọn.'
-
         );
-
     }
 
+    // 03.8. Return calculated reservation end time
 
     return $endAt;
-
 }
 
 
-/* ==========================================================
-   04. CHECK RESERVATION CONFLICT
-   ========================================================== */
+/* 04. Check reservation conflict */
 
 /**
  * Ensure that no active reservation overlaps
@@ -306,6 +263,7 @@ function validate_reservation_booking_context(
  * The selected restaurant table must already
  * be locked inside the current transaction.
  */
+
 function assert_reservation_no_overlap(
     PDO $pdo,
     int $tableId,
@@ -313,40 +271,29 @@ function assert_reservation_no_overlap(
     DateTimeImmutable $endAt
 ): void {
 
+    // 04.1. Check overlapping reservations
+
     $hasOverlap = has_reservation_overlap(
-
         $pdo,
-
         $tableId,
-
         $startAt,
-
         $endAt
-
     );
 
+    // 04.2. Reject conflicting reservation
 
     if ($hasOverlap) {
-
         throw new ApiException(
-
             409,
-
             'TABLE_ALREADY_BOOKED',
-
             'Bàn đã được đặt trong khung giờ này. '
             . 'Vui lòng chọn bàn hoặc thời gian khác.'
-
         );
-
     }
-
 }
 
 
-/* ==========================================================
-   05. INSERT RESERVATION WITH UNIQUE CODE
-   ========================================================== */
+/* 05. Insert reservation with unique code */
 
 /**
  * Insert a pending reservation using a random code.
@@ -354,14 +301,16 @@ function assert_reservation_no_overlap(
  * Retry only when the reservation code
  * violates its UNIQUE constraint.
  */
+
 function create_pending_reservation(
     PDO $pdo,
     array $data,
     DateTimeImmutable $endAt
 ): int {
 
-    $maxAttempts = 3;
+    // 05.1. Configure maximum insertion attempts
 
+    $maxAttempts = 3;
 
     for (
         $attempt = 1;
@@ -369,107 +318,77 @@ function create_pending_reservation(
         $attempt++
     ) {
 
+        // 05.2. Generate reservation code
+
         $reservationCode =
             generate_reservation_code();
 
-
         try {
 
+            // 05.3. Insert pending reservation
+
             return insert_reservation(
-
                 $pdo,
-
                 $reservationCode,
-
                 $data['table_id'],
-
                 $data['customer_name'],
-
                 $data['phone'],
-
                 $data['party_size'],
-
                 $data['start_at'],
-
                 $endAt,
-
                 $data['note']
-
             );
-
 
         } catch (PDOException $error) {
 
-            // MySQL/MariaDB duplicate-key error.
+            // 05.4. Detect MySQL/MariaDB duplicate-key error
 
             $driverCode = (int) (
                 $error->errorInfo[1] ?? 0
             );
 
-
-            // Retry only reservation-code collisions.
+            // 05.5. Retry only reservation-code collisions
 
             $isCodeCollision =
-
                 $driverCode === 1062 &&
-
                 str_contains(
-
                     strtolower(
                         $error->getMessage()
                     ),
-
                     'reservation_code'
-
                 );
 
-
-            // Propagate unrelated database errors.
+            // 05.6. Propagate unrelated database errors
 
             if (
                 !$isCodeCollision ||
                 !$pdo->inTransaction()
             ) {
-
                 throw $error;
-
             }
 
-
-            // Stop after the maximum retry attempts.
+            // 05.7. Stop after maximum retry attempts
 
             if ($attempt === $maxAttempts) {
-
                 throw new RuntimeException(
-
                     'Unable to generate a unique reservation code.',
-
                     0,
-
                     $error
-
                 );
-
             }
-
         }
-
     }
-
 
     throw new RuntimeException(
         'Reservation insertion failed.'
     );
-
 }
 
 
-/* ==========================================================
-   06. CREATE RESERVATION SERVICE
-   ========================================================== */
+/* 06. Create reservation service */
 
 /**
- * Create a customer reservation.
+ * Create a guest or authenticated customer reservation.
  *
  * Business transaction:
  *
@@ -479,21 +398,33 @@ function create_pending_reservation(
  * 4. Retrieve the current booking context.
  * 5. Revalidate booking conditions.
  * 6. Check reservation overlaps.
- * 7. Insert a pending reservation.
- * 8. Retrieve ReservationPublic.
- * 9. Append reservation.created event.
- * 10. Commit and return the public reservation.
+ * 7. Validate authenticated customer account.
+ * 8. Insert a pending reservation.
+ * 9. Link the reservation to the customer account.
+ * 10. Retrieve ReservationPublic.
+ * 11. Append reservation.created event.
+ * 12. Commit and return the public reservation.
+ *
+ * Customer ID must be resolved from the server session.
+ *
+ * Guest bookings use a null customer ID.
+ *
+ * The reservation, customer ownership and change event
+ * must be committed within the same database transaction.
  */
-function create_reservation(array $input): array
-{
-    // Validate input before acquiring database locks.
+
+function create_reservation(
+    array $input,
+    ?int $customerId = null
+): array {
+
+    // 06.1. Validate and normalize reservation input
 
     $data = validate_reservation_input(
         $input
     );
 
-
-    // Reject nonexistent or inactive branches.
+    // 06.2. Validate requested branch
     //
     // Branch activity will be checked again
     // using the locked booking context.
@@ -502,180 +433,167 @@ function create_reservation(array $input): array
         $data['branch_id']
     );
 
-
-    // Retrieve the shared database connection.
+    // 06.3. Retrieve shared database connection
 
     $pdo = db();
 
-
-    // Execute the reservation as one transaction.
+    // 06.4. Execute reservation transaction
 
     return db_transaction(
-
         $pdo,
 
-        function (PDO $pdo) use ($data): array {
+        function (PDO $pdo) use (
+            $data,
+            $customerId
+        ): array {
 
-
-            /* ----------------------------------------------
-               STEP 1. LOCK THE SELECTED RESTAURANT TABLE
-               ---------------------------------------------- */
+            // 06.4.1. Lock selected restaurant table
 
             $table = lock_reservation_table(
-
                 $pdo,
-
                 $data['table_id']
-
             );
 
-
             if ($table === null) {
-
                 invalid_field(
-
                     'table_id',
-
                     'Bàn không tồn tại hoặc không hợp lệ.'
-
                 );
-
             }
 
-
-            // Reject tables outside the requested branch.
+            // 06.4.2. Validate table branch
 
             if (
                 $table['branch_id'] !==
                 $data['branch_id']
             ) {
-
                 invalid_field(
-
                     'table_id',
-
                     'Bàn không thuộc chi nhánh đã chọn.'
-
                 );
-
             }
 
-
-            /* ----------------------------------------------
-               STEP 2. RETRIEVE CURRENT BOOKING CONTEXT
-               ---------------------------------------------- */
+            // 06.4.3. Retrieve current booking context
 
             $context = get_reservation_booking_context(
-
                 $pdo,
-
                 $data['table_id']
-
             );
 
-
             if ($context === null) {
-
                 invalid_field(
-
                     'table_id',
-
                     'Không tìm thấy thông tin bàn hợp lệ.'
-
                 );
-
             }
 
-
-            /* ----------------------------------------------
-               STEP 3. REVALIDATE BOOKING CONDITIONS
-               ---------------------------------------------- */
-
-            // Obtain the current time after acquiring locks.
+            // 06.4.4. Revalidate booking conditions
             //
+            // Obtain the current time after acquiring locks.
             // A request may have waited for another
             // database transaction to finish.
 
             $now = new DateTimeImmutable(
-
                 'now',
-
                 new DateTimeZone('UTC')
-
             );
-
 
             $endAt = validate_reservation_booking_context(
-
                 $context,
-
                 $data,
-
                 $now
-
             );
 
-
-            /* ----------------------------------------------
-               STEP 4. CHECK RESERVATION OVERLAP
-               ---------------------------------------------- */
+            // 06.4.5. Check reservation overlap
 
             assert_reservation_no_overlap(
-
                 $pdo,
-
                 $data['table_id'],
-
                 $data['start_at'],
-
                 $endAt
-
             );
 
+            // 06.4.6. Validate authenticated customer
+            //
+            // Guest bookings skip this operation.
+            // Lock the customer row to prevent concurrent
+            // account changes before ownership is recorded.
 
-            /* ----------------------------------------------
-               STEP 5. INSERT PENDING RESERVATION
-               ---------------------------------------------- */
+            if ($customerId !== null) {
 
-            $reservationId = create_pending_reservation(
+                $stmt = $pdo->prepare("
+                    SELECT
+                        id,
+                        is_active
 
-                $pdo,
+                    FROM customers
 
-                $data,
+                    WHERE id = :customer_id
 
-                $endAt
+                    FOR UPDATE
+                ");
 
-            );
+                $stmt->execute([
+                    'customer_id' => $customerId
+                ]);
 
-
-            /* ----------------------------------------------
-               STEP 6. RETRIEVE RESERVATION PUBLIC DATA
-               ---------------------------------------------- */
-
-            $reservation = get_reservation_public_by_id(
-
-                $pdo,
-
-                $reservationId
-
-            );
-
-
-            if ($reservation === null) {
-
-                throw new RuntimeException(
-
-                    'Created reservation could not be retrieved.'
-
+                $customer = $stmt->fetch(
+                    PDO::FETCH_ASSOC
                 );
 
+                if (
+                    !$customer ||
+                    (int) $customer['is_active'] !== 1
+                ) {
+                    throw new ApiException(
+                        401,
+                        'CUSTOMER_SESSION_EXPIRED',
+                        'Tài khoản không còn khả dụng. '
+                        . 'Vui lòng đăng nhập lại.'
+                    );
+                }
             }
 
+            // 06.4.7. Insert pending reservation
 
-            /* ----------------------------------------------
-               STEP 7. APPEND RESERVATION CREATED EVENT
-               ---------------------------------------------- */
+            $reservationId = create_pending_reservation(
+                $pdo,
+                $data,
+                $endAt
+            );
 
+            // 06.4.8. Link reservation to customer account
+            //
+            // The customer ID comes from the server session,
+            // never from the frontend request body.
+            //
+            // The reservation and its ownership record
+            // must be saved within the same transaction.
+
+            if ($customerId !== null) {
+
+                customer_auth_link_reservation(
+                    $pdo,
+                    $customerId,
+                    $reservationId
+                );
+            }
+
+            // 06.4.9. Retrieve reservation public data
+
+            $reservation = get_reservation_public_by_id(
+                $pdo,
+                $reservationId
+            );
+
+            if ($reservation === null) {
+                throw new RuntimeException(
+                    'Created reservation could not be retrieved.'
+                );
+            }
+
+            // 06.4.10. Append reservation created event
+            //
             // Acquire the event sentinel lock only
             // after completing business operations.
             //
@@ -683,40 +601,25 @@ function create_reservation(array $input): array
             // in the event payload.
 
             append_event(
-
                 $pdo,
-
                 $context['branch_id'],
-
                 'reservation.created',
-
                 $reservationId,
-
                 [
-
                     'table_id' => $context['table_id'],
-
                     'status' => 'pending'
-
                 ]
-
             );
 
-
-            /* ----------------------------------------------
-               STEP 8. RETURN THE RESULT
-               ---------------------------------------------- */
-
-            // db_transaction() commits the transaction
-            // before returning this result to the caller.
+            // 06.4.11. Return reservation result
             //
-            // Any thrown exception rolls back both
-            // the reservation and its change event.
+            // db_transaction() commits before returning
+            // this result to the caller.
+            //
+            // Any thrown exception rolls back the reservation,
+            // customer ownership and change event.
 
             return $reservation;
-
         }
-
     );
-
 }
