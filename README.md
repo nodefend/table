@@ -160,7 +160,7 @@ Test của Customer do TV1 viết nằm trong `tests/` trên nhánh `customer-fl
 
 ### Trạng thái kiểm thử
 
-Cập nhật ngày 01/12/2026. **PASS**: đã chạy và đạt. **BLOCKED**: chưa chạy được vì thiếu điều kiện. **NOT TESTED**: chưa chạy.
+Cập nhật ngày 02/12/2026 (các dòng cũ giữ nguyên ngày chạy ghi trong cột commit). **PASS**: đã chạy và đạt. **BLOCKED**: chưa chạy được vì thiếu điều kiện. **NOT TESTED**: chưa chạy.
 
 | Nội dung | Môi trường, commit | Kết quả |
 |---|---|---|
@@ -170,11 +170,13 @@ Cập nhật ngày 01/12/2026. **PASS**: đã chạy và đạt. **BLOCKED**: ch
 | Trang benchmark: kiểm tra chức năng, không phải số đo | `ca31de7` | **PASS** 7/7 trên `staff-flow`; 27/27 khi ghép tạm với `customer-flow` (`e9f9af7`) |
 | Merge thử `customer-flow` (`200c9e4`) với `staff-flow` | Trong bộ nhớ, không tạo commit | **PASS**, không xung đột |
 | Thay đổi cách đếm request của lõi benchmark | Chưa commit | Đang chờ TV1 xác nhận; chưa nghiệm thu bằng bộ test đầy đủ |
-| Live Notification khi event xảy ra đúng lúc chuyển trang | Cần `initialCursor` trong `api.js` dùng chung | **BLOCKED** (lỗi đã biết) |
-| API trả 503 khi mất kết nối database | Cần sửa `response.php` dùng chung; hiện trả 500 | **BLOCKED** (lỗi đã biết) |
+| Live Notification khi event xảy ra đúng lúc chuyển trang (U1 nghiệp vụ) | Nhánh `fix/staff-cursor-db-unavailable` từ `4e96e60`: `initialCursor` tùy chọn trong `api.js`, cursor lưu cùng thông báo theo người dùng và chi nhánh. Test `tests/staff/u1_cursor_regression.py`: mã `4e96e60` **22 PASS / 10 FAIL** (mất thông báo lúc chuyển trang), mã đã sửa **PASS** 32/32 | **Đã sửa trên nhánh fix, chưa commit, chưa merge vào `main`.** Giới hạn: sessionStorage bị chặn hoặc tab mới thì bootstrap như cũ; không đồng bộ thông báo giữa các tab; chỉ kiểm thử trên Chrome |
+| API trả 503 khi mất kết nối database (B1 nghiệp vụ) | Cùng nhánh: `api_run()` trả 503 `SERVICE_UNAVAILABLE` kèm `Retry-After: 5` cho lỗi driver 2002, 2003, 2006, 2013, 1040. Test `tests/staff/b1_db_unavailable.php`: **PASS** 71/71 (15 endpoint GET, 3 endpoint ghi/đăng nhập, mất kết nối giữa Long Polling, không rò thông tin). Sai mật khẩu (1045), DB không tồn tại (1049) và lỗi SQL vẫn là 500 | **Đã sửa trên nhánh fix, chưa commit, chưa merge vào `main`.** Giới hạn: chỉ MariaDB 10.4; chưa thử MySQL 8 |
 | Khách đặt bàn thật → Staff nhận `reservation.created`; đặt trùng bằng Customer API | Cần tích hợp hai nhánh | **BLOCKED** |
 | Đo benchmark chính thức ba phương pháp | Cần `reload.php`, `fetch.php` và protocol được chốt | **BLOCKED**, chưa có số liệu |
-| Customer Flow và test của TV1 | – | **NOT TESTED** trong tài liệu này |
+| Hồi quy trên nhánh fix (mã đã áp bản vá U1 và B1; PHP 8.2 + MariaDB 10.4, Apache 2.4.58) | Cùng nhánh, cây làm việc chưa commit | **PASS**: Staff API 306/306, giao diện Staff 97/97, benchmark 42/42 |
+| Customer: tìm bàn trống, lọc, đặt bàn, từ chối đặt bàn sai hoặc trùng lịch, tra cứu, thực đơn, 503 khi mất DB, trang đặt bàn trên Chrome | Cùng nhánh, script kiểm tra tạm ngoài repo | **PASS** 49/49. Customer Login và giỏ hàng: **NOT AVAILABLE** (chưa có trên `main`) |
+| Test của TV1 trên nhánh `customer-flow` | – | **NOT TESTED** trong tài liệu này |
 | MySQL 8 | – | **NOT TESTED** |
 | Firefox, Safari, điện thoại thật, hai máy khác nhau | – | **NOT TESTED** |
 | File HAR xuất từ DevTools | – | **NOT TESTED** |
