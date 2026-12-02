@@ -1,0 +1,408 @@
+/* Sơ đồ bàn (tables.php): "nhà hàng thu nhỏ". Hình bàn theo data-capacity, sàn theo data-area-type từ API.
+   Ghế, sàn và cây là ảnh nền hoặc pseudo-element: không thêm node vào nút bàn, nên chữ và vùng bấm giữ nguyên. */
+
+:root {
+    /* Ghế nhìn từ trên: lưng tối, mặt ngồi sáng. Bản "top" lưng hướng lên, bản "bottom" lưng hướng xuống. */
+    --chair-wood-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect width='12' height='3.2' rx='1.4' fill='%236B4423'/%3E%3Crect x='1' y='3.6' width='10' height='6.2' rx='2' fill='%23B98A5E'/%3E%3C/svg%3E");
+    --chair-wood-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect x='1' y='.2' width='10' height='6.2' rx='2' fill='%23B98A5E'/%3E%3Crect y='6.8' width='12' height='3.2' rx='1.4' fill='%236B4423'/%3E%3C/svg%3E");
+    --chair-rattan-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect width='12' height='3.2' rx='1.4' fill='%235E6B33'/%3E%3Crect x='1' y='3.6' width='10' height='6.2' rx='2' fill='%23C9B27A'/%3E%3C/svg%3E");
+    --chair-rattan-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect x='1' y='.2' width='10' height='6.2' rx='2' fill='%23C9B27A'/%3E%3Crect y='6.8' width='12' height='3.2' rx='1.4' fill='%235E6B33'/%3E%3C/svg%3E");
+    --chair-velvet-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect width='12' height='3.2' rx='1.4' fill='%23C9A36B'/%3E%3Crect x='1' y='3.6' width='10' height='6.2' rx='2' fill='%23763C56'/%3E%3C/svg%3E");
+    --chair-velvet-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect x='1' y='.2' width='10' height='6.2' rx='2' fill='%23763C56'/%3E%3Crect y='6.8' width='12' height='3.2' rx='1.4' fill='%23C9A36B'/%3E%3C/svg%3E");
+    --chair-quiet-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect width='12' height='3.2' rx='1.4' fill='%233F4A6B'/%3E%3Crect x='1' y='3.6' width='10' height='6.2' rx='2' fill='%238C97B8'/%3E%3C/svg%3E");
+    --chair-quiet-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Crect x='1' y='.2' width='10' height='6.2' rx='2' fill='%238C97B8'/%3E%3Crect y='6.8' width='12' height='3.2' rx='1.4' fill='%233F4A6B'/%3E%3C/svg%3E");
+}
+
+.staff-status-list button {
+    min-block-size: 2.75rem;
+    padding-inline: .875rem;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--lift-1);
+}
+
+.staff-status-list button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--tf-surface), 0 0 0 4px currentColor, var(--lift-2);
+}
+
+.staff-status-list b {
+    font-variant-numeric: tabular-nums;
+}
+
+.staff-table-layout {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: 1.25rem;
+}
+
+.staff-floor-maps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+}
+
+/* ---- Khu vực: mỗi loại một màu, một kiểu sàn, một biểu tượng ---- */
+
+.staff-floor-map {
+    --zone-ink: #6B4423;
+    --zone-wash: #F7ECDF;
+    --zone-floor: repeating-linear-gradient(90deg, #0000 0 2.75rem, #6B442314 2.75rem calc(2.75rem + 1px)),
+                  repeating-linear-gradient(0deg, #0000 0 .875rem, #6B44230d .875rem calc(.875rem + 1px));
+    --zone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 12 4l9 7v9h-6v-6H9v6H3z' fill='%236B4423'/%3E%3C/svg%3E");
+    --chair-top: var(--chair-wood-top);
+    --chair-bottom: var(--chair-wood-bottom);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: .75rem;
+    border-color: #fff;
+    border-block-start: 4px solid var(--zone-ink);
+    border-radius: 20px;
+    box-shadow: var(--lift-2);
+}
+
+/* Biểu tượng khu vực: ô nổi bên trái tiêu đề. */
+.staff-floor-map::before {
+    content: "";
+    grid-row: 1 / 3;
+    inline-size: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: var(--zone-icon) center / 1.5rem no-repeat, linear-gradient(160deg, #fff, var(--zone-wash));
+    box-shadow: inset 0 1px 0 #fff, 0 2px 4px #79354E1f, 0 6px 12px #79354E14;
+}
+
+.staff-floor-map > :not(.staff-floor-map__surface) {
+    grid-column: 2;
+}
+
+.staff-floor-map[data-area-type="outdoor"] {
+    --zone-ink: #2F5A3C;
+    --zone-wash: #E9F3E6;
+    --zone-floor: repeating-linear-gradient(45deg, #2F5A3C0d 0 1px, #0000 1px 1.25rem),
+                  repeating-linear-gradient(-45deg, #2F5A3C0d 0 1px, #0000 1px 1.25rem);
+    --zone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21v-7M12 14c-5 0-8-3-8-9 5 0 8 3 8 9zm0 0c4 0 7-2.5 7-7.5-4 0-7 2.5-7 7.5z' fill='%232F5A3C' stroke='%232F5A3C' stroke-width='1.5'/%3E%3C/svg%3E");
+    --chair-top: var(--chair-rattan-top);
+    --chair-bottom: var(--chair-rattan-bottom);
+}
+
+.staff-floor-map[data-area-type="vip"] {
+    --zone-ink: #7A5A22;   /* VIP giữ vàng như một điểm nhấn riêng */
+    --zone-wash: #F6E6EA;
+    --zone-floor: linear-gradient(45deg, #76385610 25%, #0000 25% 75%, #76385610 75%) 0 0 / 1.5rem 1.5rem,
+                  linear-gradient(45deg, #76385610 25%, #0000 25% 75%, #76385610 75%) .75rem .75rem / 1.5rem 1.5rem;
+    --zone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 2 7l5.5 4L12 4l4.5 7L22 7l-1 11z' fill='%237A5A22'/%3E%3Crect x='3' y='19' width='18' height='2' rx='1' fill='%237A5A22'/%3E%3C/svg%3E");
+    --chair-top: var(--chair-velvet-top);
+    --chair-bottom: var(--chair-velvet-bottom);
+}
+
+.staff-floor-map[data-area-type="quiet"] {
+    --zone-ink: #3F4A6B;
+    --zone-wash: #ECEFF7;
+    --zone-floor: radial-gradient(circle, #3F4A6B14 1px, #0000 1.5px) 0 0 / 1rem 1rem;
+    --zone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z' fill='%233F4A6B'/%3E%3C/svg%3E");
+    --chair-top: var(--chair-quiet-top);
+    --chair-bottom: var(--chair-quiet-bottom);
+}
+
+.staff-floor-map h2 {
+    align-self: end;
+    color: var(--zone-ink);
+    font-family: var(--staff-display);
+    font-size: 1.3125rem;
+}
+
+.staff-floor-map > p {
+    margin-block: .125rem 0;
+    font-size: .875rem;
+}
+
+/* Sàn: lõm xuống so với thẻ, như mặt sàn nhìn từ trên. 3 hàng bàn ở 20%, 50%, 80%: 21rem đủ cho bàn và ghế. */
+.staff-floor-map__surface {
+    grid-column: 1 / -1;
+    isolation: isolate;
+    min-block-size: 21rem;
+    margin-block-start: .875rem;
+    border: 1px solid #fff;
+    border-radius: 16px;
+    background: var(--zone-floor), var(--zone-wash);
+    box-shadow: inset 0 2px 6px #79354E26, inset 0 0 0 1px #79354E0f;
+    overflow: hidden;
+}
+
+/* Trang trí từng khu: cây ở góc sân ngoài trời, viền thảm ở VIP. Nằm dưới bàn và không nhận chuột. */
+.staff-floor-map__surface::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+}
+
+.staff-floor-map[data-area-type="outdoor"] .staff-floor-map__surface::before {
+    --plant: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%2389B07A'/%3E%3Ccircle cx='14' cy='15' r='9' fill='%23A6C796'/%3E%3Ccircle cx='26' cy='24' r='8' fill='%23739E66'/%3E%3C/svg%3E");
+    background: var(--plant) -1rem -1rem / 3.5rem no-repeat, var(--plant) calc(100% + 1rem) calc(100% + 1rem) / 3.5rem no-repeat;
+}
+
+.staff-floor-map[data-area-type="vip"] .staff-floor-map__surface::before {
+    inset: .375rem;
+    border: 1px solid #7A5A2259;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 3px #0000, inset 0 0 0 4px #7A5A2226;
+}
+
+.staff-floor-map[data-area-type="quiet"] .staff-floor-map__surface::before {
+    background: radial-gradient(14rem 9rem at 100% 0, #3F4A6B14, #0000);
+}
+
+/* ---- Bàn: mặt bàn nổi, cạnh dày, bóng đổ xuống sàn ---- */
+
+.staff-floor-map__pin {
+    --edge: color-mix(in srgb, currentColor 55%, #fff);
+    z-index: 0;
+    width: 4.5rem;
+    min-block-size: 4.5rem;
+    border-radius: .875rem;
+    border-width: 1.5px;
+    inset-inline-start: clamp(2.75rem, var(--table-x), calc(100% - 2.75rem));
+    inset-block-start: clamp(2.75rem, var(--table-y), calc(100% - 2.75rem));
+    background-image: linear-gradient(160deg, #ffffffb3, #fff0 60%);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 0 -1px var(--edge), 0 12px 16px -6px #79354E59;
+    font-size: .8125rem;
+    scroll-margin-block: 1rem;
+    transition: box-shadow .15s;
+}
+
+.staff-floor-map__pin[data-capacity="2"] {
+    border-radius: 50%;
+}
+
+.staff-floor-map__pin[data-capacity="6"],
+.staff-floor-map__pin[data-capacity="8"] {
+    width: 4.75rem;
+    min-block-size: 3.75rem;
+}
+
+/* Ghế quanh mặt bàn: hàng trên và hàng dưới, số ghế bằng sức chứa. */
+.staff-floor-map__pin::before,
+.staff-table-model::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -.75rem 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 12px 10px;
+}
+
+.staff-floor-map__pin[data-capacity="2"]::before,
+.staff-table-model[data-capacity="2"]::before {
+    background-image: var(--chair-top), var(--chair-bottom);
+    background-position: 50% 0, 50% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="4"]::before,
+.staff-table-model[data-capacity="4"]::before {
+    background-image: var(--chair-top), var(--chair-top), var(--chair-bottom), var(--chair-bottom);
+    background-position: 22% 0, 78% 0, 22% 100%, 78% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="6"]::before,
+.staff-table-model[data-capacity="6"]::before {
+    background-image: var(--chair-top), var(--chair-top), var(--chair-top), var(--chair-bottom), var(--chair-bottom), var(--chair-bottom);
+    background-position: 12% 0, 50% 0, 88% 0, 12% 100%, 50% 100%, 88% 100%;
+}
+
+.staff-floor-map__pin[data-capacity="8"]::before,
+.staff-table-model[data-capacity="8"]::before {
+    background-image: var(--chair-top), var(--chair-top), var(--chair-top), var(--chair-top),
+                      var(--chair-bottom), var(--chair-bottom), var(--chair-bottom), var(--chair-bottom);
+    background-position: 4% 0, 35% 0, 65% 0, 96% 0, 4% 100%, 35% 100%, 65% 100%, 96% 100%;
+}
+
+.staff-floor-map__pin:hover {
+    box-shadow: inset 0 1px 0 #fff, 0 4px 0 -1px var(--edge), 0 16px 22px -6px #79354E73;
+}
+
+/* Bàn đang chọn: viền vàng và bóng xa hơn, như được nhấc lên khỏi sàn. */
+.staff-floor-map__pin[aria-pressed="true"] {
+    z-index: 1;
+    outline: 3px solid var(--tf-heading);
+    outline-offset: 4px;
+    box-shadow: inset 0 1px 0 #fff, 0 5px 0 -1px var(--edge), 0 22px 26px -8px #79354E80, 0 0 0 9px #A64D6B40;
+}
+
+/* Bàn không thuộc trạng thái đang chọn: nhạt đi nhưng chữ vẫn đạt 4,5:1, không dùng opacity. */
+.staff-floor-map__pin[data-muted] {
+    border-style: dashed;
+    background-color: var(--tf-selected);
+    background-image: none;
+    color: var(--tf-muted);
+    box-shadow: 0 2px 0 -1px #6B556040;
+}
+
+.staff-floor-map__pin--changed {
+    animation: staff-pin-changed .6s ease-out 1;
+}
+
+@keyframes staff-pin-changed {
+    from { box-shadow: 0 0 0 10px #E58FB0; }
+    to { box-shadow: 0 0 0 0 #E58FB0; }
+}
+
+/* ---- Khung chi tiết ---- */
+
+.staff-table-details {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    border-color: #fff;
+    border-block-start: 4px solid var(--tf-primary);
+    border-radius: 26px;
+    box-shadow: var(--lift-3);
+}
+
+.staff-table-details h2 {
+    justify-self: start;
+    font-family: var(--staff-display);
+    font-size: 1.75rem;
+    border-radius: 8px;
+}
+
+.staff-table-details h2:focus-visible {
+    outline: 2px solid var(--tf-heading);
+    outline-offset: 2px;
+}
+
+.staff-table-details > h2 {
+    inline-size: fit-content;
+    padding-inline: .25rem;
+}
+
+.staff-table-details .tf-btn {
+    flex: 1 1 auto;
+}
+
+/* Sân khấu nhỏ: bàn đang chọn phóng to trên đúng loại sàn của khu vực. Chỉ trang trí, không có chữ. */
+.staff-table-stage {
+    --zone-wash: #F7ECDF;
+    --chair-top: var(--chair-wood-top);
+    --chair-bottom: var(--chair-wood-bottom);
+    display: grid;
+    place-items: center;
+    block-size: 7.5rem;
+    margin: -.25rem 0 .875rem;
+    border-radius: 14px;
+    background: radial-gradient(70% 90% at 50% 40%, #fff9, #fff0), var(--zone-wash);
+    box-shadow: inset 0 2px 6px #79354E26;
+}
+
+.staff-table-stage[data-area-type="outdoor"] { --zone-wash: #E9F3E6; --chair-top: var(--chair-rattan-top); --chair-bottom: var(--chair-rattan-bottom); }
+.staff-table-stage[data-area-type="vip"] { --zone-wash: #F6E6EA; --chair-top: var(--chair-velvet-top); --chair-bottom: var(--chair-velvet-bottom); }
+.staff-table-stage[data-area-type="quiet"] { --zone-wash: #ECEFF7; --chair-top: var(--chair-quiet-top); --chair-bottom: var(--chair-quiet-bottom); }
+
+.staff-table-model {
+    --ink: var(--tf-available);
+    --wash: #E6F6EB;
+    position: relative;
+    z-index: 0;
+    inline-size: 5.5rem;
+    block-size: 4rem;
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    background: linear-gradient(160deg, #ffffffb3, #fff0 60%), var(--wash);
+    box-shadow: inset 0 1px 0 #fff, 0 5px 0 -1px color-mix(in srgb, var(--ink) 55%, #fff), 0 16px 18px -8px #79354E66;
+}
+
+.staff-table-model::before {
+    inset: -.9rem 0;
+    background-size: 15px 12px;
+}
+
+.staff-table-model[data-capacity="2"] { inline-size: 4rem; border-radius: 50%; }
+.staff-table-model[data-capacity="6"] { inline-size: 6.5rem; }
+.staff-table-model[data-capacity="8"] { inline-size: 8rem; }
+.staff-table-model[data-status="reserved"] { --ink: var(--tf-reserved); --wash: #FFF0CE; }
+.staff-table-model[data-status="occupied"] { --ink: var(--tf-occupied); --wash: #FCE8E8; }
+.staff-table-model[data-status="cleaning"] { --ink: var(--tf-cleaning); --wash: #E6F1FC; }
+.staff-table-model[data-status="out_of_service"] { --ink: var(--tf-out-of-service); --wash: #ECEEF0; }
+
+.staff-table-facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .375rem .75rem;
+    margin: .75rem 0;
+    padding: .75rem;
+    border-radius: 12px;
+    background: var(--tf-bg);
+    box-shadow: var(--pressed);
+}
+
+.staff-table-facts dt {
+    color: var(--tf-muted);
+}
+
+.staff-table-facts dd {
+    margin: 0;
+    color: var(--tf-heading);
+    font-weight: 600;
+    text-align: end;
+}
+
+@media (max-width: 1250px) {
+    .staff-table-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-floor-map__pin {
+        scroll-margin-block-end: calc(45svh + 6rem);   /* chiều cao tối đa của khung chi tiết và thanh đáy */
+    }
+
+    /* Ghim đáy màn hình: chọn bàn xong thấy ngay chi tiết mà không phải cuộn. */
+    .staff-table-details {
+        order: 0;
+        z-index: 1;
+        inset-block: auto .75rem;
+        max-block-size: 45svh;
+        overflow: auto;
+        box-shadow: 0 -4px 24px #79354E26;
+    }
+
+    /* Khung ghim đáy thấp: bỏ sân khấu, bảng thông tin xếp hai cột. */
+    .staff-table-stage {
+        display: none;
+    }
+
+    .staff-table-facts {
+        grid-template-columns: repeat(3, auto minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-table-details {
+        inset-block-end: calc(var(--staff-dock) + .25rem);
+    }
+
+    .staff-table-facts {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .staff-floor-map__pin,
+    .staff-floor-map__pin[data-capacity="6"],
+    .staff-floor-map__pin[data-capacity="8"] {
+        width: 4.25rem;
+    }
+
+    .staff-floor-map__pin[data-capacity="2"] {
+        min-block-size: 4.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .staff-floor-map__pin {
+        transition: none;
+    }
+
+    .staff-floor-map__pin--changed {
+        animation: none;
+    }
+}

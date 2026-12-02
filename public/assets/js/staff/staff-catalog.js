@@ -78,18 +78,22 @@
             clear: () => content.replaceChildren(),
             render(items) {
                 byId.clear();
+                // Món nổi trên đĩa: ảnh hiện có nằm trên một chiếc đĩa vẽ bằng CSS; không có ảnh hoặc ảnh lỗi thì chỉ còn đĩa.
                 const cards = items.map(item => {
                     byId.set(item.id, item);
-                    const card = node('article', '', 'tf-card staff-catalog-entry');
+                    const card = node('article', '', 'tf-card staff-catalog-entry staff-dish');
+                    card.dataset.available = String(item.is_available);
+                    const plate = node('div', '', 'staff-dish__plate');
+                    plate.setAttribute('aria-hidden', 'true');
                     const image = menuThumbnail(item.image_url);
-                    if (image) card.append(image);
+                    if (image) plate.append(image);
                     const summary = node('div', '', 'staff-reservation__header');
                     summary.append(node('h2', item.name), badge(
                         item.is_available ? 'Đang bán' : 'Ngừng bán',
                         item.is_available ? 'available' : 'out_of_service',
                     ));
-                    card.append(summary, node('p', `${item.category_name} · ${item.cuisine_name}`, 'tf-muted'),
-                        node('p', currency.format(item.price), 'tf-price'));
+                    card.append(plate, summary, node('p', `${item.category_name} · ${item.cuisine_name}`, 'tf-muted'),
+                        node('p', currency.format(item.price), 'tf-price staff-dish__price'));
                     if (item.description) card.append(node('p', item.description));
                     if (editor) card.append(button('Sửa món', { editMenuId: item.id }));
                     return card;
@@ -268,17 +272,27 @@
 
         function renderOrders(rows) {
             const names = new Map(menu.map(item => [item.id, item.name]));
+            // Phiếu gọi món: đầu phiếu là số bàn, thân là các dòng món, đường xé ngăn phần tiền.
             const cards = rows.map(order => {
-                const card = node('article', '', 'tf-card staff-catalog-entry');
-                const heading = node('div', '', 'staff-reservation__header');
+                const card = node('article', '', 'tf-card staff-catalog-entry staff-ticket');
+                card.dataset.status = order.status;
+                const heading = node('div', '', 'staff-reservation__header staff-ticket__header');
                 heading.append(node('h2', `Đơn #${order.id}`), badge(orderLabels[order.status], order.status));
                 const table = branchTables.get(order.table_id);
                 const booking = reservationCodes.get(order.reservation_id) ?? '#' + order.reservation_id;
-                const meta = node('p', `Bàn ${table?.table_number ?? order.table_id} · Lượt đặt ${booking} · ${orderDate.format(new Date(order.created_at))}`, 'tf-muted');
+                const seat = node('p', `Bàn ${table?.table_number ?? order.table_id}`, 'staff-ticket__table');
+                const meta = node('p', `Lượt đặt ${booking} · ${orderDate.format(new Date(order.created_at))}`, 'tf-muted');
                 const items = node('ul', '', 'staff-order-items');
                 for (const item of order.items) {
-                    items.append(node('li', `${names.get(item.menu_item_id) ?? 'Món #' + item.menu_item_id} × ${item.quantity} · ${currency.format(item.unit_price)} / phần`));
+                    const line = node('li', '', 'staff-ticket__line');
+                    const name = node('span', names.get(item.menu_item_id) ?? 'Món #' + item.menu_item_id, 'staff-ticket__dish');
+                    name.append(node('small', `${currency.format(item.unit_price)} / phần`));
+                    line.append(node('span', `${item.quantity}×`, 'staff-ticket__qty'), name,
+                        node('span', currency.format(item.unit_price * item.quantity), 'staff-ticket__amount'));
+                    items.append(line);
                 }
+                const tear = node('div', '', 'staff-ticket__tear');
+                tear.setAttribute('aria-hidden', 'true');
                 const totals = node('dl', '', 'staff-order-totals');
                 for (const [label, amount] of [
                     ['Tiền món', order.subtotal_amount],
@@ -287,7 +301,7 @@
                 ]) {
                     totals.append(node('dt', label), node('dd', currency.format(amount), 'tf-price'));
                 }
-                card.append(heading, meta, items, totals);
+                card.append(heading, seat, meta, items, tear, totals);
                 if (order.status === 'open') {
                     const actions = node('div', '', 'staff-management__actions');
                     actions.append(button('Hoàn thành đơn', { orderId: order.id, orderStatus: 'completed' }),

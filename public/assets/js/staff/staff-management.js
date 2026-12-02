@@ -20,6 +20,11 @@
     const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
     });
+    const clock = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+    const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });   // dạng YYYY-MM-DD
+    const dayLabel = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric',
+    });
 
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
@@ -59,8 +64,48 @@
         const details = panel.querySelector('[data-staff-table-details]');
         const area = panel.querySelector('select[name="area_id"]');
         const time = panel.querySelector('input[name="start_at"]');
+        const statusFilters = panel.querySelector('[data-status-filters]');
+        // Thứ tự hiển thị khu vực; loại lạ xếp cuối.
+        const areaOrder = ['outdoor', 'indoor', 'vip', 'quiet'];
         let tables = [];
         let selectedId = null;
+        let statusFilter = '';
+        let shownStatus = new Map();   // trạng thái lần vẽ trước, để chỉ nhấn bàn vừa đổi
+
+        const pins = () => [...map.querySelectorAll('[data-table-id]')];
+
+        // Mỗi khu vực chỉ có một điểm dừng Tab; trong khu vực di chuyển bằng phím mũi tên.
+        function setTabStop(floor, preferred) {
+            const items = [...floor.querySelectorAll('[data-table-id]')];
+            const stop = items.includes(preferred) ? preferred
+                : items.find(pin => pin.getAttribute('aria-pressed') === 'true') ?? items[0];
+            for (const pin of items) pin.tabIndex = pin === stop ? 0 : -1;
+        }
+
+        // Bàn gần nhất theo hướng phím; lệch ngang hướng bị phạt gấp đôi để ưu tiên bàn thẳng hàng.
+        function neighbour(pin, key) {
+            const axis = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+            let best = null;
+            let bestScore = Infinity;
+            for (const other of pin.parentElement.children) {
+                const dx = other.offsetLeft - pin.offsetLeft;
+                const dy = other.offsetTop - pin.offsetTop;
+                const along = dx * axis[0] + dy * axis[1];
+                const score = along + 2 * Math.abs(dx * axis[1] + dy * axis[0]);
+                if (along > 0 && score < bestScore) [best, bestScore] = [other, score];
+            }
+            return best;
+        }
+
+        // Làm nổi bật bàn theo trạng thái. Bàn không khớp vẫn bấm được và vẫn đủ tương phản.
+        function applyStatusFilter() {
+            for (const button of statusFilters.querySelectorAll('[data-status-filter]')) {
+                const status = button.dataset.statusFilter;
+                button.setAttribute('aria-pressed', String(status === statusFilter));
+                button.querySelector('[data-status-count]').textContent = pins().filter(pin => pin.dataset.status === status).length;
+            }
+            for (const pin of pins()) pin.toggleAttribute('data-muted', statusFilter !== '' && pin.dataset.status !== statusFilter);
+        }
 
         function renderDetails(pending) {
             const table = tables.find(row => row.id === selectedId);
@@ -68,19 +113,31 @@
                 details.replaceChildren(element('p', 'Chọn một bàn để xem chi tiết.', 'tf-muted'));
                 return;
             }
+            // Mô hình thu nhỏ của bàn đang chọn: chỉ trang trí, trình đọc màn hình bỏ qua.
+            const stage = element('div', '', 'staff-table-stage');
+            stage.dataset.areaType = table.area_type;
+            stage.setAttribute('aria-hidden', 'true');
+            const model = element('div', '', 'staff-table-model');
+            model.dataset.capacity = table.capacity;
+            model.dataset.status = table.display_status;
+            stage.append(model);
             const title = element('h2', table.table_number);
             title.tabIndex = -1;
+            const facts = element('dl', '', 'staff-table-facts');
+            for (const [label, value] of [
+                ['Khu vực', table.area_name],
+                ['Sức chứa', `${table.capacity} chỗ`],
+                ['Phụ phí', table.vip_rate ? `${table.vip_rate}%` : 'Không'],
+            ]) {
+                facts.append(element('dt', label), element('dd', value));
+            }
             const shown = element('p', 'Theo thời điểm xem ');
             shown.append(badge(table.display_status));
             const physical = element('p', 'Trạng thái vật lý hiện tại ');
             physical.append(badge(table.physical_status));
             const actions = element('div', '', 'staff-management__actions');
             appendActions(actions, table.id, tableActions[table.physical_status], pending);
-            details.replaceChildren(
-                title,
-                element('p', `${table.area_name} · ${table.capacity} chỗ`, 'tf-muted'),
-                shown, physical, actions,
-            );
+            details.replaceChildren(stage, title, facts, shown, physical, actions);
         }
 
         function renderMap(pending) {
@@ -92,13 +149,20 @@
             }
             const focusedId = map.contains(document.activeElement) ? document.activeElement.dataset.tableId : null;
             const sections = [];
-            for (const group of groups.values()) {
+            const rank = group => (areaOrder.indexOf(group[0].area_type) + 1) || areaOrder.length + 1;
+            for (const group of [...groups.values()].sort((a, b) => rank(a) - rank(b))) {
                 const section = element('section', '', 'tf-card staff-floor-map');
+                section.dataset.areaType = group[0].area_type;
+                const seats = group.reduce((sum, table) => sum + table.capacity, 0);
                 const floor = element('div', '', 'staff-floor-map__surface');
                 for (const table of group) {
                     const pin = element('button', table.table_number, `tf-status tf-status--${table.display_status} staff-floor-map__pin`);
                     pin.type = 'button';
                     pin.dataset.tableId = table.id;
+                    pin.dataset.capacity = table.capacity;
+                    pin.dataset.status = table.display_status;
+                    const previous = shownStatus.get(table.id);
+                    if (previous && previous !== table.display_status) pin.classList.add('staff-floor-map__pin--changed');
                     pin.append(element('span', labels[table.display_status], 'staff-floor-map__label'));
                     pin.setAttribute('aria-label', `${table.table_number}, ${table.capacity} chỗ, ${labels[table.display_status]}`);
                     pin.setAttribute('aria-pressed', String(table.id === selectedId));
@@ -106,11 +170,16 @@
                     pin.style.setProperty('--table-y', `${table.position_y}%`);
                     floor.append(pin);
                 }
-                section.append(element('h2', group[0].area_name), floor);
+                section.append(element('h2', group[0].area_name),
+                    element('p', `${group.length} bàn · ${seats} chỗ`, 'tf-muted'), floor);
                 sections.push(section);
             }
             map.replaceChildren(...(sections.length ? sections : [empty('Không có bàn trong khu vực đã chọn.')]));
-            if (focusedId) map.querySelector(`[data-table-id="${focusedId}"]`)?.focus({ preventScroll: true });
+            shownStatus = new Map(tables.map(table => [table.id, table.display_status]));
+            const focused = focusedId && map.querySelector(`[data-table-id="${focusedId}"]`);
+            for (const floor of map.querySelectorAll('.staff-floor-map__surface')) setTabStop(floor, focused);
+            focused?.focus({ preventScroll: true });
+            applyStatusFilter();
             renderDetails(pending);
         }
 
@@ -126,7 +195,9 @@
             },
             clear() {
                 tables = [];
+                shownStatus = new Map();
                 map.replaceChildren();
+                applyStatusFilter();
                 details.replaceChildren(element('p', 'Chọn một bàn để xem chi tiết.', 'tf-muted'));
             },
             render(data, pending) {
@@ -139,6 +210,29 @@
                 area.addEventListener('change', () => {
                     selectedId = null;
                     renderMap(isPending());
+                });
+                statusFilters.addEventListener('click', event => {
+                    const button = event.target.closest('[data-status-filter]');
+                    if (!button) return;
+                    statusFilter = statusFilter === button.dataset.statusFilter ? '' : button.dataset.statusFilter;
+                    applyStatusFilter();
+                });
+                map.addEventListener('keydown', event => {
+                    const pin = event.target.closest('[data-table-id]');
+                    if (!pin || !event.key.startsWith('Arrow')) return;
+                    event.preventDefault();
+                    neighbour(pin, event.key)?.focus();
+                });
+                map.addEventListener('focusin', event => {
+                    const pin = event.target.closest('[data-table-id]');
+                    if (!pin) return;
+                    setTabStop(pin.parentElement, pin);
+                    // focus() không tính scroll-margin, nên bàn có thể nằm dưới khung chi tiết ghim đáy.
+                    if (pin.matches(':focus-visible')) pin.scrollIntoView({ block: 'nearest' });
+                });
+                // Chọn bàn đưa focus sang khung chi tiết; Esc đưa về lại bàn đó.
+                details.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') map.querySelector(`[data-table-id="${selectedId}"]`)?.focus();
                 });
                 map.addEventListener('click', event => {
                     const button = event.target.closest('[data-table-id]');
@@ -154,6 +248,34 @@
         };
     }
 
+    // Một mốc trên timeline: cột giờ bên trái, thẻ lượt đặt bên phải. Lớp staff-reservation và h2 giữ nguyên cho test.
+    function reservationItem(row, start, now, pending) {
+        const item = element('li', '', 'staff-timeline__item');
+        item.dataset.status = row.status;
+        const minutes = (start.getTime() - now) / 60000;
+        const soon = (row.status === 'pending' || row.status === 'confirmed') && minutes >= 0 && minutes <= 60;
+        const when = element('p', '', 'staff-timeline__time');
+        const begin = element('time', clock.format(start));
+        begin.dateTime = row.start_at;
+        const end = element('time', `đến ${clock.format(new Date(row.end_at))}`);
+        end.dateTime = row.end_at;
+        when.append(begin, end);
+        const article = element('article', '', 'staff-reservation');
+        const header = element('header', '', 'staff-reservation__header');
+        header.append(element('h2', row.reservation_code), badge(row.status));
+        if (soon) header.append(element('span', `Còn ${Math.round(minutes)} phút`, 'staff-timeline__soon'));
+        const contact = element('p', `${row.customer_name} · ${row.phone}`, 'staff-reservation__guest');
+        const party = element('p', `Bàn ${row.table_number} · ${row.area_name} · ${row.party_size} khách`, 'tf-muted');
+        const range = element('p', `${vietnamTime.format(start)} – ${vietnamTime.format(new Date(row.end_at))}`, 'tf-sr-only');
+        article.append(header, contact, party, range);
+        if (row.note) article.append(element('p', `Ghi chú: ${row.note}`, 'staff-reservation__note'));
+        const actions = element('div', '', 'staff-management__actions');
+        appendActions(actions, row.id, reservationActions[row.status], pending);
+        if (actions.childElementCount) article.append(actions);
+        item.append(when, article);
+        return item;
+    }
+
     function reservationView(panel) {
         const content = panel.querySelector('[data-staff-content]');
         const date = panel.querySelector('input[name="date"]');
@@ -166,23 +288,38 @@
             resetBranch: () => fillOptions(table, 'Tất cả bàn', []),
             setTables: rows => fillOptions(table, 'Tất cả bàn', rows.map(row => [row.id, row.table_number])),
             clear: () => content.replaceChildren(),
+            // Timeline: nhóm theo ngày (giờ Việt Nam), mỗi lượt một mốc giờ; vạch "Bây giờ" chỉ có ở ngày hôm nay.
             render(rows, pending) {
-                const entries = [];
+                const now = Date.now();
+                const today = dayKey.format(now);
+                const days = new Map();
                 for (const row of rows) {
-                    const article = element('article', '', 'staff-reservation');
-                    const header = element('header', '', 'staff-reservation__header');
-                    header.append(element('h2', row.reservation_code), badge(row.status));
-                    const contact = element('p', `${row.customer_name} · ${row.phone}`);
-                    const time = element('p', `${vietnamTime.format(new Date(row.start_at))} – ${vietnamTime.format(new Date(row.end_at))}`, 'tf-muted');
-                    const party = element('p', `Bàn ${row.table_number} · ${row.area_name} · ${row.party_size} khách`, 'tf-muted');
-                    article.append(header, contact, time, party);
-                    if (row.note) article.append(element('p', `Ghi chú: ${row.note}`));
-                    const actions = element('div', '', 'staff-management__actions');
-                    appendActions(actions, row.id, reservationActions[row.status], pending);
-                    if (actions.childElementCount) article.append(actions);
-                    entries.push(article);
+                    const key = dayKey.format(new Date(row.start_at));
+                    if (!days.has(key)) days.set(key, []);
+                    days.get(key).push(row);
                 }
-                content.replaceChildren(...(entries.length ? entries : [empty('Không có lượt đặt phù hợp với bộ lọc.')]));
+                const sections = [];
+                for (const [key, dayRows] of days) {
+                    const section = element('section', '', 'staff-timeline');
+                    const label = element('p', '', 'staff-timeline__day');
+                    const date = element('time', dayLabel.format(new Date(dayRows[0].start_at)));
+                    date.dateTime = key;
+                    label.append(date, element('span', ` · ${dayRows.length} lượt${key === today ? ' · Hôm nay' : ''}`));
+                    const list = element('ol', '', 'staff-timeline__list');
+                    let nowShown = key !== today;
+                    for (const row of dayRows) {
+                        const start = new Date(row.start_at);
+                        if (!nowShown && start.getTime() > now) {
+                            list.append(element('li', `Bây giờ · ${clock.format(now)}`, 'staff-timeline__now'));
+                            nowShown = true;
+                        }
+                        list.append(reservationItem(row, start, now, pending));
+                    }
+                    if (!nowShown) list.append(element('li', `Bây giờ · ${clock.format(now)}`, 'staff-timeline__now'));
+                    section.append(label, list);
+                    sections.push(section);
+                }
+                content.replaceChildren(...(sections.length ? sections : [empty('Không có lượt đặt phù hợp với bộ lọc.')]));
             },
         };
     }

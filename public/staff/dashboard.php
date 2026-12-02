@@ -23,6 +23,11 @@ $metrics = [
         'open_order_count' => 'Đang mở',
     ],
 ];
+$tasks = [
+    'reservation_counts.pending' => ['reservations.php', 'lượt chờ xác nhận trong ngày'],
+    'table_counts.cleaning' => ['tables.php', 'bàn cần dọn'],
+    'open_order_count' => ['orders.php', 'đơn đang mở'],
+];
 ?>
 <!doctype html>
 <html lang="vi">
@@ -50,11 +55,32 @@ $metrics = [
 
         <p class="staff-dashboard__connection" data-staff-connection role="status"></p>
 
+        <nav class="staff-tasks" aria-label="Việc cần xử lý">
+            <?php foreach ($tasks as $key => [$href, $label]): ?>
+                <a class="staff-task" href="<?= $href ?>" data-task="<?= $key ?>">
+                    <strong data-count="<?= $key ?>">—</strong> <span><?= $label ?></span>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+
         <div class="staff-dashboard__metrics" data-staff-metrics>
             <?php foreach ($metrics as $heading => $counts): ?>
                 <?php $isOrders = array_key_exists('open_order_count', $counts); ?>
-                <section class="tf-card staff-dashboard__metric<?= $isOrders ? ' staff-dashboard__metric--orders' : '' ?>">
+                <?php $isTables = array_key_exists('table_counts.occupied', $counts); ?>
+                <section class="tf-card staff-dashboard__metric staff-dashboard__metric--<?= $isOrders ? 'orders' : ($isTables ? 'tables' : 'reservations') ?>">
                     <h2><?= $heading ?></h2>
+                    <?php // Hình minh họa trùng số liệu với danh sách bên dưới nên ẩn với trình đọc màn hình. ?>
+                    <?php if ($isTables): ?>
+                        <div class="staff-gauge" data-gauge aria-hidden="true">
+                            <p><strong data-count="table_counts.occupied">—</strong><span>đang phục vụ</span></p>
+                        </div>
+                    <?php elseif (!$isOrders): ?>
+                        <div class="staff-bar" aria-hidden="true">
+                            <?php foreach (array_keys($counts) as $key): ?>
+                                <i data-share="<?= $key ?>"></i>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
                     <dl>
                         <?php foreach ($counts as $key => $label): ?>
                             <?php $state = explode('.', $key, 2)[1] ?? 'open'; ?>
@@ -66,6 +92,8 @@ $metrics = [
                     </dl>
                 </section>
             <?php endforeach; ?>
+            <a class="tf-card staff-shortcut" href="tables.php"><strong>Sơ đồ bàn</strong> Xem và đổi trạng thái bàn</a>
+            <a class="tf-card staff-shortcut" href="menu.php"><strong>Thực đơn</strong> Xem món theo ẩm thực</a>
         </div>
     </main>
 </body>

@@ -102,6 +102,35 @@
             saveState();
             render();
             status.textContent = `Có ${state.unread} thông báo chưa đọc.`;
+            showToast(state.items[0], added);
+        }
+
+        // Toast nổi chỉ để nhìn thấy nhanh; trình đọc màn hình đã nghe qua vùng status ở trên nên toast bị ẩn với nó.
+        // Đặt trong <main> để bị xóa cùng trang khi phiên kết thúc.
+        function showToast(item, added) {
+            const main = root.closest('main');
+            if (!main) return;
+            let stack = main.querySelector('.staff-toasts');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.className = 'staff-toasts';
+                stack.setAttribute('aria-hidden', 'true');
+                main.append(stack);
+            }
+            const toast = document.createElement('div');
+            toast.className = 'staff-toast';
+            toast.dataset.kind = item.type.split('.')[0];
+            const title = document.createElement('strong');
+            title.textContent = messages.get(item.type);
+            const detail = document.createElement('span');
+            detail.textContent = added > 1 ? `và ${added - 1} thông báo khác` : vietnamTime.format(new Date(item.createdAt));
+            toast.append(title, detail);
+            stack.prepend(toast);
+            while (stack.childElementCount > 3) stack.lastElementChild.remove();
+            setTimeout(() => {
+                toast.remove();
+                if (!stack.childElementCount) stack.remove();
+            }, 6000);
         }
 
         // Gọi sau mỗi lần bootstrap. Cursor mới nhất mà nhỏ hơn ID đã lưu nghĩa là DB vừa được import lại:
@@ -121,6 +150,7 @@
                     if (key?.startsWith(prefix)) sessionStorage.removeItem(key);
                 }
             } catch {}
+            root.closest('main')?.querySelector('.staff-toasts')?.remove();
             selectBranch(null);
         }
 
