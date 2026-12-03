@@ -524,11 +524,51 @@ function createTextElement(tag, text, className = '') {
 function renderBranches(branches) {
     branchList.replaceChildren();
 
+    const branchImages = {
+        HCM01: 'hcm01.png',
+        HCM02: 'hcm02.png',
+        HN01: 'hn01.png',
+        HN02: 'hn02.png',
+        DN01: 'dn01.png',
+        DN02: 'dn02.png',
+        DL01: 'dl01.png',
+        DL02: 'dl02.png',
+        PQ01: 'pq01.png',
+        PQ02: 'pq02.png'
+    };
+
     branches.forEach(branch => {
         const card = document.createElement('article');
 
         card.className = 'branch-card';
         card.dataset.branchId = String(branch.id);
+
+        // Restaurant branch cover image
+        const visual = document.createElement('div');
+        visual.className = 'branch-visual';
+
+        const branchCode = String(
+            branch.branch_code || ''
+        ).toUpperCase();
+
+        const imageFile = branchImages[branchCode];
+
+        if (imageFile) {
+            const image = document.createElement('img');
+
+            image.src =
+                `../assets/images/branches/${imageFile}`;
+
+            image.alt = branch.name;
+            image.loading = 'lazy';
+            image.className = 'branch-cover-image';
+
+            image.addEventListener('error', () => {
+                visual.remove();
+            }, { once: true });
+
+            visual.appendChild(image);
+        }
 
         const name = createTextElement(
             'h3',
@@ -567,6 +607,10 @@ function renderBranches(branches) {
         button.addEventListener('click', () => {
             selectBranch(branch, card, button);
         });
+
+        if (imageFile) {
+            card.appendChild(visual);
+        }
 
         card.append(
             name,
@@ -1706,6 +1750,33 @@ function renderAreas(areas) {
 
         visual.className =
             `area-visual ${config.className}`;
+
+        // Display the corresponding dining area image.
+        const areaImages = {
+            outdoor: 'outdoor.png',
+            indoor: 'indoor.png',
+            vip: 'vip.png',
+            quiet: 'quiet.png'
+        };
+
+        const areaImageFile = areaImages[area.area_type];
+
+        if (areaImageFile) {
+            const image = document.createElement('img');
+
+            image.src =
+                `../assets/images/areas/${areaImageFile}`;
+
+            image.alt = area.name;
+            image.loading = 'lazy';
+            image.className = 'area-cover-image';
+
+            image.addEventListener('error', () => {
+                image.remove();
+            }, { once: true });
+
+            visual.appendChild(image);
+        }
 
         visual.appendChild(
             createTextElement('span', config.title)
