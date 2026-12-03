@@ -56,6 +56,7 @@
         link.href = 'login.php';
         link.textContent = 'Phiên làm việc đã kết thúc. Đăng nhập lại.';
         document.querySelector('main').replaceChildren(link);
+        document.querySelector('[data-staff-motion]')?.remove();   // không chuyển cảnh từ trang vừa hết phiên
     }
 
     function endSession() {
@@ -121,12 +122,35 @@
         const dateInput = panel.querySelector('input[name="date"]');
         if (!dateInput) return null;
         const counters = panel.querySelectorAll('[data-count]');
+        const gauge = panel.querySelector('[data-gauge]');
+        const shares = panel.querySelectorAll('[data-share]');
+        const tasks = panel.querySelectorAll('[data-task]');
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function readCount(data, path) {
+            const [group, key] = path.split('.');
+            const value = key ? data?.[group]?.[key] : data?.[group];
+            return Number.isSafeInteger(value) ? value : null;
+        }
+
         function renderDashboard(data) {
             for (const counter of counters) {
-                const [group, key] = counter.dataset.count.split('.');
-                const value = key ? data?.[group]?.[key] : data?.[group];
-                counter.textContent = Number.isSafeInteger(value) ? String(value) : '—';
+                const text = String(readCount(data, counter.dataset.count) ?? '—');
+                if (counter.textContent === text) continue;
+                // Chỉ nhấn khi một số đổi sang số khác, không nhấn lần tải đầu hoặc khi xóa số liệu.
+                if (counter.textContent !== '—' && text !== '—' && !calm.matches) {
+                    counter.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 200 });
+                }
+                counter.textContent = text;
             }
+            // Biểu đồ chỉ minh họa cùng số liệu ở danh sách bên dưới; CSS vẽ từ các biến này.
+            const tables = data?.table_counts ?? {};
+            const total = Object.values(tables).reduce((sum, count) => sum + count, 0);
+            for (const key of ['occupied', 'cleaning', 'out_of_service']) {
+                gauge?.style.setProperty(`--${key}`, total ? (tables[key] / total) * 100 : 0);
+            }
+            for (const share of shares) share.style.setProperty('--count', readCount(data, share.dataset.share) ?? 0);
+            for (const task of tasks) task.toggleAttribute('data-active', readCount(data, task.dataset.task) > 0);
         }
 
         return {
@@ -252,6 +276,7 @@
                 if (state === 'connected' && bootstrapped) {
                     bootstrapped = false;
                     notifications?.resync(polling.cursor());
+                    notifications?.setCursor(polling.cursor());
                 }
                 if (state === 'connecting' || state === 'connected') failure = null;
                 showConnection();
@@ -295,11 +320,19 @@
                         stream = api.startPolling({
                             branchId,
                             maxRetries: Number.MAX_SAFE_INTEGER,   // mất mạng lâu vẫn giữ cursor, nghỉ tối đa 15 giây
+                            initialCursor: notifications?.getCursor() ?? null,   // tiếp tục từ trang trước, không bỏ sót lúc chuyển trang
                             onSnapshot: guard(snapshot),
                             onEvents: guard(async (events, eventContext) => {
                                 // Lô sự kiện của luồng cũ bị bỏ; lô gửi lại sau lỗi được khử trùng theo event.id.
                                 if (current !== version) return;
-                                notifications?.receive(events);
+                                try {
+                                    notifications?.receive(events);
+                                    notifications?.setCursor(events.at(-1).id);
+                                } catch {
+                                    // Không phải phản hồi của server: lỗi xử lý ở trình duyệt được đổi thành lỗi có thể thử lại
+                                    // (status >= 500) để api.js gửi lại lô với cursor cũ. Không đưa nội dung exception ra giao diện.
+                                    throw new api.ApiError('Không xử lý được thông báo mới.', 500, 'NOTIFICATION_FAILED');
+                                }
                                 await onEvents(events, eventContext);
                             }),
                             onState,

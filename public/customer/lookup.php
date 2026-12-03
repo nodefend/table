@@ -18,17 +18,26 @@ header('X-Content-Type-Options: nosniff');
         content="width=device-width, initial-scale=1.0"
     >
 
-    <meta
-        name="referrer"
-        content="no-referrer"
-    >
+    <meta name="referrer" content="no-referrer">
 
     <title>Tra cứu đặt bàn | TableFlow</title>
+
+
+    <!-- 01. Lookup styles -->
 
     <link
         rel="stylesheet"
         href="../assets/css/customer/lookup.css"
     >
+
+    <link
+        rel="stylesheet"
+        href="../assets/css/customer/customer-nav.css"
+    >
+    <link rel="stylesheet" href="../assets/css/customer/clay.css">
+
+
+    <!-- 02. Shared API client -->
 
     <script
         defer
@@ -36,74 +45,43 @@ header('X-Content-Type-Options: nosniff');
         data-api-base="../../api/"
     ></script>
 
+
+    <!-- 03. Reservation lookup logic -->
+
     <script
         defer
         src="../assets/js/customer/lookup.js"
+    ></script>
+
+
+    <!-- 04. Customer account navigation -->
+
+    <script
+        defer
+        src="../assets/js/customer/customer-nav.js"
     ></script>
 
 </head>
 
 <body>
 
-    <!-- ==========================================
-         HEADER
-         ========================================== -->
+    <!-- 05. Header -->
 
-    <header class="tf-topbar">
-
-        <div class="tf-topbar__inner">
-
-            <a
-                href="index.php"
-                class="tf-brand"
-                aria-label="TableFlow - Trang đặt bàn"
-            >
-                TableFlow.
-            </a>
-
-            <nav
-                class="tf-topbar__nav"
-                aria-label="Điều hướng khách hàng"
-            >
-
-                <a
-                    href="index.php"
-                    class="tf-topbar__link"
-                >
-                    Đặt bàn
-                </a>
-
-                <a
-                    href="menu.php"
-                    class="tf-topbar__link"
-                >
-                    Thực đơn
-                </a>
-
-                <a
-                    href="lookup.php"
-                    class="tf-topbar__link is-active"
-                    aria-current="page"
-                >
-                    Tra cứu đặt bàn
-                </a>
-
-            </nav>
-
-        </div>
-
-    </header>
+    <?php
+    $customerPage = basename(__FILE__);
+    require __DIR__ . '/../../backend/views/customer_topbar.php';
+    ?>
 
 
-    <!-- ==========================================
-         MAIN CONTENT
-         ========================================== -->
+    <!-- 06. Main content -->
 
     <main class="lookup-container">
 
-        <!-- INTRODUCTION -->
+
+        <!-- 07. Introduction -->
 
         <section class="lookup-hero">
+
             <span class="hero-label">
                 RESERVATION JOURNEY
             </span>
@@ -114,12 +92,11 @@ header('X-Content-Type-Options: nosniff');
                 Theo dõi trạng thái và hành trình đặt bàn
                 của bạn tại TableFlow.
             </p>
+
         </section>
 
 
-        <!-- ==========================================
-             LOOKUP FORM
-             ========================================== -->
+        <!-- 08. Lookup form -->
 
         <section
             class="lookup-card"
@@ -147,13 +124,17 @@ header('X-Content-Type-Options: nosniff');
 
                 <fieldset id="lookup-fields">
 
-                    <!-- RESERVATION CODE -->
+
+                    <!-- 08.1. Reservation code -->
 
                     <div class="form-group">
 
                         <label for="reservation-code">
+
                             Mã đặt bàn
+
                             <span class="required">*</span>
+
                         </label>
 
                         <input
@@ -176,13 +157,16 @@ header('X-Content-Type-Options: nosniff');
                     </div>
 
 
-                    <!-- PHONE NUMBER -->
+                    <!-- 08.2. Phone number -->
 
                     <div class="form-group">
 
                         <label for="reservation-phone">
+
                             Số điện thoại
+
                             <span class="required">*</span>
+
                         </label>
 
                         <input
@@ -204,7 +188,7 @@ header('X-Content-Type-Options: nosniff');
                     </div>
 
 
-                    <!-- SUBMIT BUTTON -->
+                    <!-- 08.3. Submit button -->
 
                     <button
                         type="submit"
@@ -231,17 +215,21 @@ header('X-Content-Type-Options: nosniff');
             </form>
 
 
+            <!-- 08.4. JavaScript required -->
+
             <noscript>
 
                 <p class="message error">
+
                     Vui lòng bật JavaScript để sử dụng
                     chức năng tra cứu đặt bàn.
+
                 </p>
 
             </noscript>
 
 
-            <!-- LOOKUP FEEDBACK -->
+            <!-- 08.5. Lookup feedback -->
 
             <div
                 id="lookup-message"
@@ -255,9 +243,7 @@ header('X-Content-Type-Options: nosniff');
         </section>
 
 
-        <!-- ==========================================
-             RESERVATION RESULT
-             ========================================== -->
+        <!-- 09. Reservation result -->
 
         <section
             id="lookup-result"
@@ -266,7 +252,8 @@ header('X-Content-Type-Options: nosniff');
             hidden
         >
 
-            <!-- RESERVATION INFORMATION -->
+
+            <!-- 09.1. Reservation information -->
 
             <article class="lookup-card">
 
@@ -295,7 +282,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- RESERVATION CODE -->
+                <!-- 09.2. Reservation code -->
 
                 <div class="reservation-code-box">
 
@@ -306,7 +293,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- RESERVATION DETAILS -->
+                <!-- 09.3. Reservation details -->
 
                 <dl class="details-grid">
 
@@ -377,7 +364,7 @@ header('X-Content-Type-Options: nosniff');
                 </dl>
 
 
-                <!-- CUSTOMER NOTE -->
+                <!-- 09.4. Customer note -->
 
                 <div
                     id="result-note-container"
@@ -394,9 +381,7 @@ header('X-Content-Type-Options: nosniff');
             </article>
 
 
-            <!-- ==========================================
-                 RESERVATION JOURNEY
-                 ========================================== -->
+            <!-- 10. Reservation Journey -->
 
             <article class="lookup-card journey-card">
 
@@ -416,7 +401,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- JOURNEY TIMELINE -->
+                <!-- 10.1. Journey timeline -->
 
                 <ol
                     id="journey-list"
@@ -428,7 +413,7 @@ header('X-Content-Type-Options: nosniff');
                 </ol>
 
 
-                <!-- JOURNEY STATUS MESSAGE -->
+                <!-- 10.2. Journey status message -->
 
                 <div
                     id="journey-message"
@@ -436,7 +421,7 @@ header('X-Content-Type-Options: nosniff');
                 ></div>
 
 
-                <!-- LAST UPDATED TIME -->
+                <!-- 10.3. Last updated time -->
 
                 <div class="refresh-information">
 
@@ -449,7 +434,7 @@ header('X-Content-Type-Options: nosniff');
                 </div>
 
 
-                <!-- REFRESH RESERVATION STATUS -->
+                <!-- 10.4. Refresh reservation status -->
 
                 <button
                     type="button"
@@ -471,6 +456,8 @@ header('X-Content-Type-Options: nosniff');
                 </button>
 
 
+                <!-- 10.5. Refresh hint -->
+
                 <p class="refresh-hint">
 
                     Trạng thái được cập nhật khi bạn
@@ -481,9 +468,7 @@ header('X-Content-Type-Options: nosniff');
             </article>
 
 
-            <!-- ==========================================
-                 RESULT ACTIONS
-                 ========================================== -->
+            <!-- 11. Result actions -->
 
             <div class="result-actions">
 
@@ -511,9 +496,7 @@ header('X-Content-Type-Options: nosniff');
         </section>
 
 
-        <!-- ==========================================
-             SUPPORT INFORMATION
-             ========================================== -->
+        <!-- 12. Support information -->
 
         <section class="support-card">
 
@@ -530,9 +513,7 @@ header('X-Content-Type-Options: nosniff');
     </main>
 
 
-    <!-- ==========================================
-         FOOTER
-         ========================================== -->
+    <!-- 13. Footer -->
 
     <footer class="lookup-footer">
 

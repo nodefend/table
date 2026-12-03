@@ -1,9 +1,6 @@
-
 'use strict';
 
-/* ==========================================================
-   01. BOOKING STATE
-   ========================================================== */
+/* 01. Booking state */
 
 const bookingState = {
     currentStep: 1,
@@ -22,6 +19,7 @@ const bookingState = {
     customerName: '',
     phone: '',
     note: '',
+    customerSession: null,
     reservation: null,
     isSubmitting: false,
     submissionUnknown: false,
@@ -237,9 +235,7 @@ function showStep(step) {
     });
 }
 
-/* ==========================================================
-   05. STATE RESET
-   ========================================================== */
+/* 05. State reset */
 
 function resetSelectedTable() {
     bookingState.tableId = null;
@@ -300,6 +296,7 @@ function resetReservationState() {
     bookingState.customerName = '';
     bookingState.phone = '';
     bookingState.note = '';
+    bookingState.customerSession = null;
 
     bookingState.reservation = null;
 
@@ -527,11 +524,51 @@ function createTextElement(tag, text, className = '') {
 function renderBranches(branches) {
     branchList.replaceChildren();
 
+    const branchImages = {
+        HCM01: 'hcm01.png',
+        HCM02: 'hcm02.png',
+        HN01: 'hn01.png',
+        HN02: 'hn02.png',
+        DN01: 'dn01.png',
+        DN02: 'dn02.png',
+        DL01: 'dl01.png',
+        DL02: 'dl02.png',
+        PQ01: 'pq01.png',
+        PQ02: 'pq02.png'
+    };
+
     branches.forEach(branch => {
         const card = document.createElement('article');
 
         card.className = 'branch-card';
         card.dataset.branchId = String(branch.id);
+
+        // Restaurant branch cover image
+        const visual = document.createElement('div');
+        visual.className = 'branch-visual';
+
+        const branchCode = String(
+            branch.branch_code || ''
+        ).toUpperCase();
+
+        const imageFile = branchImages[branchCode];
+
+        if (imageFile) {
+            const image = document.createElement('img');
+
+            image.src =
+                `../assets/images/branches/${imageFile}`;
+
+            image.alt = branch.name;
+            image.loading = 'lazy';
+            image.className = 'branch-cover-image';
+
+            image.addEventListener('error', () => {
+                visual.remove();
+            }, { once: true });
+
+            visual.appendChild(image);
+        }
 
         const name = createTextElement(
             'h3',
@@ -570,6 +607,10 @@ function renderBranches(branches) {
         button.addEventListener('click', () => {
             selectBranch(branch, card, button);
         });
+
+        if (imageFile) {
+            card.appendChild(visual);
+        }
 
         card.append(
             name,
@@ -1710,6 +1751,33 @@ function renderAreas(areas) {
         visual.className =
             `area-visual ${config.className}`;
 
+        // Display the corresponding dining area image.
+        const areaImages = {
+            outdoor: 'outdoor.png',
+            indoor: 'indoor.png',
+            vip: 'vip.png',
+            quiet: 'quiet.png'
+        };
+
+        const areaImageFile = areaImages[area.area_type];
+
+        if (areaImageFile) {
+            const image = document.createElement('img');
+
+            image.src =
+                `../assets/images/areas/${areaImageFile}`;
+
+            image.alt = area.name;
+            image.loading = 'lazy';
+            image.className = 'area-cover-image';
+
+            image.addEventListener('error', () => {
+                image.remove();
+            }, { once: true });
+
+            visual.appendChild(image);
+        }
+
         visual.appendChild(
             createTextElement('span', config.title)
         );
@@ -2373,9 +2441,9 @@ function selectTable(table) {
     nextToConfirm.disabled = false;
 }
 
-/* ==========================================================
-   21. BOOKING CONFIRMATION
-   ========================================================== */
+/* 21. Booking confirmation */
+
+// 21.1. Format booking context
 
 function bookingContext() {
     const endTime = formatMinutes(
@@ -2390,6 +2458,8 @@ function bookingContext() {
         '(giờ Việt Nam)'
     );
 }
+
+// 21.2. Append summary row
 
 function appendSummaryRow(container, label, value) {
     const row = document.createElement('div');
@@ -2412,6 +2482,109 @@ function appendSummaryRow(container, label, value) {
 
     container.appendChild(row);
 }
+
+// 21.3. Retrieve customer session
+
+async function getBookingCustomerSession() {
+    const result = await TableFlowAPI.request(
+        'customer/me.php',
+        {
+            method: 'GET',
+            timeout: 10000
+        }
+    );
+
+    if (result?.authenticated === false) {
+        return {
+            authenticated: false,
+            customer: null,
+            csrf_token: null
+        };
+    }
+
+    if (
+        result?.authenticated === true &&
+        result.customer &&
+        Number.isSafeInteger(result.customer.id) &&
+        result.customer.id > 0 &&
+        result.customer.is_active === true &&
+        typeof result.customer.full_name === 'string' &&
+        typeof result.customer.phone === 'string' &&
+        typeof result.csrf_token === 'string' &&
+        result.csrf_token !== ''
+    ) {
+        return {
+            authenticated: true,
+            customer: result.customer,
+            csrf_token: result.csrf_token
+        };
+    }
+
+    throw new Error(
+        'Không thể xác định trạng thái tài khoản.'
+    );
+}
+
+// 21.4. Compare customer sessions
+
+function isSameBookingCustomer(previous, current) {
+    if (!previous || !current) {
+        return false;
+    }
+
+    if (
+        previous.authenticated !==
+        current.authenticated
+    ) {
+        return false;
+    }
+
+    if (!previous.authenticated) {
+        return true;
+    }
+
+    return (
+        previous.customer.id ===
+        current.customer.id
+    );
+}
+
+// 21.5. Apply authenticated customer information
+
+function applyBookingCustomerSession(session) {
+    const previous = bookingState.customerSession;
+
+    if (
+        previous &&
+        !isSameBookingCustomer(previous, session)
+    ) {
+        throw new Error(
+            'Trạng thái tài khoản đã thay đổi. ' +
+            'Vui lòng tải lại trang trước khi đặt bàn.'
+        );
+    }
+
+    bookingState.customerSession = session;
+
+    if (!session.authenticated) {
+        return;
+    }
+
+    // Populate empty contact fields without overwriting
+    // contact information entered manually.
+
+    if (!bookingState.customerName.trim()) {
+        bookingState.customerName =
+            session.customer.full_name;
+    }
+
+    if (!bookingState.phone.trim()) {
+        bookingState.phone =
+            session.customer.phone;
+    }
+}
+
+// 21.6. Render booking confirmation
 
 function renderConfirmation() {
     const summary = byId('confirmation-summary');
@@ -2456,6 +2629,12 @@ function renderConfirmation() {
         [
             'Phụ phí VIP',
             `${bookingState.table.vip_rate}%`
+        ],
+        [
+            'Hình thức đặt bàn',
+            bookingState.customerSession?.authenticated
+                ? 'Tài khoản thành viên'
+                : 'Khách vãng lai'
         ]
     ];
 
@@ -2483,6 +2662,15 @@ function renderConfirmation() {
 
     clearReservationErrors();
     showReservationMessage('');
+
+    if (bookingState.customerSession?.authenticated) {
+        showReservationMessage(
+            'Thông tin liên hệ được điền từ tài khoản. ' +
+            'Bạn có thể chỉnh sửa thông tin trước khi xác nhận. ' +
+            'Lượt đặt bàn sẽ được lưu vào tài khoản của bạn.',
+            'info'
+        );
+    }
 
     updateNoteCounter();
     updateSubmissionControls();
@@ -2688,9 +2876,98 @@ function setSubmitting(isSubmitting) {
     updateSubmissionControls();
 }
 
-/* ==========================================================
-   24. AJAX RESERVATION SUBMISSION
-   ========================================================== */
+/* 24. AJAX reservation submission */
+
+// 24.1. Send reservation request
+
+async function sendReservationRequest(payload, session) {
+    const endpoint = new URL(
+        '../api/customer/reservations.php',
+        window.location.href
+    );
+
+    if (endpoint.origin !== window.location.origin) {
+        throw new Error(
+            'Invalid reservation endpoint.'
+        );
+    }
+
+    const headers = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'X-Customer-Booking-Mode':
+            session.authenticated
+                ? 'member'
+                : 'guest'
+    };
+
+    if (session.authenticated) {
+        if (!session.csrf_token) {
+            throw new TableFlowAPI.ApiError(
+                'Phiên xác thực không hợp lệ.',
+                403,
+                'INVALID_CSRF_TOKEN'
+            );
+        }
+
+        headers['X-CSRF-Token'] =
+            session.csrf_token;
+    }
+
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(
+        () => controller.abort(),
+        15000
+    );
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            cache: 'no-store',
+            redirect: 'error',
+            headers,
+            body: JSON.stringify(payload),
+            signal: controller.signal
+        });
+
+        let result;
+
+        try {
+            result = await response.json();
+
+        } catch {
+            throw new TableFlowAPI.ApiError(
+                'Phản hồi máy chủ không hợp lệ.',
+                response.status,
+                'INVALID_JSON_RESPONSE'
+            );
+        }
+
+        if (
+            !response.ok ||
+            result?.success !== true
+        ) {
+            throw new TableFlowAPI.ApiError(
+                result?.message ||
+                    'Không thể gửi yêu cầu đặt bàn.',
+                response.status,
+                result?.error?.code ||
+                    'REQUEST_FAILED',
+                result?.error?.details || {}
+            );
+        }
+
+        return result.data;
+
+    } finally {
+        window.clearTimeout(timer);
+    }
+}
+
+// 24.2. Submit reservation
 
 async function submitReservation(event) {
     event.preventDefault();
@@ -2707,6 +2984,8 @@ async function submitReservation(event) {
 
     clearReservationErrors();
     showReservationMessage('');
+
+    // 24.2.1. Validate selected table
 
     if (
         !bookingState.branchId ||
@@ -2727,6 +3006,8 @@ async function submitReservation(event) {
         return;
     }
 
+    // 24.2.2. Validate reservation time
+
     if (
         !Number.isFinite(
             Date.parse(bookingState.startAt)
@@ -2745,11 +3026,15 @@ async function submitReservation(event) {
         return;
     }
 
+    // 24.2.3. Validate customer information
+
     const customer = validateCustomerInformation();
 
     if (!customer) {
         return;
     }
+
+    // 24.2.4. Build reservation payload
 
     const payload = {
         branch_id: Number(bookingState.branchId),
@@ -2761,20 +3046,79 @@ async function submitReservation(event) {
         note: customer.note || null
     };
 
+    // 24.2.5. Prevent duplicate submissions
+
     setSubmitting(true);
 
     showReservationMessage(
-        'Đang kiểm tra và gửi yêu cầu đặt bàn...'
+        'Đang kiểm tra trạng thái tài khoản...'
     );
 
     try {
-        const reservation = await TableFlowAPI.post(
-            'customer/reservations.php',
-            payload,
-            {
-                timeout: 15000
-            }
+        let session;
+
+        // 24.2.6. Verify current customer session
+
+        try {
+            session = await getBookingCustomerSession();
+
+        } catch {
+            showReservationMessage(
+                'Không thể kiểm tra trạng thái tài khoản. ' +
+                'Yêu cầu đặt bàn chưa được gửi. ' +
+                'Vui lòng thử lại.',
+                'error'
+            );
+
+            return;
+        }
+
+        // 24.2.7. Reject changed authentication state
+
+        if (
+            !isSameBookingCustomer(
+                bookingState.customerSession,
+                session
+            )
+        ) {
+            showReservationMessage(
+                'Trạng thái đăng nhập đã thay đổi. ' +
+                'Yêu cầu đặt bàn chưa được gửi. ' +
+                'Vui lòng tải lại trang và kiểm tra tài khoản.',
+                'error'
+            );
+
+            return;
+        }
+
+        // 24.2.8. Update verified customer session
+
+        bookingState.customerSession = session;
+
+        if (Date.parse(payload.start_at) <= Date.now()) {
+            bookingState.needsTableRefresh = true;
+
+            showReservationMessage(
+                'Khung giờ đã qua. ' +
+                'Vui lòng quay lại chọn ngày giờ mới.',
+                'error'
+            );
+
+            return;
+        }
+
+        // 24.2.9. Send reservation request
+
+        showReservationMessage(
+            'Đang kiểm tra và gửi yêu cầu đặt bàn...'
         );
+
+        const reservation = await sendReservationRequest(
+            payload,
+            session
+        );
+
+        // 24.2.10. Validate reservation response
 
         if (
             !reservation ||
@@ -2784,8 +3128,12 @@ async function submitReservation(event) {
             Number(reservation.branch_id) !== payload.branch_id ||
             Number(reservation.table_id) !== payload.table_id ||
             Number(reservation.party_size) !== payload.party_size ||
-            !Number.isFinite(Date.parse(reservation.start_at)) ||
-            !Number.isFinite(Date.parse(reservation.end_at)) ||
+            !Number.isFinite(
+                Date.parse(reservation.start_at)
+            ) ||
+            !Number.isFinite(
+                Date.parse(reservation.end_at)
+            ) ||
             Date.parse(reservation.start_at) !==
                 Date.parse(payload.start_at) ||
             Date.parse(reservation.end_at) <=
@@ -2800,7 +3148,11 @@ async function submitReservation(event) {
             throw error;
         }
 
+        // 24.2.11. Store successful reservation
+
         bookingState.reservation = reservation;
+
+        // 24.2.12. Render reservation success
 
         renderReservationSuccess(reservation);
 
@@ -2812,13 +3164,13 @@ async function submitReservation(event) {
     }
 }
 
-/* ==========================================================
-   25. RESERVATION ERROR HANDLING
-   ========================================================== */
+/* 25. Reservation error handling */
 
 function handleReservationError(error) {
     const status = Number(error?.status || 0);
     const code = error?.code || '';
+
+    // 25.1. Handle uncertain submission results
 
     const uncertainResult =
         status === 0 ||
@@ -2845,6 +3197,38 @@ function handleReservationError(error) {
         reservationMessage.focus();
         return;
     }
+
+    // 25.2. Handle expired or changed customer sessions
+
+    if (
+        status === 401 ||
+        code === 'CUSTOMER_SESSION_EXPIRED' ||
+        code === 'CUSTOMER_SESSION_CHANGED'
+    ) {
+        showReservationMessage(
+            'Phiên đăng nhập đã hết hạn hoặc tài khoản đã thay đổi. ' +
+            'Vui lòng tải lại trang và kiểm tra tài khoản trước khi đặt bàn.',
+            'error'
+        );
+
+        reservationMessage.focus();
+        return;
+    }
+
+    // 25.3. Handle CSRF or origin validation failures
+
+    if (status === 403) {
+        showReservationMessage(
+            'Không thể xác thực yêu cầu đặt bàn. ' +
+            'Vui lòng tải lại trang trước khi thử lại.',
+            'error'
+        );
+
+        reservationMessage.focus();
+        return;
+    }
+
+    // 25.4. Handle reservation conflicts
 
     if (status === 409 || status === 404) {
         bookingState.needsTableRefresh = true;
@@ -2874,6 +3258,8 @@ function handleReservationError(error) {
         reservationMessage.focus();
         return;
     }
+
+    // 25.5. Handle input validation errors
 
     if (status === 422) {
         const details = error?.details;
@@ -2931,6 +3317,8 @@ function handleReservationError(error) {
 
         return;
     }
+
+    // 25.6. Handle other reservation errors
 
     showReservationMessage(
         error?.message ||
@@ -3181,9 +3569,9 @@ areaRetryButton.addEventListener('click', () => {
     checkAvailability();
 });
 
-/* ==========================================================
-   30. EVENT LISTENERS - SMART TABLE
-   ========================================================== */
+/* 30. Event listeners - Smart Table */
+
+// 30.1. Continue to table selection
 
 nextToTable.addEventListener('click', () => {
     if (
@@ -3194,7 +3582,9 @@ nextToTable.addEventListener('click', () => {
         return;
     }
 
-    if (Date.parse(bookingState.startAt) <= Date.now()) {
+    if (
+        Date.parse(bookingState.startAt) <= Date.now()
+    ) {
         invalidateAvailability();
 
         showBookingMessage(
@@ -3220,6 +3610,8 @@ nextToTable.addEventListener('click', () => {
     loadTables();
 });
 
+// 30.2. Return to area selection
+
 backToArea.addEventListener('click', () => {
     resetSelectedTable();
 
@@ -3228,9 +3620,13 @@ backToArea.addEventListener('click', () => {
     checkAvailability(true);
 });
 
+// 30.3. Retry table loading
+
 tableRetryButton.addEventListener('click', () => {
     loadTables();
 });
+
+// 30.4. Select recommended table
 
 byId('choose-recommended')
     .addEventListener('click', () => {
@@ -3255,15 +3651,25 @@ byId('choose-recommended')
         }
     });
 
-nextToConfirm.addEventListener('click', () => {
+// 30.5. Continue to booking confirmation
+
+let loadingBookingConfirmation = false;
+
+nextToConfirm.addEventListener('click', async () => {
     if (
+        loadingBookingConfirmation ||
+        bookingState.currentStep !== 3 ||
         !bookingState.table ||
         !availableIds.has(bookingState.tableId)
     ) {
         return;
     }
 
-    if (Date.parse(bookingState.startAt) <= Date.now()) {
+    // 30.5.1. Validate selected booking time
+
+    if (
+        Date.parse(bookingState.startAt) <= Date.now()
+    ) {
         showTableMessage(
             'Khung giờ đã qua. Quay lại để chọn giờ mới.',
             true
@@ -3273,9 +3679,83 @@ nextToConfirm.addEventListener('click', () => {
         return;
     }
 
-    renderConfirmation();
+    // 30.5.2. Preserve current booking context
 
-    showStep(4);
+    const context = {
+        branchId: bookingState.branchId,
+        areaId: bookingState.areaId,
+        tableId: bookingState.tableId,
+        startAt: bookingState.startAt,
+        partySize: bookingState.partySize
+    };
+
+    const contextMatches = () =>
+        bookingState.currentStep === 3 &&
+        bookingState.branchId === context.branchId &&
+        bookingState.areaId === context.areaId &&
+        bookingState.tableId === context.tableId &&
+        bookingState.startAt === context.startAt &&
+        bookingState.partySize === context.partySize &&
+        availableIds.has(context.tableId);
+
+    loadingBookingConfirmation = true;
+    nextToConfirm.disabled = true;
+
+    showTableMessage(
+        'Đang kiểm tra thông tin tài khoản...'
+    );
+
+    try {
+
+        // 30.5.3. Retrieve current customer session
+
+        const session = await getBookingCustomerSession();
+
+        // 30.5.4. Reject stale confirmation requests
+
+        if (!contextMatches()) {
+            return;
+        }
+
+        if (Date.parse(context.startAt) <= Date.now()) {
+            showTableMessage(
+                'Khung giờ đã qua. Quay lại để chọn giờ mới.',
+                true
+            );
+
+            return;
+        }
+
+        // 30.5.5. Apply customer information
+
+        applyBookingCustomerSession(session);
+
+        // 30.5.6. Render confirmation and navigate
+
+        renderConfirmation();
+
+        showStep(4);
+
+    } catch (error) {
+        if (contextMatches()) {
+            showTableMessage(
+                error?.message ||
+                'Không thể kiểm tra thông tin tài khoản.',
+                true
+            );
+        }
+
+    } finally {
+        loadingBookingConfirmation = false;
+
+        if (bookingState.currentStep === 3) {
+            nextToConfirm.disabled = !(
+                bookingState.table &&
+                availableIds.has(bookingState.tableId) &&
+                Date.parse(bookingState.startAt) > Date.now()
+            );
+        }
+    }
 });
 
 /* ==========================================================

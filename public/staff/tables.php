@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../backend/views/staff_page.php';
 $session = staff_page_session();
+$statuses = [
+    'available' => 'Sẵn sàng', 'reserved' => 'Có lượt đặt', 'occupied' => 'Đang phục vụ',
+    'cleaning' => 'Đang dọn', 'out_of_service' => 'Ngừng phục vụ',
+];
 ?>
 <!doctype html>
 <html lang="vi">
@@ -27,12 +31,12 @@ $session = staff_page_session();
             </label>
         </div>
         <p class="staff-dashboard__connection" data-staff-connection role="status"></p>
-        <ul class="staff-status-list" aria-label="Chú thích sơ đồ bàn">
-            <li class="tf-status tf-status--available">Sẵn sàng</li>
-            <li class="tf-status tf-status--reserved">Có lượt đặt</li>
-            <li class="tf-status tf-status--occupied">Đang phục vụ</li>
-            <li class="tf-status tf-status--cleaning">Đang dọn</li>
-            <li class="tf-status tf-status--out_of_service">Ngừng phục vụ</li>
+        <ul class="staff-status-list" aria-label="Chú thích sơ đồ bàn, chọn để làm nổi bật" data-status-filters>
+            <?php foreach ($statuses as $status => $label): ?>
+                <li><button type="button" class="tf-status tf-status--<?= $status ?>" data-status-filter="<?= $status ?>" aria-pressed="false">
+                    <?= $label ?> <b data-status-count>0</b>
+                </button></li>
+            <?php endforeach; ?>
         </ul>
         <div class="staff-table-layout" data-staff-content>
             <div class="staff-floor-maps" data-staff-table-map></div>

@@ -446,9 +446,13 @@ try:
         const bad = new Set(); document.querySelectorAll('details').forEach(d => d.open = true);
         for (const el of document.body.querySelectorAll('*')) {
             if (![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !el.getClientRects().length || el.closest(':disabled, option, .tf-sr-only')) continue;
-            const s = getComputedStyle(el); let bg = [255, 255, 255];
-            for (let p = el; p; p = p.parentElement) { const c = rgb(getComputedStyle(p).backgroundColor); if (c.length < 4 || c[3] === 1) { bg = c; break; } }
-            const [a, b] = [lum(rgb(s.color)), lum(bg)].sort((x, y) => y - x), ratio = (a + .05) / (b + .05);
+            const s = getComputedStyle(el), layers = []; let bgs = [[255, 255, 255]];
+            for (let p = el; p; p = p.parentElement) { const b = getComputedStyle(p), c = rgb(b.backgroundColor);
+                // Nền gradient: xét mọi điểm màu và giữ tỷ lệ thấp nhất, chứ không chỉ backgroundColor.
+                layers.unshift((b.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgb)); layers.unshift([c]);
+                if (c.length < 4 || c[3] === 1) { layers.shift(); bgs = [c]; break; } }
+            for (const stops of layers) for (const c of stops) { const a = c[3] ?? 1; if (a) bgs = [...new Map([...bgs, ...bgs.map(b => b.slice(0, 3).map((v, i) => Math.round(c[i] * a + v * (1 - a))))].map(b => [b.join(), b])).values()]; }
+            const ratio = Math.min(...bgs.map(bg => { const [a, b] = [lum(rgb(s.color)), lum(bg)].sort((x, y) => y - x); return (a + .05) / (b + .05); }));
             const size = parseFloat(s.fontSize), large = size >= 24 || (size >= 18.66 && s.fontWeight >= 700);
             if (ratio < (large ? 3 : 4.5)) bad.add(`${el.tagName}.${el.className} ${ratio.toFixed(2)}`); }
         return [...bad].join('; '); })()"""
@@ -458,6 +462,139 @@ try:
         check(f'Tương phản chữ ≥ 4,5:1: {page}.php', bad == '', bad)
     goto(T1, '/staff/login.php'); bad = ev(T1, contrast)
     check('Tương phản chữ ≥ 4,5:1: login.php', bad == '', bad)
+
+    # ---- Giao diện: khung chung, Dashboard, sơ đồ bàn --------------------------------------
+    def size(sid, width, height=900):
+        send('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': width <= 600}, sid)
+
+    for page in ['dashboard', 'tables', 'reservations', 'menu', 'orders']:
+        goto(A, f'/staff/{page}.php'); wait(A, live); time.sleep(0.3)
+        bad = []
+        for width in [1440, 1280, 1279, 1100, 1099, 901, 768, 601, 600, 390, 320]:
+            size(A, width)
+            if ev(A, 'document.documentElement.scrollWidth') > width: bad.append(width)
+        check(f'Không tràn ngang từ 320 đến 1440px: {page}.php', bad == [], bad)
+    goto(A, '/staff/dashboard.php'); wait(A, live)
+    check('Menu nằm trong <main> để bị xóa khi hết phiên', ev(A, "!!document.querySelector('main .staff-nav') && !document.querySelector('body > .staff-nav')"))
+    nav_box = "(() => { const r = document.querySelector('.staff-nav').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })()"
+    size(A, 1440); box = ev(A, nav_box)
+    check('1440px: menu là cột bên trái, không đè nội dung', box[0] < 60 and box[3] - box[1] > 600
+          and ev(A, "document.querySelector('.staff-dashboard__header').getBoundingClientRect().left") >= box[2], box)
+    check('1440px: menu cao không kéo giãn khoảng cách nội dung', ev(A, """(() => { const h = document.querySelector('.staff-dashboard__header').getBoundingClientRect(),
+        f = document.querySelector('.staff-dashboard__filters').getBoundingClientRect(); return f.top - h.bottom; })()""") < 40)
+    for width, low, high in [(1100, 90, 120), (1279, 90, 120), (1280, 200, 240)]:
+        size(A, width); box = ev(A, nav_box)
+        check(f'{width}px: menu {"thu gọn" if high < 200 else "mở rộng"} và nhãn không bị cắt', low <= box[2] - box[0] <= high
+              and ev(A, "[...document.querySelectorAll('.staff-nav a')].every(a => a.scrollWidth <= a.clientWidth)"), box)
+    size(A, 390); box = ev(A, nav_box)
+    check('390px: dock nổi, cách mép màn hình', box[0] == 12 and box[2] == 378 and box[3] == 888, box)
+    check('390px: khoảng chừa --staff-dock đủ cho dock và mục nhô lên', ev(A, """(() => { const probe = document.body.appendChild(document.createElement('i'));
+        probe.style.cssText = 'display:block;height:var(--staff-dock)'; const space = probe.getBoundingClientRect().height; probe.remove();
+        return Math.min(...[...document.querySelectorAll('.staff-nav, .staff-nav a')].map(e => e.getBoundingClientRect().top)) >= innerHeight - space; })()"""))
+    check('390px: cuộn hết trang thì menu không che nội dung cuối', ev(A, """(() => { scrollTo(0, 1e6);
+        return document.querySelector('[data-staff-metrics]').getBoundingClientRect().bottom <= document.querySelector('.staff-nav').getBoundingClientRect().top; })()"""))
+    size(A, 320)
+    check('320px: vùng bấm trên dock ít nhất 48 × 48px', ev(A, "Math.min(...[...document.querySelectorAll('.staff-nav a')].flatMap(a => { const r = a.getBoundingClientRect(); return [r.width, r.height]; }))") >= 48)
+    size(A, 1440); goto(A, '/staff/dashboard.php'); wait(A, live)
+    geometry = "JSON.stringify([...document.querySelectorAll('main > *, [data-staff-metrics] > *, .staff-task, .staff-nav a')].map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]))"
+    moved = []
+    for selector in ['.staff-task', '.staff-shortcut', '.staff-nav a[href="tables.php"]', '[data-staff-logout]']:
+        x, y = ev(A, f"(() => {{ const e = document.querySelector({json.dumps(selector)}); e.scrollIntoView({{ block: 'center' }}); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+        before = ev(A, geometry)   # đo sau khi cuộn, vì menu sticky đổi vị trí theo trang
+        send('Input.dispatchMouseEvent', {'type': 'mouseMoved', 'x': x, 'y': y}, A); time.sleep(0.3)
+        if not ev(A, f"document.querySelector({json.dumps(selector)}).matches(':hover')") or ev(A, geometry) != before: moved.append(selector)
+    send('Input.dispatchMouseEvent', {'type': 'mouseMoved', 'x': 1, 'y': 1}, A)
+    check('Rê chuột làm nổi khối nhưng không đổi bố cục', moved == [], moved)
+    check('Ô lối tắt trên Tổng quan không mang số liệu', ev(A, "[...document.querySelectorAll('.staff-shortcut')].every(a => !/\\d/.test(a.textContent) && !a.querySelector('[data-count]'))"))
+    # pagereveal.viewTransition chỉ có khi trình duyệt thật sự chuyển cảnh giữa hai trang.
+    send('Page.addScriptToEvaluateOnNewDocument', {'source': "addEventListener('pagereveal', e => { window.moved = !!e.viewTransition; });"}, A)
+    # Máy chạy test có thể đã tắt hiệu ứng trong hệ điều hành, nên đặt rõ cả hai chế độ.
+    send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'no-preference'}]}, A)
+    goto(A, '/staff/dashboard.php'); wait(A, live); ev(A, "document.querySelector('.staff-nav a[href=\"menu.php\"]').click(); true")
+    wait(A, "location.pathname.endsWith('menu.php') && window.moved !== undefined")
+    check('Đổi trang: vạch menu trượt bằng View Transition', ev(A, 'window.moved') is True)
+    send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'reduce'}]}, A)
+    wait(A, live); ev(A, "document.querySelector('.staff-nav a[href=\"dashboard.php\"]').click(); true")
+    wait(A, "location.pathname.endsWith('dashboard.php') && window.moved !== undefined")
+    check('Đổi trang: prefers-reduced-motion thì không chuyển cảnh', ev(A, 'window.moved') is False)
+    send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'no-preference'}]}, A)
+    wait(A, live); ev(A, "document.querySelector('[data-staff-logout]').click(); true")
+    wait(A, "location.pathname.endsWith('login.php') && window.moved !== undefined")
+    check('Đăng xuất: trang đăng nhập không chuyển cảnh từ trang cũ', ev(A, 'window.moved') is False)
+    send('Emulation.setEmulatedMedia', {'features': []}, A)
+    login(A, 'staff_demo', 'StaffDemo@123')
+
+    size(A, 1440); goto(A, '/staff/dashboard.php'); wait(A, live)
+    data = ev(A, "TableFlowAPI.get('staff/dashboard.php')")
+    total = sum(data['table_counts'].values())
+    gauge = ev(A, "['occupied', 'cleaning', 'out_of_service'].map(k => Number(document.querySelector('[data-gauge]').style.getPropertyValue('--' + k)))")
+    check('Dashboard: vòng công suất đúng tỷ lệ', all(abs(v - data['table_counts'][k] * 100 / total) < 0.01
+          for v, k in zip(gauge, ['occupied', 'cleaning', 'out_of_service'])), gauge)
+    shares = ev(A, "Object.fromEntries([...document.querySelectorAll('[data-share]')].map(e => [e.dataset.share.split('.')[1], Number(e.style.getPropertyValue('--count'))]))")
+    check('Dashboard: thanh lượt đặt đúng số liệu', shares == data['reservation_counts'], shares)
+    tasks = ev(A, "Object.fromEntries([...document.querySelectorAll('[data-task]')].map(e => [e.dataset.task, [e.textContent.trim().split(/\\s/)[0], e.hasAttribute('data-active')]]))")
+    expected = {'reservation_counts.pending': data['reservation_counts']['pending'], 'table_counts.cleaning': data['table_counts']['cleaning'], 'open_order_count': data['open_order_count']}
+    check('Dashboard: việc cần xử lý đúng số và chỉ nổi bật khi lớn hơn 0', tasks == {k: [str(v), v > 0] for k, v in expected.items()}, tasks)
+
+    open_tables(A)
+    for width in [1440, 1100, 768, 390, 320]:
+        size(A, width); time.sleep(0.2)
+        overlap = ev(A, """(() => { const bad = []; for (const floor of document.querySelectorAll('.staff-floor-map__surface')) {
+            const f = floor.getBoundingClientRect(), rs = [...floor.children].map(p => [p.textContent, p.getBoundingClientRect()]);
+            for (const [n, r] of rs) if (r.left < f.left || r.right > f.right || r.top < f.top || r.bottom > f.bottom) bad.push('ra ngoai ' + n);
+            rs.forEach(([n, a], i) => rs.slice(i + 1).forEach(([m, b]) => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(n + ' x ' + m); })); }
+            for (const p of document.querySelectorAll('[data-table-id]')) { const range = document.createRange(); range.selectNodeContents(p);
+                const t = range.getBoundingClientRect(), b = p.getBoundingClientRect(); if (t.left < b.left || t.right > b.right || t.top < b.top || t.bottom > b.bottom) bad.push('tran chu ' + p.textContent); }
+            return bad; })()""")
+        check(f'Sơ đồ {width}px: bàn không chồng nhau, không ra ngoài khu vực, không tràn chữ', overlap == [], overlap[:4])
+    size(A, 1440)
+    check('Sơ đồ: khu vực theo thứ tự và đúng loại', ev(A, "[...document.querySelectorAll('.staff-floor-map')].map(s => s.dataset.areaType).join()") == 'outdoor,indoor,vip,quiet')
+    stops = "document.querySelectorAll('[data-table-id][tabindex=\"0\"]').length"
+    check('Bàn phím: mỗi khu vực một điểm dừng Tab', ev(A, stops) == 4 and ev(A, "document.querySelectorAll('[data-table-id]').length") == 29, ev(A, stops))
+    active = "document.activeElement.textContent.slice(0, 6)"
+    ev(A, "[...document.querySelectorAll('[data-table-id]')].find(p => p.textContent.startsWith('OUT-01')).focus(); true")
+    def key(name):
+        for kind in ['keyDown', 'keyUp']: send('Input.dispatchKeyEvent', {'type': kind, 'key': name, 'code': name, 'windowsVirtualKeyCode': {'ArrowRight': 39, 'ArrowDown': 40, 'ArrowLeft': 37, 'ArrowUp': 38, 'Enter': 13, 'Escape': 27}[name], **({'text': '\r'} if name == 'Enter' and kind == 'keyDown' else {})}, A)
+        return ev(A, active)
+    path = [key(k) for k in ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowUp']]
+    check('Bàn phím: mũi tên đi đúng hướng và dừng ở mép', path == ['OUT-02', 'OUT-05', 'OUT-04', 'OUT-01', 'OUT-01'], path)
+    check('Bàn phím: bàn đang focus là điểm dừng Tab của khu vực', ev(A, "document.activeElement.tabIndex") == 0 and ev(A, stops) == 4)
+    key('Enter')
+    check('Bàn phím: Enter mở chi tiết và đưa focus tới tiêu đề', ev(A, "document.activeElement.tagName + document.activeElement.textContent") == 'H2OUT-01')
+    check('Bàn phím: Esc quay về đúng bàn', key('Escape') == 'OUT-01' and ev(A, "document.activeElement.hasAttribute('data-table-id')"))
+
+    press = "document.querySelector('[data-status-filter=%s]').click(); true"
+    muted = "[...document.querySelectorAll('[data-table-id]')].every(p => p.hasAttribute('data-muted') === (p.dataset.status !== 'cleaning'))"
+    counts = "Object.fromEntries([...document.querySelectorAll('[data-status-filter]')].map(b => [b.dataset.statusFilter, Number(b.querySelector('[data-status-count]').textContent)]))"
+    check('Bộ đếm trạng thái cộng lại đủ 29 bàn', sum(ev(A, counts).values()) == 29, ev(A, counts))
+    ev(A, press % 'cleaning')
+    check('Lọc trạng thái: làm nổi đúng bàn, không bỏ bàn nào', ev(A, muted) and ev(A, "document.querySelectorAll('[data-table-id]').length") == 29
+          and ev(A, "document.querySelector('[data-status-filter=cleaning]').getAttribute('aria-pressed')") == 'true')
+    bad = ev(A, contrast)
+    check('Lọc trạng thái: bàn bị làm nhạt vẫn đạt tương phản', bad == '', bad)
+    other_changes('out_of_service')
+    check('Lọc trạng thái giữ nguyên sau khi Long Polling vẽ lại', ev(A, muted))
+    check('Chỉ bàn vừa đổi được nhấn', ev(A, "[...document.querySelectorAll('.staff-floor-map__pin--changed')].map(p => p.dataset.tableId).join()") == str(other))
+    send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'reduce'}]}, A)
+    other_changes('available')
+    check('prefers-reduced-motion: không có animation', ev(A, "document.getAnimations().length") == 0)
+    send('Emulation.setEmulatedMedia', {'features': []}, A)
+    ev(A, press % 'cleaning')
+    check('Bấm lại để bỏ lọc', ev(A, "!document.querySelector('[data-muted]') && !document.querySelector('[data-status-filter][aria-pressed=true]')"))
+    size(A, 390, 844)
+    # Đưa bàn vào màn hình như người dùng cuộn tới, rồi chọn; thử bàn ở khu đầu, giữa và cuối.
+    hidden = ev(A, """(async () => { const bad = [];
+        for (const number of ['OUT-01', 'IN-05', 'VIP-06', 'QT-06']) { const pin = [...document.querySelectorAll('[data-table-id]')].find(p => p.textContent.startsWith(number));
+            pin.scrollIntoView({ block: 'center' }); pin.click(); await new Promise(r => setTimeout(r, 200));
+            const d = document.querySelector('[data-staff-table-details]').getBoundingClientRect(), nav = document.querySelector('.staff-nav').getBoundingClientRect();
+            if (d.top < 0 || d.bottom > nav.top || d.height < 60) bad.push([number, Math.round(d.top), Math.round(d.bottom), Math.round(nav.top)]); }
+        return bad; })()""")
+    check('390px: chọn bàn xong thấy chi tiết, không bị menu đáy che', hidden == [], hidden)
+    covered = ev(A, """(() => { const bad = []; for (const pin of document.querySelectorAll('[data-table-id]')) { pin.focus();
+        const r = pin.getBoundingClientRect(), d = document.querySelector('[data-staff-table-details]').getBoundingClientRect();
+        if (r.bottom > d.top && d.bottom > r.top && r.bottom > d.top + 1) bad.push(pin.textContent); } return bad; })()""")
+    check('390px: bàn đang focus không bị khung chi tiết che', covered == [], covered[:4])
+    send('Emulation.clearDeviceMetricsOverride', {}, A)
 
     # ---- XSS: dữ liệu chứa HTML phải hiện thành chữ ----------------------------------------
     xss = '<img src=x onerror="window.xss=1">'   # run.php chèn sẵn một lượt đặt có tên và ghi chú như thế này

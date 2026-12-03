@@ -1,0 +1,475 @@
+/* TABLEFLOW CUSTOMER ACCOUNT NAVIGATION */
+
+
+/* 01. Design tokens */
+
+:root {
+    --customer-nav-primary: #a64d6b;
+    --customer-nav-heading: #70364d;
+    --customer-nav-text: #593b48;
+    --customer-nav-muted: #8b717e;
+    --customer-nav-pink: #f7d5e1;
+    --customer-nav-soft: #fff1f6;
+    --customer-nav-border: #e8cbd7;
+    --customer-nav-white: #ffffff;
+    --customer-nav-danger: #b33d56;
+}
+
+
+/* 02. Account container */
+
+.tf-customer-account {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 0;
+    font-family: inherit;
+}
+
+
+/* 03. Guest login link */
+
+.tf-customer-account > .tf-customer-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    color: var(--customer-nav-text);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tf-customer-account > .tf-customer-login-link:hover {
+    color: var(--customer-nav-primary);
+}
+
+
+/* 04. Checking and retry state */
+
+.tf-customer-checking {
+    color: var(--customer-nav-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.tf-customer-retry {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--customer-nav-border);
+    border-radius: 8px;
+    background: var(--customer-nav-white);
+    color: var(--customer-nav-primary);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+
+/* 05. Account button */
+
+.tf-customer-account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 42px;
+    max-width: 260px;
+
+    margin: 0;
+    padding: 8px 12px;
+
+    box-sizing: border-box;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: transparent;
+
+    color: var(--customer-nav-heading);
+
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: 1.5;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.tf-customer-account-button:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.tf-customer-account.is-open
+.tf-customer-account-button {
+    background: rgba(255, 255, 255, 0.65);
+    border-color: var(--customer-nav-border);
+}
+
+.tf-customer-account-button svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+
+/* 06. Account name */
+
+.tf-customer-account-name {
+    display: block;
+    min-width: 0;
+    max-width: 185px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* 07. Dropdown chevron */
+
+.tf-customer-chevron {
+    width: 15px;
+    height: 15px;
+
+    transition: transform 0.2s ease;
+}
+
+.tf-customer-account.is-open
+.tf-customer-chevron {
+    transform: rotate(180deg);
+}
+
+
+/* 08. Dropdown container */
+
+.tf-customer-dropdown {
+    position: absolute;
+
+    top: calc(100% + 12px);
+    right: 0;
+
+    z-index: 1100;
+
+    width: 280px;
+    max-width: calc(100vw - 32px);
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid var(--customer-nav-border);
+    border-radius: 15px;
+
+    background: var(--customer-nav-white);
+
+    color: var(--customer-nav-heading);
+
+    box-shadow:
+        0 12px 35px rgba(112, 54, 77, 0.15);
+
+    overflow: hidden;
+}
+
+.tf-customer-dropdown[hidden] {
+    display: none !important;
+}
+
+
+/* 09. Account profile */
+
+.tf-customer-dropdown-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 18px;
+
+    border-bottom:
+        1px solid var(--customer-nav-border);
+
+    background: var(--customer-nav-soft);
+}
+
+.tf-customer-dropdown-name {
+    color: var(--customer-nav-heading);
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.tf-customer-dropdown-email {
+    color: var(--customer-nav-muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* 10. Dropdown actions */
+
+.tf-customer-dropdown-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: 8px;
+}
+
+
+/* 11. Dropdown menu item */
+
+.tf-customer-account .tf-customer-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 12px;
+
+    width: 100%;
+    min-height: 44px;
+
+    margin: 0;
+    padding: 11px 12px;
+
+    box-sizing: border-box;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+
+    color: var(--customer-nav-text);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.tf-customer-account
+.tf-customer-menu-item:hover:not(:disabled) {
+    background: var(--customer-nav-soft);
+
+    color: var(--customer-nav-primary);
+
+    text-decoration: none;
+}
+
+.tf-customer-menu-item svg {
+    display: block;
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+
+    color: var(--customer-nav-primary);
+}
+
+.tf-customer-menu-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* 12. Unavailable account actions */
+
+.tf-customer-account
+.tf-customer-menu-item.is-unavailable {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* 13. Dropdown footer */
+
+.tf-customer-dropdown-footer {
+    padding: 8px;
+
+    border-top:
+        1px solid var(--customer-nav-border);
+}
+
+
+/* 14. Logout button */
+
+.tf-customer-account
+.tf-customer-menu-item.tf-customer-logout {
+    color: var(--customer-nav-danger);
+}
+
+.tf-customer-logout svg {
+    color: var(--customer-nav-danger);
+}
+
+.tf-customer-account
+.tf-customer-logout:hover:not(:disabled) {
+    background: #fff0f2;
+    color: var(--customer-nav-danger);
+}
+
+.tf-customer-logout:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* 15. Account message */
+
+.tf-customer-account-message {
+    margin: 6px 4px 4px;
+    padding: 10px;
+
+    border: 1px solid #edc0cb;
+    border-radius: 8px;
+
+    background: #fff0f2;
+    color: var(--customer-nav-danger);
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.tf-customer-account-message[hidden] {
+    display: none !important;
+}
+
+
+/* 16. Accessible focus */
+
+.tf-customer-account-button:focus-visible,
+.tf-customer-login-link:focus-visible,
+.tf-customer-menu-item:focus-visible,
+.tf-customer-retry:focus-visible {
+    outline: 3px solid #d99ab4;
+    outline-offset: 3px;
+}
+
+
+/* 17. Tablet responsive */
+
+@media (max-width: 900px) {
+
+    .tf-customer-account-button {
+        gap: 7px;
+        max-width: 220px;
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+
+    .tf-customer-account-name {
+        max-width: 145px;
+    }
+
+}
+
+
+/* 18. Mobile responsive */
+
+@media (max-width: 640px) {
+
+    .tf-customer-account {
+        max-width: 100%;
+    }
+
+    .tf-customer-account-button {
+        gap: 6px;
+        max-width: 200px;
+        min-height: 40px;
+        padding: 7px 9px;
+        font-size: 13px;
+    }
+
+    .tf-customer-account-name {
+        max-width: 135px;
+    }
+
+    .tf-customer-account-button svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .tf-customer-dropdown {
+        position: fixed;
+
+        top: 132px;
+        right: 12px;
+
+        width: 280px;
+        max-width: calc(100vw - 24px);
+
+        max-height: calc(100dvh - 150px);
+
+        overflow-y: auto;
+    }
+
+    .tf-customer-dropdown-profile {
+        padding: 15px;
+    }
+
+    .tf-customer-account
+    .tf-customer-menu-item {
+        font-size: 13px;
+    }
+
+}
+
+
+/* 19. Small mobile responsive */
+
+@media (max-width: 380px) {
+
+    .tf-customer-account-name {
+        max-width: 110px;
+    }
+
+    .tf-customer-account-button {
+        font-size: 12px;
+    }
+
+    .tf-customer-dropdown {
+        right: 10px;
+        max-width: calc(100vw - 20px);
+    }
+
+}
+
+
+/* 20. Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-customer-account-button,
+    .tf-customer-chevron,
+    .tf-customer-menu-item {
+        transition: none;
+    }
+
+}

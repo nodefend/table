@@ -2702,3 +2702,79 @@ a {
         scroll-behavior: auto !important;
     }
 }
+/* =========================================
+   DINING AREA COVER IMAGES
+   ========================================= */
+
+.area-visual {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.area-visual .area-cover-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -1;
+}
+
+.area-visual:has(.area-cover-image)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.45),
+        rgba(0, 0, 0, 0.05)
+    );
+    z-index: 0;
+    pointer-events: none;
+}
+
+.area-visual > span {
+    position: relative;
+    z-index: 1;
+}
+
+.area-visual:has(.area-cover-image) > span {
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================
+   RESTAURANT BRANCH COVER IMAGES
+   ========================================= */
+
+.branch-visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #f8e5ec;
+    margin-bottom: 14px;
+}
+
+.branch-cover-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.3s ease;
+}
+
+.branch-card:hover .branch-cover-image {
+    transform: scale(1.04);
+}
+
+@media (max-width: 600px) {
+    .branch-visual {
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+}

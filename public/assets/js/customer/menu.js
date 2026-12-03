@@ -712,18 +712,10 @@
     }
 
 
-    function renderMenuImage(card, item) {
-
-        const image = card.querySelector(
-            ".menu-item-image"
-        );
-
-        const placeholder = card.querySelector(
-            ".menu-item-placeholder"
-        );
+    function renderMenuImage(image, placeholder, rawUrl) {
 
         const imageUrl =
-            resolveMenuImageUrl(item.image_url);
+            resolveMenuImageUrl(rawUrl);
 
         image.hidden = true;
         placeholder.hidden = false;
@@ -732,22 +724,6 @@
 
             return;
         }
-
-        image.alt = item.name;
-
-        // Keep the placeholder until the image loads.
-
-        image.addEventListener(
-            "load",
-            () => {
-
-                image.hidden = false;
-                placeholder.hidden = true;
-            },
-            {
-                once: true
-            }
-        );
 
         image.addEventListener(
             "error",
@@ -825,7 +801,13 @@
             "Đang phục vụ"
         );
 
-        renderMenuImage(card, item);
+        const image = card.querySelector(".menu-item-image");
+        image.alt = item.name;
+        renderMenuImage(image, card.querySelector(".menu-item-placeholder"), item.image_url);
+
+        if (window.TableFlowMenuCart) {
+            window.TableFlowMenuCart.attachItemButton(card, item);
+        }
 
         return fragment;
     }
@@ -2079,10 +2061,27 @@
             meta.textContent =
                 `${item.category_name} · ${item.cuisine_name}`;
 
-            nameCell.append(
-                name,
-                meta
-            );
+            const thumbnail = document.createElement("span");
+            thumbnail.className = "smart-item-thumbnail";
+            thumbnail.setAttribute("aria-hidden", "true");
+
+            const image = document.createElement("img");
+            image.alt = "";
+            image.loading = "lazy";
+
+            const placeholder = document.createElement("span");
+            placeholder.className = "smart-item-thumbnail-placeholder";
+            placeholder.textContent = "—";
+            thumbnail.append(image, placeholder);
+            renderMenuImage(image, placeholder, item.image_url);
+
+            const details = document.createElement("div");
+            details.append(name, meta);
+
+            const display = document.createElement("div");
+            display.className = "smart-item-display";
+            display.append(thumbnail, details);
+            nameCell.append(display);
 
             row.append(
 
@@ -2144,6 +2143,66 @@
     /* ==========================================================
        27. RENDER SMART MENU RESULT
        ========================================================== */
+
+    // 27.1. Smart Menu cart integration
+
+    function attachSmartMenuCartButton(result) {
+
+        document.getElementById("smart-add-to-cart")?.remove();
+
+        const menuCart = window.TableFlowMenuCart;
+
+        if (
+            typeof menuCart?.addSmartMenu !== "function" ||
+            !result.success ||
+            !Array.isArray(result.items) ||
+            result.items.length === 0
+        ) {
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.id = "smart-add-to-cart";
+        button.type = "button";
+        button.className = "tf-cart-primary-button";
+        button.textContent = "Thêm tất cả vào giỏ hàng";
+
+        button.addEventListener("click", () => {
+
+            if (
+                state.smartResult !== result ||
+                state.smartLoading ||
+                button.disabled
+            ) {
+                return;
+            }
+
+            button.disabled = true;
+
+            const saved = menuCart.addSmartMenu(result.items);
+
+            if (saved) {
+
+                button.textContent = "Đã thêm vào giỏ hàng";
+
+                menuCart.openCart();
+
+            } else {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+        DOM.editPreferences.insertAdjacentElement(
+            "afterend",
+            button
+        );
+
+    }
+
 
     function renderSmartMenuResult(result) {
 
@@ -2275,6 +2334,8 @@
 
         state.smartResult = result;
 
+        attachSmartMenuCartButton(result);
+
         DOM.smartResult.hidden = false;
 
         DOM.smartResult.scrollIntoView({
@@ -2296,6 +2357,8 @@
        ========================================================== */
 
     function clearSmartResult() {
+
+        document.getElementById("smart-add-to-cart")?.remove();
 
         state.smartResult = null;
 
