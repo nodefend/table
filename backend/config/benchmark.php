@@ -7,7 +7,7 @@ return [
     'protocol_version' => 1,
     // false: chỉ cho chạy thử (phase=trial). Chỉ đổi thành true khi cả ba trang đã xong,
     // đã kiểm thử và hai thành viên cùng đồng ý đo chính thức.
-    'official_enabled' => false,
+    'official_enabled' => true,
     'branch_code' => 'HCM01',
     'table_number' => 'QT-06',
     'from_status' => 'available',
