@@ -8,8 +8,8 @@ Môn Web Programming & Applications (503073), HK1 2026–2027, Topic 2 — AJAX.
 
 | Thành viên | Họ tên | MSSV | Phụ trách |
 |---|---|---|---|
-| TV1 | `[điền]` | `[điền]` | Customer Flow; benchmark Full-Page Reload và AJAX Fetch |
-| TV2 | `[điền]` | `[điền]` | Staff Flow; benchmark Long Polling, lõi đo và trang điều khiển |
+| TV1 | `Truong Tuyet Nhi` | `524H0176` | Customer Flow; benchmark Full-Page Reload và AJAX Fetch |
+| TV2 | `Nguyen Thi Phuong Nhi` | `524H0175` | Staff Flow; benchmark Long Polling, lõi đo và trang điều khiển |
 | Cả hai | | | Database, API Contract, Business Rules, helper, `api.js`, `common.css`, kiểm thử tích hợp, thực nghiệm, báo cáo, video |
 
 Repository: https://github.com/nodefend/table
